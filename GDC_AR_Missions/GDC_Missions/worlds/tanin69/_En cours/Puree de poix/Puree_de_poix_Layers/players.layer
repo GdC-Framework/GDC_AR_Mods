@@ -1,0 +1,75 @@
+$grp SCR_AIGroup : "{5BEA04939D148B1D}Prefabs/Groups/INDFOR/Group_FIA_FireTeam.et" {
+ aSokol {
+  components {
+   AIFormationComponent "{507E9DC12F541FE6}" {
+    DefaultFormation "Line"
+   }
+  }
+  coords 5857.767 222.048 4662.511
+  angles 0 -133.412 0
+  m_aUnitPrefabSlots {
+   "{2A8B1CDEAB958EA4}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_SL.et"
+   "{9DF5A8FE301EF3A4}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Medic.et"
+   "{DB79363A097D1FB6}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Pilot.et"
+  }
+  m_sCustomNameSet "Sokol"
+  m_bSetPlayable 1
+  m_aGDC_SlotShortRangeFrequencies {
+   "31000"
+   "31000"
+   ""
+  }
+ }
+ bVoron {
+  components {
+   AIFormationComponent "{507E9DC12F541FE6}" {
+    DefaultFormation "Line"
+   }
+  }
+  coords 5853.503 222.065 4650.53
+  angles 0 42.743 0
+  m_aUnitPrefabSlots {
+   "{2D4CE68FCD133467}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_TL.et"
+   "{151433DBF75E3854}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_MG.et"
+   "{C611ED0D677925F7}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_AMG.et"
+   "{1297D4FE0780C758}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Rifleman.et"
+   "{1297D4FE0780C758}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Rifleman.et"
+   "{1297D4FE0780C758}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Rifleman.et"
+  }
+  m_sCustomNameSet "Voron"
+  m_bSetPlayable 1
+  m_aGDC_SlotShortRangeFrequencies {
+   "31000"
+   ""
+   ""
+   ""
+   ""
+   ""
+  }
+ }
+ cGrach {
+  components {
+   AIFormationComponent "{507E9DC12F541FE6}" {
+    DefaultFormation "Line"
+   }
+  }
+  coords 5865.681 222.071 4653.405
+  angles 0 -134.547 0
+  m_aUnitPrefabSlots {
+   "{2D4CE68FCD133467}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_TL.et"
+   "{9FAB8400E09832EB}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_AT.et"
+   "{4CAE5AD670BF2F48}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_AAT.et"
+   "{1297D4FE0780C758}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Rifleman.et"
+   "{1297D4FE0780C758}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Rifleman.et"
+  }
+  m_sCustomNameSet "Grach"
+  m_bSetPlayable 1
+  m_aGDC_SlotShortRangeFrequencies {
+   "31000"
+   ""
+   ""
+   ""
+   ""
+  }
+ }
+}

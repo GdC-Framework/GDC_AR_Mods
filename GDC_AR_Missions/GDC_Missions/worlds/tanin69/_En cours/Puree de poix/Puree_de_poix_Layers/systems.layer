@@ -1,0 +1,286 @@
+GDC_StartWoundsEntity PDP_StartWounds {
+ coords 5865.351 222.091 4642.824
+ m_fCoreHealthScaled 0.8
+ m_iSettleDelay 0
+ m_aExcludedPrefabs {
+  "{9DF5A8FE301EF3A4}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Medic.et"
+ }
+ m_aAlwaysWoundedPrefabs {
+  "{DB79363A097D1FB6}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Pilot.et"
+ }
+ m_iAlwaysWoundedParts 3
+}
+PolylineShapeEntity PDP_PlayersNearBase {
+ coords 7739.843 2.094 4395.781
+ Points {
+  ShapePoint "{6AF31B7DCB4306AF}" {
+   Position 0 -0.004 0
+  }
+  ShapePoint "{6AF31B7DCB436B2D}" {
+   Position 44.971 -2.081 35.323
+  }
+  ShapePoint "{6AF31B7DD4D6399E}" {
+   Position 43.893 -0.375 205.89
+  }
+  ShapePoint "{6AF31B7DD419C859}" {
+   Position 54.015 0.297 304.09
+  }
+  ShapePoint "{6AF31B7DD7426C68}" {
+   Position 116.81 -2.004 343.626
+  }
+  ShapePoint "{6AF31B7DD1A35D1A}" {
+   Position 118.493 -0.964 412.146
+  }
+  ShapePoint "{6AF31B7DD2C1277F}" {
+   Position 205.671 -1.931 905.157
+  }
+  ShapePoint "{6AF31B7DDD4CA6DC}" {
+   Position -197.332 68.329 1086.189
+  }
+  ShapePoint "{6AF31B7DDEBA121E}" {
+   Position -596.696 68.475 624.916
+  }
+  ShapePoint "{6AF31B7DDAB19185}" {
+   Position -688.242 20.199 -86.537
+  }
+  ShapePoint "{6AF31B7DE1F43FB2}" {
+   Position -157.891 0.853 -176.346
+  }
+ }
+ IsClosed 1
+ {
+  TILW_FactionTriggerEntity PDP_PlayersNearBaseTrigger1 : "{8C576D46F6579229}Prefabs/Logic/Triggers/TILW_FactionTrigger.et" {
+   coords -820.306 24.833 -203.1
+   m_queryRadius 100
+   m_flagName "PDP_PLAYERS_NEAR_BASE"
+   m_stopAfterFirstChange 1
+   m_ownerFactionKey "FIA"
+   m_ratioThreshold 0.01
+  }
+ }
+}
+$grp TILW_PrefabSpawnerEntity : "{7F10372CF1CA1175}Prefabs/Utils/TILW_PrefabSpawner.et" {
+ PDP_SpawnSupplies_1 {
+  coords 6480.967 152.149 4638.475
+  angles 3.671 35.809 14.451
+  m_prefab "{8E32501A386D3554}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Supplies.et"
+  m_conditionFlag "PDP_SUPPLIES_1"
+  m_setEntityNames {
+   "PDP_CrateSupplies"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnSupplies_2 {
+  coords 6461.667 151.875 4620.775
+  angles 0 108.742 0
+  m_prefab "{8E32501A386D3554}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Supplies.et"
+  m_conditionFlag "PDP_SUPPLIES_2"
+  m_setEntityNames {
+   "PDP_CrateSupplies"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnSupplies_3 {
+  coords 6438.567 153.284 4608.775
+  angles 0 -158.803 0
+  m_prefab "{8E32501A386D3554}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Supplies.et"
+  m_conditionFlag "PDP_SUPPLIES_3"
+  m_setEntityNames {
+   "PDP_CrateSupplies"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnSupplies_4 {
+  coords 6476.067 143.975 4600.275
+  angles 15.039 -72.353 -12.316
+  m_prefab "{8E32501A386D3554}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Supplies.et"
+  m_conditionFlag "PDP_SUPPLIES_4"
+  m_setEntityNames {
+   "PDP_CrateSupplies"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnDocuments_1 {
+  coords 6413.628 154.525 4603.919
+  angles 0 69.726 0
+  m_prefab "{103AB3894C9E4704}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Documents.et"
+  m_conditionFlag "PDP_DOCUMENTS_1"
+  m_setEntityNames {
+   "PDP_CrateDocuments"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnDocuments_2 {
+  coords 6517.567 147.194 4649.875
+  angles -14.592 162.173 -8.045
+  m_prefab "{103AB3894C9E4704}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Documents.et"
+  m_conditionFlag "PDP_DOCUMENTS_2"
+  m_setEntityNames {
+   "PDP_CrateDocuments"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnDocuments_3 {
+  coords 6447.067 145.6 4585.275
+  angles 1.096 -110.398 -17.073
+  m_prefab "{103AB3894C9E4704}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Documents.et"
+  m_conditionFlag "PDP_DOCUMENTS_3"
+  m_setEntityNames {
+   "PDP_CrateDocuments"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnDocuments_4 {
+  coords 6415.267 147.789 4578.175
+  angles 14.864 -30.396 -0.596
+  m_prefab "{103AB3894C9E4704}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Crate_Documents.et"
+  m_conditionFlag "PDP_DOCUMENTS_4"
+  m_setEntityNames {
+   "PDP_CrateDocuments"
+  }
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteSupplies_1 {
+  coords 6483.211 160.399 4639.635
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_SUPPLIES_1"
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteSupplies_2 {
+  coords 6462.862 161.665 4617.766
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_SUPPLIES_2"
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteSupplies_3 {
+  coords 6438.567 163.256 4608.775
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_SUPPLIES_3"
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteSupplies_4 {
+  coords 6478.285 155.253 4595.493
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_SUPPLIES_4"
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteDocuments_1 {
+  coords 6413.312 165.23 4603.152
+  angles 32.891 -42.012 0
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_DOCUMENTS_1"
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteDocuments_2 {
+  coords 6515.758 159.368 4653.5
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_DOCUMENTS_2"
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteDocuments_3 {
+  coords 6449.561 157.916 4582.903
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_DOCUMENTS_3"
+  m_pregameSpawn 1
+ }
+ PDP_SpawnChuteDocuments_4 {
+  coords 6415.651 160.477 4577.711
+  m_prefab "{68DF3BA8BF390101}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_Parachute.et"
+  m_conditionFlag "PDP_DOCUMENTS_4"
+  m_pregameSpawn 1
+ }
+}
+TILW_FactionTriggerEntity PDP_SearchZoneTrigger : "{8C576D46F6579229}Prefabs/Logic/Triggers/TILW_FactionTrigger.et" {
+ coords 6451.782 166.375 4610.401
+ m_queryRadius 100
+ m_comparisonMode EQUAL_OR_MORE
+ m_captureTime 5
+ m_flagName "PDP_PLAYERS_ON_SITE"
+ m_stopAfterFirstChange 1
+ m_drawShapeSurface 0
+ m_drawShapeOutline 0
+ m_playersOnly 1
+ m_ownerFactionKey "FIA"
+ m_ratioThreshold 0.01
+}
+TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
+ coords 6412 441.75 6400
+ m_missionEvents {
+  TILW_MissionEvent "{6B7A2C914E05D3A1}" {
+   m_name "PDP_DrawCratePositions"
+   m_instructions {
+    TILW_FlagSamplingInstruction "{6B7A2C914E05D3A2}" {
+     m_executionDelay 0
+     m_flagNames {
+      "PDP_SUPPLIES_1"
+      "PDP_SUPPLIES_2"
+      "PDP_SUPPLIES_3"
+      "PDP_SUPPLIES_4"
+     }
+    }
+    TILW_FlagSamplingInstruction "{6B7A2C914E05D3A3}" {
+     m_executionDelay 0
+     m_flagNames {
+      "PDP_DOCUMENTS_1"
+      "PDP_DOCUMENTS_2"
+      "PDP_DOCUMENTS_3"
+      "PDP_DOCUMENTS_4"
+     }
+    }
+   }
+   m_condition TILW_LiteralTerm "{6B7A2C914E05D3A4}" {
+    m_invertTerm 1
+    m_flagName "PDP_NEVER_SET"
+   }
+   m_pregameEvent 1
+  }
+  TILW_MissionEvent "{9C6601031DDDBABD}" {
+   m_name "PDP_PlayersOnSite"
+   m_instructions {
+    TILW_DisplayChatInfoInstruction "{54C5D8CAA1AE2E93}" {
+     m_executionDelay 0
+     m_sInfoText "Players reached the search zone: reinforcements in 7 min."
+    }
+    TILW_SetFlagInstruction "{D2BC8EA27DE622FB}" {
+     m_executionDelay 420
+     m_flagName "PDP_REINFORCEMENTS"
+    }
+    TILW_DisplayChatInfoInstruction "{CBA099DD2FDD6854}" {
+     m_executionDelay 420
+     m_sInfoText "Reinforcements spawned (BTR, rifle squad)."
+    }
+    TILW_SetFlagInstruction "{FDAE3813DEB799B2}" {
+     m_executionDelay 420
+     m_flagName "PDP_HELI"
+    }
+    TILW_DisplayChatInfoInstruction "{B910C75BFD608DF4}" {
+     m_executionDelay 420
+     m_sInfoText "Helicopter spawned at the air base."
+    }
+   }
+   m_condition TILW_LiteralTerm "{B58C5CC9F5AC9F17}" {
+    m_flagName "PDP_PLAYERS_ON_SITE"
+   }
+   m_pregameEvent 1
+  }
+  TILW_MissionEvent "{6AF31B71C19C6C23}" {
+   m_name "PDP_PlayersNearBase"
+   m_instructions {
+    TILW_AssignWaypointsInstruction "{6AF31B71DE69ED9D}" {
+     m_groupName "PDP_BTR1_Crew"
+     m_waypointNames {
+      "WP_BTR1_Move2"
+      "WP_BTR1_Move3"
+      "WP_BTR1_Move4"
+      "WP_BTR1_Move5"
+      "WP_BTR1_SAD2"
+     }
+     m_clearExisting 1
+    }
+   }
+   m_condition TILW_LiteralTerm "{6AF31B71E4EA1743}" {
+    m_flagName "PDP_PLAYERS_NEAR_BASE"
+   }
+  }
+ }
+}

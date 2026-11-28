@@ -1,0 +1,84 @@
+GenericEntity : "{42894F191BC9EDE1}Prefabs/Props/Core/AmmoBox_Base.et" {
+ ID "F0DBA538AC2A0552"
+ components {
+  SCR_EditableEntityComponent "{6B2F0A3C8E5D41C1}" : "{996046FE206C699A}Prefabs/Editor/Components/Default_SCR_EditableEntityComponent.ct" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6B2F0A3C8E5D42C1}" {
+    Name "Supply crate"
+    m_aAutoLabels {
+     ENTITYTYPE_OBJECT SIZE_S
+    }
+   }
+  }
+  MeshObject "{5872F0EB7FA40561}" {
+   Object "{CD1CAAD3EFC0BE21}Assets/Props/Crates/CrateWooden_01/CrateWooden_01.xob"
+  }
+  RigidBody "{5872F0EB7DFB5A9D}" {
+   Mass 20
+   CenterOfMass 0 0.5 0
+  }
+  SCR_UniversalInventoryStorageComponent "{5476A2F100DF4EFF}" {
+   Attributes SCR_ItemAttributeCollection "{5476CDB2EAD8225E}" {
+    ItemDisplayName SCR_InventoryUIInfo "{54F48AF1F3C103C1}" {
+     Name "Supply crate"
+     Description "Crate dropped from the helicopter before the crash."
+    }
+   }
+   MultiSlots {
+    MultiSlotConfiguration "{17A25F2DDD62A61D}" {
+     SlotTemplate InventoryStorageSlot Magazines_AK {
+      Prefab "{BBB50A815A2F916B}Prefabs/Weapons/Magazines/Magazine_545x39_AK_30rnd_Ball.et"
+     }
+     NumSlots 50
+    }
+    MultiSlotConfiguration "{900C6B47E772345F}" {
+     SlotTemplate InventoryStorageSlot Boxes_PK {
+      Prefab "{E5E9C5897CF47F44}Prefabs/Weapons/Magazines/Box_762x54_PK_100rnd_4Ball_1Tracer.et"
+     }
+     NumSlots 5
+    }
+    MultiSlotConfiguration "{640E04F1AF63C138}" {
+     SlotTemplate InventoryStorageSlot Grenades {
+      Prefab "{645C73791ECA1698}Prefabs/Weapons/Grenades/Grenade_RGD5.et"
+     }
+     NumSlots 10
+    }
+    MultiSlotConfiguration "{266E15977F4B9C03}" {
+     SlotTemplate InventoryStorageSlot Launchers_RPG7 {
+      Prefab "{7A82FE978603F137}Prefabs/Weapons/Launchers/RPG7/Launcher_RPG7.et"
+     }
+     NumSlots 2
+    }
+    MultiSlotConfiguration "{EBAFB179EFAE41D8}" {
+     SlotTemplate InventoryStorageSlot Rockets_PG7VL {
+      Prefab "{609E216CBF8D0B68}Prefabs/Weapons/Ammo/Ammo_Rocket_PG7VL.et"
+     }
+     NumSlots 8
+    }
+    MultiSlotConfiguration "{D5F6EBD5216E8F4C}" {
+     SlotTemplate InventoryStorageSlot Backpacks {
+      Prefab "{3DE0155EC9767B98}Prefabs/Items/Equipment/Backpacks/Backpack_Veshmeshok.et"
+     }
+     NumSlots 3
+    }
+    MultiSlotConfiguration "{F57D540FCA5ABC7A}" {
+     SlotTemplate InventoryStorageSlot Backpack_RPG_Gunner {
+      Prefab "{0D39750E5695B9D8}Prefabs/Items/Equipment/Backpacks/Backpack_RPG_Gunner.et"
+     }
+     NumSlots 1
+    }
+    MultiSlotConfiguration "{430A0A3726CD90D1}" {
+     SlotTemplate InventoryStorageSlot Backpack_RPG_Assistant {
+      Prefab "{6A39B5843B3F36DA}Prefabs/Items/Equipment/Backpacks/Backpack_RPG_Assistant.et"
+     }
+     NumSlots 1
+    }
+    MultiSlotConfiguration "{6C3B1F0A2D4E5A20}" {
+     SlotTemplate InventoryStorageSlot Radios {
+      Prefab "{540C08AD5F21A5FA}Prefabs/Items/Equipment/Radios/Radio_R148_FIA.et"
+     }
+     NumSlots 4
+    }
+   }
+  }
+ }
+}

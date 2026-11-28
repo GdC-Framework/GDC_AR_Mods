@@ -1,0 +1,72 @@
+GenericEntity : "{42894F191BC9EDE1}Prefabs/Props/Core/AmmoBox_Base.et" {
+ ID "F0DBA538AC2A0552"
+ components {
+  SCR_EditableEntityComponent "{6B2F0A3C8E5D41D1}" : "{996046FE206C699A}Prefabs/Editor/Components/Default_SCR_EditableEntityComponent.ct" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6B2F0A3C8E5D42D1}" {
+    Name "Document crate"
+    m_aAutoLabels {
+     ENTITYTYPE_OBJECT SIZE_S
+    }
+   }
+  }
+  MeshObject "{5872F0EB7FA40561}" {
+   Object "{569C9B8C543D3020}Assets/Props/Crates/CrateWooden_02/CrateWooden_02_1x1x1.xob"
+  }
+  RigidBody "{5872F0EB7DFB5A9D}" {
+   Mass 15
+   CenterOfMass 0 0.5 0
+  }
+  SCR_UniversalInventoryStorageComponent "{5476A2F100DF4EFF}" {
+   Attributes SCR_ItemAttributeCollection "{5476CDB2EAD8225E}" {
+    ItemDisplayName SCR_InventoryUIInfo "{54F48AF1F3C103C1}" {
+     Name "Document crate"
+     Description "Crate dropped from the helicopter before the crash."
+    }
+   }
+   MultiSlots {
+    MultiSlotConfiguration "{6B2E41D97A0C35F1}" {
+     SlotTemplate InventoryStorageSlot Documents {
+      Prefab "{6D56FED1E55A8F84}Prefabs/Items/Misc/IntelligenceFolder_E_01/IntelligenceFolder_E_01.et"
+     }
+     NumSlots 1
+    }
+    MultiSlotConfiguration "{A49963E5E87F993A}" {
+     SlotTemplate InventoryStorageSlot Saline {
+      Prefab "{527D7C5D2E476BDC}Prefabs/Items/Medicine/SalineBag_01/SalineBag_USSR_01.et"
+     }
+     NumSlots 10
+    }
+    MultiSlotConfiguration "{8DD2712AA6303908}" {
+     SlotTemplate InventoryStorageSlot Bandages {
+      Prefab "{C3F1FA1E2EC2B345}Prefabs/Items/Medicine/FieldDressing_01/FieldDressing_USSR_01.et"
+     }
+     NumSlots 40
+    }
+    MultiSlotConfiguration "{777267F8206491D4}" {
+     SlotTemplate InventoryStorageSlot AmmoniumSalts {
+      Prefab "{58CF3AB87C441295}Prefabs/Items/Medicine/AmmoniumCarbonatePackage/ACE_Medical_AmmoniumCarbonatePackage.et"
+     }
+     NumSlots 10
+    }
+    MultiSlotConfiguration "{6C3B1F0A2D4E5A21}" {
+     SlotTemplate InventoryStorageSlot MedicalKit {
+      Prefab "{9132672C4D9B2102}Prefabs/Items/Equipment/Kits/MedicalKit_01/MedicalKit_01_FIA.et"
+     }
+     NumSlots 1
+    }
+    MultiSlotConfiguration "{6C3B1F0A2D4E5A22}" {
+     SlotTemplate InventoryStorageSlot Morphine {
+      Prefab "{0D9A5DCF89AE7AA9}Prefabs/Items/Medicine/MorphineInjection_01/MorphineInjection_01.et"
+     }
+     NumSlots 10
+    }
+    MultiSlotConfiguration "{6C3B1F0A2D4E5A23}" {
+     SlotTemplate InventoryStorageSlot Backpacks {
+      Prefab "{79015191C0E77E48}Prefabs/Items/Equipment/Backpacks/Backpack_Medical_Soviet_02.et"
+     }
+     NumSlots 2
+    }
+   }
+  }
+ }
+}

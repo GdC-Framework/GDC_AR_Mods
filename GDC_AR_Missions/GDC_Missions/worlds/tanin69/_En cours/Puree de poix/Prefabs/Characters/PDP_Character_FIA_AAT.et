@@ -1,0 +1,19 @@
+SCR_ChimeraCharacter : "{3C7A968BC88BD361}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Base.et" {
+ ID "520EC961A090B1EE"
+ components {
+  SCR_EditableCharacterComponent "{520EA1D2F659C85C}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{5298E609432D192D}" {
+    Name "#AR-Role_AntiTankAssistant"
+    Icon "{FB48FAD32DA8BC91}UI/Textures/Editor/EditableEntities/Characters/EditableEntity_Character_AmmoBearer.edds"
+    IconSetName "Character_AmmoBearer"
+    m_Image "{F0EEA278F6C850CE}UI/Textures/EditorPreviews/Characters/INDFOR/FIA/Character_FIA_AAT.edds"
+    m_aAuthoredLabels + {
+     TRAIT_REARMING
+    }
+    m_aAutoLabels {
+     SIZE_M ROLE_AMMOBEARER
+    }
+   }
+  }
+ }
+}

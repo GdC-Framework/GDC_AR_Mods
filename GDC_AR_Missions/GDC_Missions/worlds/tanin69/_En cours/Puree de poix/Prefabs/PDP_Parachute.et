@@ -1,0 +1,79 @@
+StaticModelEntity : "{5FE9918670E2DAE2}Prefabs/Structures/Military/Camps/TentSmallUSSR_01/TentSmallUSSR_01_Base.et" {
+ ID "AF02142EEAD58956"
+ components {
+  MeshObject "{527A8AD68830D1F5}" {
+   CastShadow 0
+   Materials {
+    MaterialAssignClass "{609B26344CE06B92}" {
+     SourceMaterial "TentSmallUSSR_01"
+     AssignedMaterial "{131FDB7B93B398BB}worlds/tanin69/_En cours/Puree de poix/Prefabs/PDP_ParachuteCanopy.emat"
+    }
+   }
+  }
+  RigidBody "{527A8AD68ADF352C}" {
+   Enabled 0
+  }
+  SCR_DestructionMultiPhaseComponent "{56D4936DEB317C62}" {
+   Enabled 0
+  }
+  Hierarchy "{A82477577D7FB265}" {
+  }
+ }
+ scale 3
+ {
+  $grp GenericEntity : "{3091168E31EA4734}Prefabs/Structures/Civilian/ClotheslinePole_01.et" {
+   {
+    ID "0BA50B95B5318BAF"
+    components {
+     RigidBody "{5872F0EB7DFB5A9D}" {
+      Enabled 0
+     }
+     Hierarchy "{762ADDBA680DEB74}" {
+     }
+    }
+    coords -0.386 -0.951 0.206
+    angles -40 -69.5 0
+    scale 0.6
+   }
+   {
+    ID "0BB25D58528D48B8"
+    components {
+     RigidBody "{5872F0EB7DFB5A9D}" {
+      Enabled 0
+     }
+     Hierarchy "{3F576E5B4C805310}" {
+     }
+    }
+    coords 0.381 -0.951 -0.192
+    angles -40 110 0
+    scale 0.6
+   }
+   {
+    ID "21574BA3310FD63A"
+    components {
+     RigidBody "{5872F0EB7DFB5A9D}" {
+      Enabled 0
+     }
+     Hierarchy "{5139916B540AF213}" {
+     }
+    }
+    coords 0.199 -0.951 0.381
+    angles -40 18.6 0
+    scale 0.6
+   }
+   {
+    ID "26E884A5FC8B5B2E"
+    components {
+     RigidBody "{5872F0EB7DFB5A9D}" {
+      Enabled 0
+     }
+     Hierarchy "{F1517CDC8FD9F9C1}" {
+     }
+    }
+    coords -0.202 -0.951 -0.392
+    angles -40 -159.6 0
+    scale 0.6
+   }
+  }
+ }
+}

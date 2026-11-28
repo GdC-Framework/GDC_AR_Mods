@@ -1,0 +1,66 @@
+MatPBRMulti {
+ Cull none
+ Specular 0.468 0.468 0.468 1
+ GlobalMCRMap "{29FC1E957DF5324B}Assets/Structures/Military/Camps/TentSmallUSSR_01/Data/TentSmallUSSR_01_MCR.edds" 
+ OverlayWhitePower 0.2
+ MaskMap "{9D22250E826EA4E8}Assets/Structures/Military/Camps/TentSmallUSSR_01/Data/TentSmallUSSR_01_GLOBAL_MASK.edds" 
+ VFXMap "{9D3D2A3E8A184167}Assets/Structures/Military/Camps/TentSmallUSSR_01/Data/TentSmallUSSR_01_VFX.edds" 
+ NormalPower 1.5
+ GlobalNMOMap "{ED4F2F96D67CF00B}Assets/Structures/Military/Camps/TentSmallUSSR_01/Data/TentSmallUSSR_01_NMO.edds" 
+ UVSrcGlobNormal "UV set 2"
+ MudOpacity 0.978
+ MudColor 0.084 0.077 0.067 1
+ MudRoughness 2
+ MudMetalness 0
+ MudBCRMap "{15A4D0147C0F3804}Assets/_SharedData/Plaster/ST_Plaster_Damaged_01_BCR.edds" 
+ MudNMOMap "{96EF3CD8C8E643BA}Assets/_SharedData/Dirt/ST_Mud_01_NMO.edds" 
+ MudMaskMap "{816ABEBED1A52FF3}Assets/_SharedData/DetailMask/ST_Mud_01_Mask.edds" 
+ MudUVTransform MatUVTransform "{55B0A2DB39189013}" {
+  TilingU 5
+  TilingV 5
+ }
+ DirtOpacity 0.12
+ DirtLayerSharpness 2.168
+ DirtColor 0.117 0.097 0.073 1
+ DirtRoughness 2
+ DirtBCRMap "{366028E90066FC57}Assets/_SharedData/Dirt/ST_Dirt_Sand_BCR.edds" 
+ DirtMaskMap "{8A50472D717443E4}Assets/_SharedData/DetailMask/ST_Dirt_02_Mask1.edds" 
+ DirtUVTransform MatUVTransform "{55B0A2D880E2E082}" {
+  TilingU 12
+  TilingV 12
+ }
+ Enabled_4 1
+ Color_4 0.098 0.098 0.098 1
+ BCR_4 "{BB440784A103CB06}Assets/_SharedData/Metal/ST_MetalPaint_Coated_1m_BCR.edds" 
+ NMO_4 "{839CBC1678749998}Assets/_SharedData/Metal/ST_MetalPaint_Coated_1m_NMO.edds" 
+ Metalness_4 0.294
+ Enabled_3 1
+ Color_3 0.751 0.751 0.751 1
+ BCR_3 "{6D8FCF72B491F7C5}Assets/_SharedData/Fabric/ST_Rope_BW_BCR.edds" 
+ NMO_3 "{555774E06DE6A55B}Assets/_SharedData/Fabric/ST_Rope_BW_NMO.edds" 
+ UVTransform_3 MatUVTransform "{55B0A2E4EE278298}" {
+  TilingU 13
+  TilingV 12
+ }
+ Roughness_3 2.618
+ Metalness_3 0
+ Enabled_2 1
+ Color_2 0.098 0.098 0.098 1
+ BCR_2 "{35DFF427FFCD66ED}Assets/_SharedData/Metal/ST_Metal_Fine01_1m_BCR.edds" 
+ NMO_2 "{0D074FB526BA3473}Assets/_SharedData/Metal/ST_Metal_Fine01_1m_NMO.edds" 
+ UVTransform_2 MatUVTransform "{55B0A2E5B301C737}" {
+  TilingU 10
+  TilingV 10
+ }
+ Roughness_2 1.5
+ Metalness_2 0
+ Color_1 0.9 0.82 0.5 1
+ BCR_1 "{794A8F488BA2687E}Assets/_SharedData/Fabric/ST_Fabric_Rough01_1m_BCR.edds" 
+ NMO_1 "{419234DA52D53AE0}Assets/_SharedData/Fabric/ST_Fabric_Rough01_1m_NMO.edds" 
+ UVTransform_1 MatUVTransform "{55AE256239315873}" {
+  TilingU 6
+  TilingV 6
+  Rotation 90
+ }
+ Roughness_1 1.515
+}

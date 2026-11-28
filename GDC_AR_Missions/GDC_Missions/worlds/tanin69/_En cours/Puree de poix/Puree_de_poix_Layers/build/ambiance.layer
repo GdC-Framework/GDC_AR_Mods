@@ -1,0 +1,134 @@
+GenericEntity PDP_HeliArea : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Components/Area.et" {
+ coords 0 0 0
+ {
+  $grp GenericEntity : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
+   PDP_HeliTriggerLayer {
+    coords 0 0 0
+    {
+     GenericEntity PDP_HeliTrigger : "{032C15BBEBE9E1E9}Prefabs/Systems/ScenarioFramework/Components/SlotTrigger.et" {
+      components {
+       SCR_ScenarioFrameworkSlotTrigger "{6118D659EDB7084E}" {
+        m_aPlugins {
+         SCR_ScenarioFrameworkPluginTrigger "{6118D659EDB7085B}" {
+          m_aCustomTriggerConditions {
+           GDC_CustomTriggerConditionsTilwFlag "{3E9BAB6779C8B79E}" {
+            m_sFlagName "PDP_HELI"
+           }
+          }
+         }
+        }
+        m_aTriggerActions {
+         SCR_ScenarioFrameworkActionSpawnObjects "{CEE14C859F6BE809}" {
+          m_iMaxNumberOfActivations 1
+          m_aNameOfObjectsToSpawnOnActivation {
+           "PDP_HeliLayer"
+          }
+         }
+        }
+       }
+      }
+      coords 2635.859 24.218 5468.967
+     }
+    }
+   }
+   PDP_HeliLayer {
+    components {
+     SCR_ScenarioFrameworkLayerBase "{5A2283EA2A0B4B14}" {
+      m_eActivationType ON_TRIGGER_ACTIVATION
+     }
+    }
+    coords 0 0 0
+    {
+     GenericEntity PDP_HeliSlot : "{355D143ADB4FA41B}Prefabs/Systems/ScenarioFramework/REAPER_SlotAiHelicopter.et" {
+      components {
+       REAPER_SlotAiHelicopter "{69A8BAA5EDDC9444}" {
+        m_sObjectToSpawn "{DBEC63C9DEE4358C}Prefabs/Vehicles/Helicopters/Mi8MT/Mi8MT_armed_gunship_HEDP.et"
+        m_bWeaponVehiclesOnly 1
+        m_sHelicopterPilotGroup "PDP_HeliCrew"
+       }
+      }
+      coords 2635.859 24.218 5468.967
+     }
+     GenericEntity PDP_HeliOrbit : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
+      coords 0 0 0
+      {
+       $grp GenericEntity : "{E2F332EBD8EBBE57}Prefabs/Systems/ScenarioFramework/REAPER_SlotAiHelicopterMoveWaypoint.et" {
+        PDP_HeliWP_Orbit1 {
+         components {
+          SCR_ScenarioFrameworkSlotWaypoint "{69A756AF94717507}" {
+           m_Waypoint REAPER_FrameworkWaypointHelicopterMove "{69A756AC37444088}" {
+            m_fMaxSpeed 60
+            m_fHeightAboveTerrain 80
+           }
+          }
+         }
+         coords 6367.2 181.856 4733
+        }
+        PDP_HeliWP_Orbit2 {
+         components {
+          SCR_ScenarioFrameworkSlotWaypoint "{69A756AF94717507}" {
+           m_Waypoint REAPER_FrameworkWaypointHelicopterMove "{69A756AC37444088}" {
+            m_fMaxSpeed 60
+            m_fHeightAboveTerrain 80
+           }
+          }
+         }
+         coords 6767.214 3.043 3589.166
+        }
+        PDP_HeliWP_Orbit3 {
+         components {
+          SCR_ScenarioFrameworkSlotWaypoint "{69A756AF94717507}" {
+           m_Waypoint REAPER_FrameworkWaypointHelicopterMove "{69A756AC37444088}" {
+            m_fMaxSpeed 60
+            m_fHeightAboveTerrain 80
+           }
+          }
+         }
+         coords 7385.8 22.131 4939.1
+        }
+       }
+      }
+     }
+     GenericEntity PDP_HeliCrew : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+      components {
+       SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+        m_sObjectToSpawn "{6F0A8F3C1F9C95A3}Prefabs/Characters/REAPER_USSR_Pilot.et"
+        m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{8E214E9EC8FD948D}" {
+         m_aLayerName {
+          "PDP_HeliWP_Cycle"
+          "PDP_HeliWP_Return"
+         }
+        }
+       }
+      }
+      coords 2645.859 24.218 5458.967
+     }
+     GenericEntity PDP_HeliWP_Return : "{E2F332EBD8EBBE57}Prefabs/Systems/ScenarioFramework/REAPER_SlotAiHelicopterMoveWaypoint.et" {
+      components {
+       SCR_ScenarioFrameworkSlotWaypoint "{69A756AF94717507}" {
+        m_Waypoint REAPER_FrameworkWaypointHelicopterMove "{69A756AC37444088}" {
+         m_fHeightAboveTerrain 80
+         m_bDeleteHelicopterAndCrew 1
+        }
+       }
+      }
+      coords 2800 24.25 5420
+     }
+     GenericEntity PDP_HeliWP_Cycle : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
+      components {
+       SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+        m_Waypoint SCR_ScenarioFrameworkWaypointCycle "{09A59F58F6D0C277}" {
+         m_aLayersWithWaypointsToCycle {
+          "PDP_HeliOrbit"
+         }
+         m_iRerunCounter 5
+        }
+       }
+      }
+      coords 6936 100 4542
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,151 @@
+$grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et" {
+ a_Contexte {
+  coords 6392 441.75 6400
+  m_sTitle "Contexte"
+  m_sTextData "<i>Toile de fond : lieu, époque, camps en présence.</i>"
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 0
+ }
+ b_Situation {
+  coords 6392 441.75 6402
+  m_sTitle "Situation"
+  m_sTextData "Ce que les joueurs savent au départ : forces amies, forces ennemies, terrain."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 1
+ }
+ c_Mission {
+  coords 6392 441.75 6404
+  m_sTitle "Mission"
+  m_sTextData "<color name=\"green\"><b>Objectifs</b></color>"\
+  ""\
+  "Un objectif par ligne, dans l'ordre."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 2
+ }
+ d_Renseignements {
+  coords 6392 441.75 6406
+  m_sTitle "Renseignements"
+  m_sTextData "Ce qu'on sait de l'ennemi : effectifs, positions, matériel, renforts."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 3
+ }
+ e_Insertion_Extraction {
+  coords 6392 441.75 6408
+  m_sTitle "Insertion et extraction"
+  m_sTextData "<color name=\"green\"><b>Insertion</b></color>"\
+  ""\
+  "Point de départ et moyens."\
+  ""\
+  "<color name=\"green\"><b>Extraction</b></color>"\
+  ""\
+  "Point et conditions d'extraction."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 4
+ }
+}
+$grp GDC_MarkerIconEntity : "{6FA81376B9F2A504}Prefabs/Markers/GDC_Marker_Icon_Drawn.et" {
+ Mrk_Spawn {
+  coords 5865.826 222.095 4638.855
+  m_sIconName "AR_icon_entry_point"
+  m_Color 0.251 0 0.502 1
+  m_sLabel "Refuge (vous êtes ici)"
+ }
+ Mrk_Crates {
+  coords 6453.853 148.938 4600.311
+  m_sIconName "AR_icon_search_area"
+  m_Color 0.251 0 0.502 1
+  m_sLabel "Caisses ?"
+ }
+}
+PolylineShapeEntity Mrk_CratesArea : "{72B1111AF22BA033}Prefabs/Markers/GDC_Marker_Area.et" {
+ components {
+  GDC_MarkerAreaComponent "{64E2A91C7B3D5F08}" {
+   m_bShowOnMap 1
+   m_OutlineColor 0.251 0 0.502 1
+   m_fOutlineWidth 2
+   m_FillColor 0.251 0 0.502 1
+   m_fFillOpacity 0.15
+  }
+ }
+ coords 6453.853 148.938 4600.311
+ angles 19.598 1.913 5.686
+ Points {
+  ShapePoint "{A38A3A113BFCBFA7}" {
+   Position 88.779 0 56.995
+  }
+  ShapePoint "{4D9D674ED32A9E43}" {
+   Position 78.973 0 65.617
+  }
+  ShapePoint "{13F8F55F8128A415}" {
+   Position 63.784 0 69.766
+  }
+  ShapePoint "{F7130172C2BD57D1}" {
+   Position 44.249 0 69.161
+  }
+  ShapePoint "{2611AB24E7139854}" {
+   Position 21.698 0 63.843
+  }
+  ShapePoint "{FE6121DA07EABC49}" {
+   Position -2.331 0 54.174
+  }
+  ShapePoint "{C91EFD9D8303AC87}" {
+   Position -26.202 0 40.813
+  }
+  ShapePoint "{C686A40C7F60E571}" {
+   Position -48.287 0 24.671
+  }
+  ShapePoint "{B045D4A7AA71FBE4}" {
+   Position -67.081 0 6.848
+  }
+  ShapePoint "{F01E33E5E0207D6A}" {
+   Position -81.304 0 -11.442
+  }
+  ShapePoint "{9BB9CBAFB7731274}" {
+   Position -89.986 0 -28.953
+  }
+  ShapePoint "{35891E5E2D11B24A}" {
+   Position -92.536 0 -44.49
+  }
+  ShapePoint "{D2669BB2F16144C1}" {
+   Position -88.779 0 -56.995
+  }
+  ShapePoint "{BF1B75C0F170C0E6}" {
+   Position -78.973 0 -65.617
+  }
+  ShapePoint "{368A69778AAD0C5B}" {
+   Position -63.784 0 -69.766
+  }
+  ShapePoint "{0F0E69C45CA56B77}" {
+   Position -44.249 0 -69.161
+  }
+  ShapePoint "{53F98A3D00A42701}" {
+   Position -21.698 0 -63.843
+  }
+  ShapePoint "{8D5AC73834746D23}" {
+   Position 2.331 0 -54.174
+  }
+  ShapePoint "{F47F0DF59FAC7216}" {
+   Position 26.202 0 -40.813
+  }
+  ShapePoint "{BA7D83A91BFA0266}" {
+   Position 48.287 0 -24.671
+  }
+  ShapePoint "{9B0B6E8FC4B8948B}" {
+   Position 67.081 0 -6.848
+  }
+  ShapePoint "{6F5F43B7BBBCA9FD}" {
+   Position 81.304 0 11.442
+  }
+  ShapePoint "{9FD4BC4D4DD16D84}" {
+   Position 89.986 0 28.953
+  }
+  ShapePoint "{634345AEB0BD5DC8}" {
+   Position 92.536 0 44.49
+  }
+ }
+}

@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{DEE94F270845430C}worlds/tanin69/_En cours/Puree de poix/Configs/Puree_de_poix_Frequencies.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+  CONFResourceClass Xbox : PC {
+  }
+ }
+}

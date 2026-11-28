@@ -1,0 +1,198 @@
+Vehicle Mi8MT_armed1 : "{7BD282AF716ED639}Prefabs/Vehicles/Helicopters/Mi8MT/Mi8MT_armed.et" {
+ coords 7627.643 17.594 4754.994
+ angles 4.549 8.402 0
+}
+GenericEntity : "{9668B6C528DCECBD}Prefabs/Props/Wrecks/Mi8MT_wreck/Mi8MT_wreck_static.et" {
+ coords 6396.962 175.633 4722.531
+ angles 19.789 -2.785 -21.965
+ {
+  StaticModelEntity : "{05705A754E035004}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_bare_end.et" {
+   coords -0.983 2.802 -12.752
+   angles 22.336 -90.478 9.101
+  }
+  $grp StaticModelEntity : "{39F7EE885940DC8F}Prefabs/Structures/Military/Fortifications/DirtCover_01/DirtCover_01_long_v1.et" {
+   {
+    coords 0.535 0.778 -0.345
+    angles -25.071 79.398 -15.547
+   }
+   {
+    coords -0.2 0.613 3.162
+    angles 26.877 -158.982 -11.953
+   }
+   {
+    coords 0.898 0.943 0.606
+    angles -40.72 74.165 0.511
+   }
+  }
+  GDC_MarkerIconEntity Mrk_Crash : "{5530D10B0724EF73}Prefabs/Markers/GDC_Marker_Icon_Tactical.et" {
+   coords 5.356 -1.64 -3.673
+   angles -11.071 0.119 29.87
+   m_sIconName "point-special-2"
+   m_Color 0.251 0 0.502 1
+   m_sLabel "Crash"
+   m_sDescription "Position du crash de l'hélico"
+  }
+  $grp StaticModelEntity : "{56DC80CF8932FC9A}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_bare.et" {
+   {
+    coords -1.21 1.513 -6.392
+    angles -25.584 96.528 -13.61
+    scale 1.045
+   }
+   {
+    coords -0.46 2.689 -15.857
+    angles -30.416 74.957 -1.306
+    scale 1.1
+   }
+   {
+    coords 2.58 1.209 -17.111
+    angles -29.54 57.026 7.709
+    scale 1.1
+   }
+   {
+    coords 1.477 2.585 -21.371
+    angles -29.54 57.026 7.709
+    scale 1.1
+   }
+  }
+  $grp DecalEntity : "{86571585DB88CB6A}Prefabs/Decals/Logistics/Explosion/Decal_Logistics_Explosion_01_large.et" {
+   {
+    coords -1.793 1.557 0.998
+    angles 60.26 72.06 -155.387
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 2.571 -0.622 -0.097
+    angles 60.26 72.06 -155.387
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords -1.479 1.942 -2.164
+    angles 60.26 72.06 -155.387
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords -0.007 2.797 -10.672
+    angles 32.54 60.432 -169.48
+    scale 5.473
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords -1.258 2.692 -6.671
+    angles 32.54 60.432 -169.48
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords -3.328 3.114 -5.606
+    angles 32.54 60.432 -169.48
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 2.774 0.95 -6.373
+    angles 32.54 60.432 -169.48
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 3.969 -0.417 -4.092
+    angles 54.531 102.326 149.706
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 2.217 1.293 -9.492
+    angles 54.531 102.326 149.706
+    scale 7.201
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 7.346 -3.957 2.19
+    angles 3.934 57.26 -175.912
+    scale 2.199
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 9.458 -5.203 3.207
+    angles 3.934 57.26 -175.912
+    scale 2.199
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 8.607 -4.513 2.312
+    angles 14.632 93.903 165.109
+    scale 2.199
+    Lifetime 0
+    ClutterOccluder 1
+   }
+   {
+    coords 9.155 -4.36 1.349
+    angles 14.632 93.903 165.109
+    scale 2.199
+    Lifetime 0
+    ClutterOccluder 1
+   }
+  }
+  ParticleEffectEntity PDP_WreckFire : "{899360C930DA3EE3}Prefabs/Particles/Campfire_burning.et" {
+   coords -2.455 1.751 2.077
+   angles -19.888 -3.616 21.876
+   EffectPath "{42917AAB29152360}Particles/Vehicle/Cinematic_Kolguyev_Fire.ptc"
+  }
+  $grp DecalEntity : "{BAA55688399B3545}Prefabs/Decals/Dirt/Decal_Dirt_Patch_01.et" {
+   {
+    coords -1.975 4.281 -12.541
+    angles -60.767 -133.889 -142.81
+    scale 2.45
+   }
+   {
+    coords 0.993 2.513 -10.925
+    angles -60.767 -133.889 70.797
+    scale 2.45
+   }
+  }
+  GenericEntity : "{BCF5F602974D4F4D}Prefabs/Vehicles/Helicopters/Mi8MT/Dst/Dbr/Dbr_Mi8MT_Blade_01.et" {
+   coords 10.571 -5.426 0.41
+   angles -59.715 -109.289 111.909
+  }
+  GenericEntity : "{D26BE52DED7C3725}Prefabs/Vehicles/Helicopters/Mi8MT/Dst/Mi8MT_Rotor_shaft.et" {
+   coords 6.928 -9.562 3.402
+   angles -11.929 -0.668 30.043
+  }
+  DecalEntity : "{D53741D03AB3A652}Prefabs/Decals/Fluids/Decal_OilStain_01_extralarge.et" {
+   coords 1.038 1.239 -5.868
+   angles -60.767 -133.889 132.796
+   scale 2.06
+  }
+  $grp ParticleEffectEntity : "{F1DA042378E5D93C}Prefabs/Particles/Smoke/Smoke_Smokestack_Big.et" {
+   PDP_WreckSmoke {
+    coords -0.085 2.927 1.014
+    angles -19.888 -3.616 21.876
+    EffectPath "{5B99024CB1D6A63C}Particles/Vehicle/Vehicle_smoke_Ural_damaged_black_02.ptc"
+   }
+   PDP_WreckSmoke2 {
+    coords 10.551 -4.874 1.111
+    angles -35.944 -18.094 49.754
+    EffectPath "{5B99024CB1D6A63C}Particles/Vehicle/Vehicle_smoke_Ural_damaged_black_02.ptc"
+   }
+  }
+  DecalEntity : "{FC56FA6166DEE7B7}Prefabs/Decals/Dirt/Decal_Dirt_Footprints_01.et" {
+   coords -4.128 3.219 -0.836
+   angles -60.767 -133.889 132.796
+   scale 1.5
+  }
+ }
+}
