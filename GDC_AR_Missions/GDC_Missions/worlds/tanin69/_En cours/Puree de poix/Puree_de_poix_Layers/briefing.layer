@@ -101,7 +101,7 @@ $grp GDC_MarkerIconEntity : "{6FA81376B9F2A504}Prefabs/Markers/GDC_Marker_Icon_D
   m_sIconName "AR_icon_pick_up_01"
   m_Color 0.251 0 0.502 1
   m_sLabel "Helico à voler"
-  m_sDescription "Mi8 avec PKP"
+  m_sDescription "Mi-8 avec 2 PKMT"
  }
  Mrk_Extract {
   coords 10067.16 26.03 1837.917
