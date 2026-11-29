@@ -72,9 +72,26 @@ Remplacer `m_bDisableNotifications` de Reforger Lobby, qui bloque toutes les not
 
 ### Vérification de mission (« Check Mission »)
 
-- Écrire sur le wiki GDC une page qui présente Check Mission dans les grandes lignes et renvoie aux fiches de la base de connaissance, maintenues seulement sur GitHub (`GDC AR Mission Maker Tools/GDC_AR_MissionCheck_KB/`).
+- ~~Écrire sur le wiki GDC une page qui présente Check Mission dans les grandes lignes et renvoie aux fiches de la base de connaissance, maintenues seulement sur GitHub (`GDC AR Mission Maker Tools/GDC_AR_MissionCheck_KB/`).~~
 - Faire signaler par la supervision des mods les règles « comportement d'addon » dont l'addon a changé de version depuis leur vérification.
 - Écrire le bloc 7 (pré-publication).
+- Règles Scenario Framework (point Q8), proposées le 25/11/2026 à partir des cas de *Purée de poix*, à valider règle par règle avant d'écrire quoi que ce soit. Reste aussi à décider si Q8 couvre la logique vanilla ou seulement le SF.
+  - 5.15 (erreur) : nom introuvable dans un champ SF qui désigne une entité (Layer Name d'un Waypoint Set, Layers With Waypoints To Cycle, Name Of Objects To Spawn On Activation, Getter par nom, Pilot Group de REAPER). Cas : trois références cassées par un renommage de layers.
+  - 5.16 (avertissement) : layer `ON_TRIGGER_ACTIVATION` qu'aucune action SF ne fait apparaître.
+  - 5.17 (avertissement) : flag lu par `GDC_CustomTriggerConditionsTilwFlag` et posé par aucun TILW (extension de la règle 5.8).
+  - 5.18 (erreur) : action générique `SCR_ScenarioFrameworkActionToggleLights` sur un SlotAI. Elle exige un `BaseLightManagerComponent` (feux de véhicule ou de bâtiment) et sort « Light Manager Component not found ».
+  - 5.19 (erreur) : TILW Assign Waypoints dont le nom désigne un véhicule (`m_setEntityNames` du spawner) au lieu de son groupe d'équipage (`TILW_CrewGroup.m_entityName`) (extension de la règle 5.11).
+  - 6.8 (avertissement) : SlotAI dont les SlotWaypoints, Cycle compris, ne sont pas dans son propre layer. Cas : patrouille figée, réglée en regroupant tout dans un seul layer.
+  - 6.9 (avertissement) : Waypoint Set qui ne mène à aucun SlotWaypoint ; le SlotAI se rabat sur un Defend sur place.
+  - 6.10 (erreur) : Cycle sans aucun point de passage.
+  - 6.11 (info) : waypoint Animation SF donné à un SlotAI de plus d'un soldat ; seul le premier est animé.
+  - Écartés : l'effet de `m_bSpawnAIOnWPPos` sur les Cycles (non démontré), la lampe des IA (fiche de connaissance plutôt que règle), le facteur de perception (choix de réglage).
+  - Tests : fixture `T_SF` sur Arland dans `Tools/MissionCheckTests` qui reproduit chaque piège, plus les tests unitaires en français et en anglais.
+- Règle à ajouter (demandée le 29/11/2026) : mode de jeu Reforger Lobby (`PS_GameModeCoop`) sans `SCR_HintManagerComponent`, alors que la mission envoie des messages à l'écran (`TILW_SendMessageInstruction`). Reforger Lobby et PSCore remplacent `Prefabs/MP/Modes/GameMode_Base.et` par une version sans ce composant : les messages TILW ne s'affichent alors pas, sans aucune erreur. Correctif à proposer : ajouter `SCR_HintManagerComponent "{5702B54C6CBC9D7F}" { }` à l'instance du mode de jeu (fait dans *Purée de poix*). Cas : message de repli invisible au test sur dédié du 29/11/2026.
+- Fausses alertes et rapports trop vagues relevés sur *Purée de poix* (29/11/2026) :
+  - 5.8 et 5.13 : reconnaître les entités GDC qui lèvent un flag TILW (`GDC_FirstShotFlagEntity`, `GDC_PlayersLostFlagEntity`, `m_sFlagName`). Leurs flags sont signalés à tort comme levés par rien.
+  - 5.8 et 5.13 : ignorer un flag lu avec inversion (`m_invertTerm 1`). « NON flag jamais levé » est toujours vrai : c'est une façon voulue de déclencher un événement au départ (`PDP_NEVER_SET`).
+  - 3.5 : dire quel rangement déborde et quel objet est refusé (taille, volume, poids ou type), au lieu de seulement compter les problèmes. Les textes sont déjà dans `m_aOverLimit`. Cas : une gourde 15×15×15 dans un pantalon M70 qui n'accepte que 10×10×10.
 - Idée mise de côté (22/11/2026) : contrôler les indicatifs des groupes jouables dans le lobby Reforger Lobby. Chaque groupe aurait un composant `PS_GroupCallsignAssigner` (compagnie, section, groupe), un indicatif unique dans sa faction, et un `Custom name` (`m_sCustomNameSet`). Ces numéros donnent l'ordre des groupes dans le lobby et leur canal vocal de groupe. Sans le composant, l'indicatif est attribué automatiquement, dans un ordre imprévisible. À faire sans rendre MM Tools dépendant de RL (même méthode que pour le lobby TILW). Le bouton « Assign callsigns » de l'outil RL *Mission maker Tool* ne traite qu'un groupe par clic : sa boucle relit toujours la première entité sélectionnée.
 - Idée à discuter (21/11/2026) : un plugin « Check Last Play » (Plugins > GDC), lancé après un Play dans le Workbench. Il lirait le `console.log` de la session (dernier dossier `logs_<date>` du profil, à vérifier d'abord par une sonde `FileIO`), ne garderait que le dernier Play et signalerait ce qu'aucun contrôle statique ne voit : « Failed move », prefab invalide, exceptions de script, erreurs TILW (`TILWMF | Error`, HitZone introuvable…), échecs d'apparition des IA sur le navmesh, entités en double. Difficulté principale : le bruit du jeu et des mods. Ne garder que les lignes qui citent la mission (entités, prefabs, scripts GDC/TILW), plus une liste de motifs connus expliqués dans la base de connaissance, le reste en simple compteur. Préférence exprimée : un plugin à part plutôt qu'un bloc 8 de Check Mission. Piste (21/11) : partir du plugin vanilla *Dedicated Server Tool* du World Editor (`SCR_DedicatedServerPlugin`, Ctrl+Shift+D), qui lance un dédié sur le monde ouvert avec les addons chargés, et les peers du PeerTool ; un plugin GDC y ajouterait `-noBackend` sur les peers, des profils fixes (logs connus) et l'analyse des logs serveur et peers. Sondes à faire d'abord : (1) le tool vanilla marche-t-il Workbench ouvert, et où vont les logs ; (2) `-adminPassword` fonctionne-t-il avec `-addons` (`#login` dans le chat, avance du lobby RL), ce qui rendrait inutile le script temporaire.
 
@@ -115,6 +132,14 @@ Pendant le test du 22/11/2026, le haut-parleur d'une radio posée au sol n'a pas
 - Vérifier en jeu : un joueur sans la fréquence, à moins de 8 m d'une radio posée allumée, entend l'appel par le haut-parleur.
 - Signaler le défaut à l'auteur de CVON : sans réglages, un serveur perd ces fonctions.
 
+## COALITION Squad Interface : couleurs d'équipe bloquées en 1.9.7
+
+Partie du 22/11/2026 : le menu de groupe s'ouvre, mais cliquer sur une couleur ne fait rien, pour tous les joueurs, chef de groupe compris. Ça marchait en 1.9.2. Aucun mod du modset ne modifie CSI. Aucune erreur dans les logs du serveur ni du client. Commits suspects : `2f07ed8` (19/11, tuiles du menu de groupe et données des joueurs) et `f871f7a` (1.9.6, filtrage des demandes déjà faites, côté client et côté serveur).
+
+- Contournement : `"version": "1.9.2"` pour CSI dans la liste `mods` de la config du serveur, à retirer une fois CSI corrigé.
+- Ouvrir un ticket sur [le GitHub de CSI](https://github.com/CoalitionArma/Coalition-Squad-Interface) (texte à faire relire avant de le publier).
+- Si l'auteur ne reproduit pas le problème : le reproduire en local (`Tools/MissionTests`, serveur dédié et deux clients), avec et sans Reforger Lobby.
+
 ## Supervision des mods sur le serveur GDC
 
 But : que la supervision des mods (`Tools/ModSync`, skill `gdc-mod-supervision`) ne dépende plus du PC de l'admin qui a Claude Code. Le serveur GDC fait le travail mécanique, et l'analyse finale se fait avec Claude Code ou, sans abonnement, en déposant les résultats dans claude.ai.
@@ -143,6 +168,19 @@ Suite du test automatique du 15/11/2026 (`Tools/MissionTests`, 124 réussis, 7 �
 - **Tireur de `Pat_Ouest`** absent de sa tourelle en fin de partie : à surveiller.
 - Relancer le test après corrections, puis commiter la mission (renforts commités en a273edc).
 - À la main (passe 3, avec des joueurs) : audio des radios, visuel (briefing, marqueurs, interface d'appui feu, fondu), passage au sous-sol de l'hôtel, difficulté, outils GM, version publiée sur un vrai serveur.
+
+### Purée de poix
+
+Évolutions demandées le 29/11/2026 :
+
+- **Vague 4 du réveil de la base** (escouade complète du bâtiment 3, 5 min après le premier tir) : deux escouades, la seconde arrivant 10 minutes après la première.
+- **BTR aléatoires** : un des BTR revient sur la base aérienne, 20 minutes après le premier coup de feu (punition si les joueurs traînent).
+- **Mi-8 détruit** (par exemple par une grenade ennemie) : les joueurs doivent se replier sur un point d'Ugoldar.
+
+- **Demandes de fonctionnalités à BI.** Cette mission a dû écrire des scripts pour deux choses que le jeu devrait fournir :
+  - **Détecter un tir d'IA sur le serveur** (l'équivalent de l'event handler « Fired » d'Arma 3). Détail ci-dessous.
+  - **Compter les joueurs vivants d'une faction, sur un événement** (mort d'un joueur), pour des conditions du type « la moitié du groupe est tombée ». Ni le jeu ni le Scenario Framework ne le proposent, et TILW ne recompte qu'à l'apparition ou à la suppression d'un joueur (son écoute de `OnPlayerKilled` est en commentaire). En attendant, `GDC_PlayersLostFlagEntity` (GDC Missions) compte toutes les 5 s.
+- **Détection d'un tir d'IA sur le serveur, détail.** Sur serveur dédié, aucun événement ne signale le tir d'une IA. `OnProjectileShot` (EventHandlerManagerComponent du personnage) ne concerne que les joueurs. `SCR_MuzzleEffectComponent.OnFired` ne part que sur les machines qui affichent le tir (il marche dans le Workbench, pas sur dédié). OpsTrack contourne en faisant relayer les tirs par les clients. Demander un événement serveur pour tout tir (joueur ou IA, à pied ou en tourelle), par exemple `OnProjectileShot` étendu aux IA, ou un événement sur l'arme. En attendant, `GDC_FirstShotFlagEntity` (GDC Missions) suit les munitions toutes les 0,5 s ; à remplacer par l'événement dès qu'il existe.
 
 ### Maintenance après le retrait de GameMasterFX et de RHIB
 

@@ -20,6 +20,12 @@ $grp SCR_AIWaypoint : "{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et
  WP_BTR1_Move5 {
   coords 7435.195 18.206 4596.508
  }
+ WP_BlockBTR_1 {
+  coords 7552.408 6.493 4480.443
+ }
+ WP_BlockBTR_2 {
+  coords 7344.36 5.244 4245.367
+ }
 }
 $grp TILW_PrefabSpawnerEntity : "{7F10372CF1CA1175}Prefabs/Utils/TILW_PrefabSpawner.et" {
  Spawn_UAZ1 {
@@ -81,9 +87,15 @@ $grp TILW_PrefabSpawnerEntity : "{7F10372CF1CA1175}Prefabs/Utils/TILW_PrefabSpaw
   }
  }
 }
-SCR_SearchAndDestroyWaypoint WP_BTR1_SAD2 : "{B3E7B8DC2BAB8ACC}Prefabs/AI/Waypoints/AIWaypoint_SearchAndDestroy.et" {
- coords 7576.238 23.188 4656.45
- CompletionRadius 80
+$grp SCR_SearchAndDestroyWaypoint : "{B3E7B8DC2BAB8ACC}Prefabs/AI/Waypoints/AIWaypoint_SearchAndDestroy.et" {
+ WP_BTR1_SAD2 {
+  coords 7576.238 23.188 4656.45
+  CompletionRadius 80
+ }
+ WP_RdmBTR_BaseSAD {
+  coords 7627.643 17.594 4754.994
+  CompletionRadius 80
+ }
 }
 $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Components/Area.et" {
  PDP_BaseGuardsArea {
@@ -414,13 +426,15 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
          m_fPerceptionFactor 0.3
         }
        }
-       coords 7639.903 17.713 4834.424
+       coords 7637.134 17.713 4835.851
       }
       GenericEntity PDP_Grp_Wake1_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
        components {
         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
          m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{D17DF966F77B51A1}" {
-          m_fCompletionRadius 100
+          m_fCompletionRadius 60
+          m_fPriorityLevel 200
+          m_fHoldingTime 120
          }
         }
        }
@@ -449,13 +463,16 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
          m_fPerceptionFactor 0.3
         }
        }
-       coords 7662.119 17.713 4872.798
+       coords 7547.558 21.322 4773.876
+       angles 0 8.472 0
       }
       GenericEntity PDP_Grp_Wake2_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
        components {
         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
          m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{B97BC0D56E6C17DD}" {
-          m_fCompletionRadius 100
+          m_fCompletionRadius 60
+          m_fPriorityLevel 200
+          m_fHoldingTime 120
          }
         }
        }
@@ -481,16 +498,19 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
           }
          }
          m_bSpawnAIOnWPPos 0
-         m_fPerceptionFactor 0.3
+         m_fPerceptionFactor 0.5
         }
        }
-       coords 7644.939 22.854 5038.863
+       coords 7647.883 22.854 5045.372
+       angles 0 13.285 0
       }
       GenericEntity PDP_Grp_Wake3_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
        components {
         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
          m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{0AAEBEEE9969B20A}" {
-          m_fCompletionRadius 100
+          m_fCompletionRadius 60
+          m_fPriorityLevel 200
+          m_fHoldingTime 120
          }
         }
        }
@@ -516,16 +536,19 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
           }
          }
          m_bSpawnAIOnWPPos 0
-         m_fPerceptionFactor 0.3
+         m_fPerceptionFactor 0.5
         }
        }
-       coords 7644.939 22.854 5038.863
+       coords 7646.535 22.854 5042.849
+       angles 0 15.656 0
       }
       GenericEntity PDP_Grp_Wake4_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
        components {
         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
          m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{E84D93BCF0960E69}" {
-          m_fCompletionRadius 100
+          m_fCompletionRadius 60
+          m_fPriorityLevel 200
+          m_fHoldingTime 120
          }
         }
        }
@@ -1068,16 +1091,4 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
    }
   }
  }
-}
-$grp SCR_AIWaypoint : "{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et" {
- WP_BlockBTR_1 {
-  coords 7552.408 6.493 4480.443
- }
- WP_BlockBTR_2 {
-  coords 7344.36 5.244 4245.367
- }
-}
-SCR_SearchAndDestroyWaypoint WP_RdmBTR_BaseSAD : "{B3E7B8DC2BAB8ACC}Prefabs/AI/Waypoints/AIWaypoint_SearchAndDestroy.et" {
- coords 7627.643 17.594 4754.994
- CompletionRadius 80
 }

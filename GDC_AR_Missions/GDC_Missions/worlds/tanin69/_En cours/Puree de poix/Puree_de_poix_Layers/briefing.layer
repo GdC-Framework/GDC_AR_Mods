@@ -25,13 +25,15 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
  b_Situation {
   coords 6392 441.75 6402
   m_sTitle "Situation"
-  m_sTextData "Notre hélico s'est finalement fait abattre. Une partie de l'équipe a survécu au crash."\
+  m_sTextData "Notre hélico s'est fait abattre. Une partie de l'équipe a survécu au crash."\
   ""\
-  "Peu avant de toucher le sol, nous avons parachuté deux caisses avec ce qu'il faut sauver impérativement."\
+  "Peu avant de toucher le sol, nous avons parachuté <b>deux caisses</b> avec ce qu'il faut sauver impérativement."\
   ""\
   "Une partie de notre équipe, dont un des deux pilotes, a survécu au crash. Nous nous sommes réfugiés dans une ancienne mine pour procéder aux soins les plus urgents et préparer notre plan pour la suite."\
   ""\
-  "Certains d'entre nous sont encore blessés, le medic aura peut-être un peu de boulot à finir avant le départ."
+  "C'est le <b>pilote</b> qui a été le plus gravement <b>blessé</b>, le medic aura peut-être un peu de boulot à finir avant le départ."\
+  ""\
+  "Du fait de notre fuite rapide du site de crash, nous sommes <b>très limités en munitions et en matériel médical</b>."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 1
@@ -107,6 +109,17 @@ $grp GDC_MarkerIconEntity : "{6FA81376B9F2A504}Prefabs/Markers/GDC_Marker_Icon_D
   m_Color 0.251 0 0.502 1
   m_sLabel "LZ Extract"
   m_sDescription "Il faut atterrir ici ou quelque part sur cette île."
+ }
+ Mrk_Exfil {
+  coords 7446.173 3.281 4201.762
+  m_sIconName "AR_icon_join_02"
+  m_Color 0.251 0 0.502 1
+  m_fSize 40
+  m_sLabel "Exfiltration"
+  m_sDescription "Un partisan vous attend ici, il pourra vous cacher dans la cave (fin de mission)"
+  m_aFactionKeys {
+   "USSR"
+  }
  }
 }
 PolylineShapeEntity Mrk_CratesArea : "{72B1111AF22BA033}Prefabs/Markers/GDC_Marker_Area.et" {

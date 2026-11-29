@@ -1,3 +1,12 @@
+GDC_FirstShotFlagEntity PDP_BaseFirstShot {
+ coords 7620 17.6 4880
+ m_sFlagName "PDP_BASE_ALERT"
+ m_fRadius 250
+}
+GDC_PlayersLostFlagEntity PDP_HalfLost {
+ coords 5865.351 222.091 4642.824
+ m_sFlagName "PDP_HALF_LOST"
+}
 GDC_StartWoundsEntity PDP_StartWounds {
  coords 5865.351 222.091 4642.824
  m_iWoundedCount 0
@@ -10,6 +19,54 @@ GDC_StartWoundsEntity PDP_StartWounds {
   "{DB79363A097D1FB6}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Pilot.et"
  }
  m_iAlwaysWoundedParts 1
+}
+$grp GDC_VehicleDispatchEntity {
+ PDP_DispatchBtrToBase {
+  coords 7627.643 17.594 4754.994
+  m_sFlagName "PDP_BTR_TO_BASE"
+  m_aSlotNames {
+   "PDP_RdmBTR1"
+   "PDP_RdmBTR2"
+   "PDP_RdmBTR3"
+   "PDP_RdmBTR4"
+   "PDP_RdmBTR5"
+   "PDP_RdmBTR6"
+  }
+  m_aDestinations {
+   GDC_VehicleDispatchDestination "{0443AD081423BED7}" {
+    m_sTargetName "Mi8MT_armed1"
+    m_aWaypointNames {
+     "WP_RdmBTR_BaseSAD"
+    }
+   }
+  }
+ }
+ PDP_DispatchBtrBlock {
+  coords 7446.169 3.281 4201.657
+  m_sFlagName "PDP_BTR_BLOCK"
+  m_aSlotNames {
+   "PDP_RdmBTR1"
+   "PDP_RdmBTR2"
+   "PDP_RdmBTR3"
+   "PDP_RdmBTR4"
+   "PDP_RdmBTR5"
+   "PDP_RdmBTR6"
+  }
+  m_aDestinations {
+   GDC_VehicleDispatchDestination "{A5D74D52565BD91B}" {
+    m_sTargetName "PDP_BlockBTR_1"
+    m_aWaypointNames {
+     "WP_BlockBTR_1"
+    }
+   }
+   GDC_VehicleDispatchDestination "{9233F05334AFE4DB}" {
+    m_sTargetName "PDP_BlockBTR_2"
+    m_aWaypointNames {
+     "WP_BlockBTR_2"
+    }
+   }
+  }
+ }
 }
 PolylineShapeEntity PDP_PlayersNearBase {
  coords 7739.843 2.094 4395.781
@@ -205,7 +262,7 @@ TILW_FactionTriggerEntity PDP_SearchZoneTrigger : "{8C576D46F6579229}Prefabs/Log
  m_ratioThreshold 0.01
 }
 TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
- coords 6412 441.75 6400
+ coords 6412 443.656 6400
  m_missionEvents {
   TILW_MissionEvent "{6B7A2C914E05D3A1}" {
    m_name "PDP_DrawCratePositions"
@@ -262,7 +319,6 @@ TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Mission
    m_condition TILW_LiteralTerm "{B58C5CC9F5AC9F17}" {
     m_flagName "PDP_PLAYERS_ON_SITE"
    }
-   m_pregameEvent 1
   }
   TILW_MissionEvent "{6AF31B71C19C6C23}" {
    m_name "PDP_PlayersNearBase"
@@ -299,6 +355,14 @@ TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Mission
      m_executionDelay 0
      m_sInfoText "Fallback announced: 2 random BTRs sent to block the retreat."
     }
+    TILW_EditMapItemInstruction "{6AFAF35BB19ADFB9}" {
+     m_factionVisibility {
+      TILW_FactionVisibility "{6AFAF35BBD5B373C}" {
+       m_factionKey "FIA"
+       m_visible 1
+      }
+     }
+    }
    }
    m_condition TILW_DisjunctionTerm "{2C706149712E781F}" {
     m_operands {
@@ -328,61 +392,4 @@ TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Mission
    }
   }
  }
-}
-GDC_FirstShotFlagEntity PDP_BaseFirstShot {
- coords 7620 17.6 4880
- m_sFlagName "PDP_BASE_ALERT"
- m_fRadius 250
-}
-$grp GDC_VehicleDispatchEntity {
- PDP_DispatchBtrToBase {
-  coords 7627.643 17.594 4754.994
-  m_sFlagName "PDP_BTR_TO_BASE"
-  m_aSlotNames {
-   "PDP_RdmBTR1"
-   "PDP_RdmBTR2"
-   "PDP_RdmBTR3"
-   "PDP_RdmBTR4"
-   "PDP_RdmBTR5"
-   "PDP_RdmBTR6"
-  }
-  m_aDestinations {
-   GDC_VehicleDispatchDestination "{0443AD081423BED7}" {
-    m_sTargetName "Mi8MT_armed1"
-    m_aWaypointNames {
-     "WP_RdmBTR_BaseSAD"
-    }
-   }
-  }
- }
- PDP_DispatchBtrBlock {
-  coords 7446.169 3.281 4201.657
-  m_sFlagName "PDP_BTR_BLOCK"
-  m_aSlotNames {
-   "PDP_RdmBTR1"
-   "PDP_RdmBTR2"
-   "PDP_RdmBTR3"
-   "PDP_RdmBTR4"
-   "PDP_RdmBTR5"
-   "PDP_RdmBTR6"
-  }
-  m_aDestinations {
-   GDC_VehicleDispatchDestination "{A5D74D52565BD91B}" {
-    m_sTargetName "PDP_BlockBTR_1"
-    m_aWaypointNames {
-     "WP_BlockBTR_1"
-    }
-   }
-   GDC_VehicleDispatchDestination "{9233F05334AFE4DB}" {
-    m_sTargetName "PDP_BlockBTR_2"
-    m_aWaypointNames {
-     "WP_BlockBTR_2"
-    }
-   }
-  }
- }
-}
-GDC_PlayersLostFlagEntity PDP_HalfLost {
- coords 5865.351 222.091 4642.824
- m_sFlagName "PDP_HALF_LOST"
 }
