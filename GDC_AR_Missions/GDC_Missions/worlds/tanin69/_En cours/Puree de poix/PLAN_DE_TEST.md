@@ -5,7 +5,7 @@ Trois niveaux, du plus automatique au plus humain. On ne passe au suivant que si
 | Niveau | Quoi | Durée | Qui |
 |---|---|---|---|
 | 0 | Compilation et contrôle de la mission | 5 min | tanin, seul |
-| 1 | Test automatique sur serveur dédié local, 2 clients | ~35 min | personne (la machine joue) |
+| 1 | Test automatique sur serveur dédié local, 2 clients | ~40 min | personne (la machine joue) |
 | 2 | Contrôle visuel sur serveur dédié local | ~45 min | tanin, 1 ou 2 fenêtres |
 | 3 | Session réelle sur le serveur GDC, mods publiés | 1 h 30 | 8 à 14 joueurs + 1 GM |
 
@@ -18,7 +18,8 @@ Le Workbench doit être fermé pour les commandes en ligne.
 3. Vérifier qu'il ne reste aucun délai de test dans les layers :
    - `systems.layer`, événement `PDP_PlayersOnSite` : renforts et `PDP_HELI` à 420 s ;
    - `ia/opfor.layer`, `PDP_WakeTrigger` : 60-90, 90, 30 et 300 s ;
-   - `build/ambiance.layer`, `PDP_FogLiftLayer` : `m_fDuration 600` ;
+   - `systems.layer`, événement `PDP_FogLiftAt7` : `PDP_FOG_LIFT` à 2880 s (7h00) ;
+   - `build/ambiance.layer`, `PDP_FogLiftTrigger` : `m_fDuration 900` ;
    - `PDP_RdmBTR_Layer` en `ON_TRIGGER_ACTIVATION`.
 
 ## Niveau 1 : test automatique
@@ -51,10 +52,10 @@ Ce que le test vérifie :
   - vagues à +60-90 s, +90 s, +30 s et +300 s, avec 2, 5, 5 et 6 hommes ;
   - tenues A, B et C conformes (casque, 6B2, Lifchik, chargeurs) ;
   - chaque groupe a quitté son bâtiment 60 s après la dernière vague (WARN sinon : porte ou navmesh).
-- **Brouillard**
-  - brouillard Haze avant la montée à bord ;
-  - le TL monte dans le Mi-8 : début de la levée ;
-  - environ 10 % de baisse après 60 s, brouillard à 0 après 600 s ;
+- **Brouillard** (délais raccourcis par le test, après avoir vérifié les vrais : 2880 s et 900 s)
+  - pas de levée avant `PDP_FOG_LIFT`, levé à +60 s ;
+  - horloge du jeu à vitesse réelle : les 2880 s de la mission mènent de 6h12 à 7h00 ;
+  - levée depuis le brouillard Haze, environ 40 % de baisse après 50 s, brouillard à 0 après 120 s ;
   - côté clients : chaque client voit le même brouillard que le serveur, qui baisse sans remonter.
 - **Hélico d'ambiance**
   - décollage, passage sur son orbite, disparition après ses tours ;
@@ -77,8 +78,9 @@ Sur serveur dédié local avec les sources (procédure « RL sur dédié local �
 | 7 | Hélico d'ambiance | Visible et audible dans le brouillard, ne tire pas sur l'infanterie |
 | 8 | Base, en douce | Gardes en animation ; un garde tué au couteau sans tir ne réveille personne |
 | 9 | Base, au premier tir | Les soldats sortent des 3 bâtiments, sans rester coincés à l'intérieur, sans casque ou sans gilet selon le soldat |
-| 10 | Mi-8 à voler | Il démarre et décolle ; le brouillard se lève en 10 min, sans à-coups |
-| 11 | GM | Voit et déplace les caisses ; reçoit les messages de chat (renforts, hélico) |
+| 10 | Mi-8 à voler | Il démarre et décolle |
+| 11 | Brouillard à 7h00 | 48 min après le départ, il se lève en 15 min, sans à-coups |
+| 12 | GM | Voit et déplace les caisses ; reçoit les messages de chat (renforts, hélico, brouillard) |
 
 ## Niveau 3 : session réelle
 
@@ -92,7 +94,8 @@ Le GM note pour chaque phase l'heure réelle et ce qu'il voit :
 | Départ | 3 blessés dont le pilote, le Medic peut soigner |
 | Zone de recherche | Message « reinforcements in 7 min », puis renforts et hélico à l'heure |
 | Base | Réveil au premier tir, vagues à l'heure, FPS du serveur |
-| Évasion | Le brouillard se lève pour tous les joueurs ; les pilotes sortent l'hélico |
+| 7h00 | Message GM « 7:00: the fog lifts over 15 min. », le brouillard se lève pour tous les joueurs |
+| Évasion | Les pilotes sortent l'hélico |
 | Fin | Fin manuelle par le CdO, photo GM |
 
 À la fin, récupérer le `console.log` du serveur et le passer à `log_summary`.

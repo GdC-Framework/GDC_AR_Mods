@@ -292,6 +292,23 @@ TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Mission
    }
    m_pregameEvent 1
   }
+  TILW_MissionEvent "{0D3DBA17A701DB6D}" {
+   m_name "PDP_FogLiftAt7"
+   m_instructions {
+    TILW_SetFlagInstruction "{A6C31141C4386227}" {
+     m_executionDelay 2880
+     m_flagName "PDP_FOG_LIFT"
+    }
+    TILW_DisplayChatInfoInstruction "{3C58634B593219C7}" {
+     m_executionDelay 2880
+     m_sInfoText "7:00: the fog lifts over 15 min."
+    }
+   }
+   m_condition TILW_LiteralTerm "{1CDECBF3560A2EAA}" {
+    m_invertTerm 1
+    m_flagName "PDP_NEVER_SET"
+   }
+  }
   TILW_MissionEvent "{9C6601031DDDBABD}" {
    m_name "PDP_PlayersOnSite"
    m_instructions {

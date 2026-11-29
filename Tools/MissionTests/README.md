@@ -57,9 +57,9 @@ Teste le pont *GDC RL-CVON*, de la preview à la mort d'un joueur, sur le monde 
 
 Non couvert : le son réel, les radios, la radio de véhicule, le combiné, les reconnexions. Voir `GDC_AR_ModPack/GDC_RL_CVON/PLAN_DE_TEST.md`.
 
-## PDP : Purée de poix (~35 min)
+## PDP : Purée de poix (~40 min)
 
-Le client 1 prend le Pilot (aSokol), le client 2 le TL de Voron. Les délais de la mission sont les vrais. Le lanceur charge en plus `REAPER_AiHelicopters`. Les joueurs sont déplacés et mis dans le Mi-8 par un RPC de test (`GDC_SCR_PlayerController_MissionTest.c`), faute de module de téléportation dans la mission.
+Le client 1 prend le Pilot (aSokol), le client 2 le TL de Voron. Les délais de la mission sont les vrais, sauf la levée du brouillard (7h00, soit 48 min après le début de la partie, sur 15 min) : le test vérifie ces délais dans le lobby, puis les ramène à 60 s et 120 s. Le lanceur charge en plus `REAPER_AiHelicopters`. Les joueurs sont déplacés par un RPC de test (`GDC_SCR_PlayerController_MissionTest.c`), faute de module de téléportation dans la mission.
 
 Contrôles et parties non couvertes : `PLAN_DE_TEST.md` de la mission.
 

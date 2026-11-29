@@ -137,25 +137,32 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
   coords 0 0 0
   {
    GenericEntity PDP_FogLiftLayer : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
-    components {
-     SCR_ScenarioFrameworkLayerBase "{5A2283EA2A0B4B14}" {
-      m_aActivationActions {
-       SCR_ScenarioFrameworkActionOnCompartmentEnteredOrLeft "{2D645C9EFAA642F6}" {
-        m_Getter SCR_ScenarioFrameworkGetEntityByName "{7A83C468B2159109}" {
-         m_sEntityName "Mi8MT_armed1"
+    coords 7627.643 17.594 4754.994
+    {
+     GenericEntity PDP_FogLiftTrigger : "{032C15BBEBE9E1E9}Prefabs/Systems/ScenarioFramework/Components/SlotTrigger.et" {
+      components {
+       SCR_ScenarioFrameworkSlotTrigger "{6118D659EDB7084E}" {
+        m_aPlugins {
+         SCR_ScenarioFrameworkPluginTrigger "{6118D659EDB7085B}" {
+          m_aCustomTriggerConditions {
+           GDC_CustomTriggerConditionsTilwFlag "{AB70B46520E83FBA}" {
+            m_sFlagName "PDP_FOG_LIFT"
+           }
+          }
+         }
         }
-        m_aActions {
+        m_aTriggerActions {
          GDC_ScenarioFrameworkActionFadeFog "{DA34B5F0D7F1CDD9}" {
           m_iMaxNumberOfActivations 1
           m_fTargetFogAmount 0
-          m_fDuration 600
+          m_fDuration 900
          }
         }
        }
       }
+      coords 0 0 0
      }
     }
-    coords 7627.643 17.594 4754.994
    }
   }
  }

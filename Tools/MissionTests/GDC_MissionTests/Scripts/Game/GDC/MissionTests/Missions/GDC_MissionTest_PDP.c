@@ -16,8 +16,9 @@ class GDC_PDPWave
 //! Automated test of the mission "Puree de poix" (worlds/tanin69/_En cours/Puree de poix, Kolguyev).
 //! Needs two clients: the first one takes the FIA Pilot slot (aSokol, always wounded), the second one
 //! the TL of bVoron. Both are made invulnerable once the start wounds have been checked.
-//! Real mission delays are kept (about 35 min): search zone, reinforcements at +420 s, ambient helicopter,
-//! first shot at the air base, the four wake-up waves, fog lift when a player boards the Mi-8.
+//! Real mission delays are kept (about 40 min): search zone, reinforcements at +420 s, ambient helicopter,
+//! first shot at the air base, the four wake-up waves. Except the fog lift (7:00, 48 min after the game start,
+//! over 15 min): the test checks these delays in the lobby, then shortens them (FOG_TEST_*).
 class GDC_MissionTest_PDP : GDC_MissionTest
 {
 	protected const FactionKey ENEMY_FACTION = "USSR";
@@ -31,7 +32,12 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 	protected const float WAVE3_AFTER_WAVE2 = 30;
 	protected const float WAVE4_DELAY = 300;
 	protected const float TIMING_MARGIN = 8;
-	protected const float FOG_DURATION = 600;
+	// Fog lift in the mission: event PDP_FogLiftAt7 (game start at 6:12, lift at 7:00), then PDP_FogLiftTrigger
+	protected const float FOG_LIFT_DELAY = 2880;
+	protected const float FOG_DURATION = 900;
+	// Same steps, shortened by the test
+	protected const float FOG_TEST_DELAY = 60;
+	protected const float FOG_TEST_DURATION = 120;
 
 	protected const string WOKEN_A = "PDP_Character_USSR_Woken_A";
 	protected const string WOKEN_B = "PDP_Character_USSR_Woken_B";
@@ -46,8 +52,10 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 	protected float m_fOnSiteTime = -1;
 	protected float m_fAlertTime = -1;
 	protected bool m_bAlertForced;
+	protected float m_fGameStartTime = -1;
+	protected int m_iGameStartClock = -1; // game clock at the game start, in minutes
 	protected float m_fFogStart;
-	protected float m_fFogBoardTime;
+	protected float m_fFogLiftTime;
 	protected bool m_bSampling;
 	protected bool m_bSlotsApplied;
 	protected float m_fWavesDoneTime = -1;
@@ -79,25 +87,26 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 			case 5: AdvanceLobby(); NextStep(3); return;
 			case 6: WaitForControl(); return;
 			case 7: CheckStartWounds(); return;
-			case 8: GoToSearchZone(); return;
-			case 9: WaitOnSite(); return;
-			case 10: CheckNoAlertAtCrashSite(); return;
-			case 11: WaitForReinforcements(); return;
-			case 12: CheckReinforcements(); return;
-			case 13: CheckLightsAndGoToBase(); return;
-			case 14: WaitForBaseAlert(); return;
-			case 15: WatchWaves(); return;
-			case 16: CheckWavesLeftBuildings(); return;
-			case 17: CheckFogBoarding(); return;
-			case 18: CheckFogFading(); return;
-			case 19: CheckFogDone(); return;
-			case 20: WaitForBtrToBase(); return;
-			case 21: CheckBtrToBase(); return;
-			case 22: DestroyHeli(); return;
-			case 23: CheckFallback(); return;
-			case 24: KillPilot(); return;
-			case 25: CheckHalfLost(); return;
-			case 26: FinalReport(); return;
+			case 8: WaitForFogLift(); return;
+			case 9: CheckFogStarted(); return;
+			case 10: CheckFogFading(); return;
+			case 11: CheckFogDone(); return;
+			case 12: GoToSearchZone(); return;
+			case 13: WaitOnSite(); return;
+			case 14: CheckNoAlertAtCrashSite(); return;
+			case 15: WaitForReinforcements(); return;
+			case 16: CheckReinforcements(); return;
+			case 17: CheckLightsAndGoToBase(); return;
+			case 18: WaitForBaseAlert(); return;
+			case 19: WatchWaves(); return;
+			case 20: CheckWavesLeftBuildings(); return;
+			case 21: WaitForBtrToBase(); return;
+			case 22: CheckBtrToBase(); return;
+			case 23: DestroyHeli(); return;
+			case 24: CheckFallback(); return;
+			case 25: KillPilot(); return;
+			case 26: CheckHalfLost(); return;
+			case 27: FinalReport(); return;
 		}
 	}
 
@@ -135,6 +144,7 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 		CheckCrates();
 		CheckEnemiesAtStart();
 		CheckWokenPrefabs();
+		ShortenFogLift();
 
 		if (GetGameState() == SCR_EGameModeState.PREGAME)
 			AdvanceLobby();
@@ -433,6 +443,8 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 		{
 			Check("Game state GAME", GetGameState() == SCR_EGameModeState.GAME, typename.EnumToString(SCR_EGameModeState, GetGameState()));
 			Check("Players control their slot", true, string.Format("%1 s", Math.Round(StepElapsed())));
+			m_fGameStartTime = Now();
+			m_iGameStartClock = GetClockMinutes();
 			// Not invulnerable yet: the start wounds come first
 			StartSampling();
 			NextStep(1);
@@ -952,49 +964,136 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 				Warn(string.Format("Wave %1 still near its spawn point: %2", i + 1, detail));
 		}
 
-		// Fog: no override before boarding. A dedicated server does not compute the fog (it reads 0):
-		// what the players see is checked by the clients.
-		BaseWeatherManagerEntity weather = GetWeather();
-		Check("No fog override before boarding", !weather.IsFogAmountOverridden());
-		Info(string.Format("Server fog before boarding: %1", weather.GetFogAmount()));
-
-		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerManager().GetPlayerController(m_iLeaderId));
-		controller.GDC_TestGetIn(Find("Mi8MT_armed1"));
-		m_fFogBoardTime = Now();
-		NextStep(10);
+		NextStep(1);
 	}
 
 	// ----- Fog lift -------------------------------------------------------------------------------
 
 	//------------------------------------------------------------------------------------------------
-	protected void CheckFogBoarding()
+	//! In the lobby: checks the mission's fog lift delays, then shortens them for the test.
+	protected void ShortenFogLift()
 	{
-		SCR_ChimeraCharacter leader = SCR_ChimeraCharacter.Cast(m_Leader);
-		Check("Voron TL boarded the Mi-8", leader && leader.IsInVehicle());
+		TILW_MissionEvent fogEvent;
+		TILW_MissionFrameworkEntity framework = TILW_MissionFrameworkEntity.GetInstance();
+		if (framework)
+		{
+			foreach (TILW_MissionEvent missionEvent : framework.m_missionEvents)
+			{
+				if (missionEvent.m_name == "PDP_FogLiftAt7")
+					fogEvent = missionEvent;
+			}
+		}
 
+		if (!fogEvent)
+		{
+			Check("Event PDP_FogLiftAt7 found", false);
+			return;
+		}
+
+		foreach (TILW_BaseInstruction instruction : fogEvent.m_instructions)
+		{
+			Check("PDP_FogLiftAt7 instruction at +2880 s", instruction.m_executionDelay == FOG_LIFT_DELAY, string.Format("%1: %2 s", instruction.Type(), instruction.m_executionDelay));
+			instruction.m_executionDelay = FOG_TEST_DELAY;
+		}
+
+		GDC_ScenarioFrameworkActionFadeFog fade;
+		IEntity trigger = Find("PDP_FogLiftTrigger");
+		SCR_ScenarioFrameworkSlotTrigger slotTrigger;
+		if (trigger)
+			slotTrigger = SCR_ScenarioFrameworkSlotTrigger.Cast(trigger.FindComponent(SCR_ScenarioFrameworkSlotTrigger));
+
+		if (slotTrigger)
+		{
+			foreach (SCR_ScenarioFrameworkActionBase action : slotTrigger.m_aTriggerActions)
+			{
+				if (!fade)
+					fade = GDC_ScenarioFrameworkActionFadeFog.Cast(action);
+			}
+		}
+
+		if (!fade)
+		{
+			Check("PDP_FogLiftTrigger fades the fog", false);
+			return;
+		}
+
+		Check("Fog fades over 900 s", fade.m_fDuration == FOG_DURATION && fade.m_fTargetFogAmount == 0, string.Format("%1 s to %2", fade.m_fDuration, fade.m_fTargetFogAmount));
+		fade.m_fDuration = FOG_TEST_DURATION;
+		Info(string.Format("Fog lift shortened for the test: +%1 s, over %2 s", FOG_TEST_DELAY, FOG_TEST_DURATION));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return Game clock in minutes since midnight
+	protected int GetClockMinutes()
+	{
+		ChimeraWorld world = GetGame().GetWorld();
+		TimeContainer time = world.GetTimeAndWeatherManager().GetTime();
+		return time.m_iHours * 60 + time.m_iMinutes;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Event PDP_FogLiftAt7 (shortened): PDP_FOG_LIFT FOG_TEST_DELAY after the game start.
+	//! The game clock must advance at real speed: the mission's 2880 s then lead from 6:12 to 7:00.
+	//! A dedicated server does not compute the fog (it reads 0): what the players see is checked by the clients.
+	protected void WaitForFogLift()
+	{
+		BaseWeatherManagerEntity weather = GetWeather();
+		float elapsed = Now() - m_fGameStartTime;
+		if (IsFlagSet("PDP_FOG_LIFT"))
+		{
+			int clockElapsed = GetClockMinutes() - m_iGameStartClock;
+			int liftClock = m_iGameStartClock + Math.Round(FOG_LIFT_DELAY / 60);
+			Check("Fog lift at the shortened delay after the game start", Math.AbsFloat(elapsed - FOG_TEST_DELAY) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(elapsed)));
+			Check("Game clock at real speed", Math.AbsFloat(clockElapsed - elapsed / 60) <= 1, string.Format("%1 min of game time in %2 s", clockElapsed, Math.Round(elapsed)));
+			Check("Real fog lift at 7:00 on the game clock", liftClock == 7 * 60, string.Format("game start %1:%2 + 2880 s", m_iGameStartClock / 60, (m_iGameStartClock % 60).ToString(2)));
+			m_fFogLiftTime = Now();
+			NextStep(10);
+			return;
+		}
+
+		if (weather.IsFogAmountOverridden())
+		{
+			Check("No fog lift before 7:00", false, string.Format("override on after %1 s, fog %2", Math.Round(elapsed), weather.GetFogAmount()));
+			m_fFogLiftTime = Now();
+			NextStep(10);
+			return;
+		}
+
+		if (elapsed > FOG_TEST_DELAY + 60)
+		{
+			Check("Fog lift at the shortened delay after the game start", false, string.Format("no PDP_FOG_LIFT after %1 s", Math.Round(elapsed)));
+			Finish();
+			return;
+		}
+
+		RepeatStep(2);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CheckFogStarted()
+	{
 		BaseWeatherManagerEntity weather = GetWeather();
 		m_fFogStart = weather.GetFogAmount();
-		Check("Fog override started on boarding, from the Haze fog", weather.IsFogAmountOverridden() && m_fFogStart >= 0.7 && m_fFogStart <= 0.9, string.Format("fog %1", m_fFogStart));
+		Check("Fog override started at 7:00, from the Haze fog", weather.IsFogAmountOverridden() && m_fFogStart >= 0.7 && m_fFogStart <= 0.9, string.Format("fog %1", m_fFogStart));
 		NextStep(50);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Linear fade over 600 s: after 60 s, about 10 % of the way down.
+	//! Linear fade over FOG_TEST_DURATION: 50 s after the first reading, about 50 / 120 of the start value less.
 	protected void CheckFogFading()
 	{
-		// 50 s after the first reading: about 50 / 600 of the start value less
-		float elapsed = Now() - m_fFogBoardTime;
+		float elapsed = Now() - m_fFogLiftTime;
 		float fog = GetWeather().GetFogAmount();
-		float expected = m_fFogStart * (1 - 50.0 / FOG_DURATION);
+		float expected = m_fFogStart * (1 - 50.0 / FOG_TEST_DURATION);
 		Check("Fog fading progressively", Math.AbsFloat(fog - expected) <= 0.03 && fog < m_fFogStart, string.Format("%1 after %2 s, expected about %3", fog, Math.Round(elapsed), expected));
-		NextStep(FOG_DURATION - elapsed + 10);
+		NextStep(FOG_TEST_DURATION - elapsed + 10);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected void CheckFogDone()
 	{
 		BaseWeatherManagerEntity weather = GetWeather();
-		Check("Fog lifted after 600 s", weather.GetFogAmount() <= 0.01 && weather.IsFogAmountOverridden(), string.Format("fog %1", weather.GetFogAmount()));
+		Check("Fog lifted at the end of the fade", weather.GetFogAmount() <= 0.01 && weather.IsFogAmountOverridden(), string.Format("fog %1", weather.GetFogAmount()));
 		NextStep(1);
 	}
 
@@ -1120,7 +1219,7 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 	protected static const float POST_REACHED_DISTANCE = 30;
 
 	//------------------------------------------------------------------------------------------------
-	//! eturn Random BTRs with this current waypoint, or already within POST_REACHED_DISTANCE of it
+	//! \return Random BTRs with this current waypoint, or already within POST_REACHED_DISTANCE of it
 	//! (a reached waypoint is completed and leaves the group)
 	protected int CountBtrsSentTo(string waypointName)
 	{
@@ -1322,7 +1421,8 @@ class GDC_MissionTestClient_PDP : GDC_MissionTest
 		if (m_fFadeStart >= 0 && fog <= 0.02)
 		{
 			Check("Client sees the Haze fog", m_fMaxFog >= 0.7, string.Format("max %1", m_fMaxFog));
-			Check("Client sees the fog lift progressively", Now() - m_fFadeStart > 500 && m_fBiggestRise <= 0.02, string.Format("%1 s, biggest rise %2", Math.Round(Now() - m_fFadeStart), m_fBiggestRise));
+			// The server test shortens the fade to 120 s
+			Check("Client sees the fog lift progressively", Now() - m_fFadeStart > 100 && m_fBiggestRise <= 0.02, string.Format("%1 s, biggest rise %2", Math.Round(Now() - m_fFadeStart), m_fBiggestRise));
 			Finish();
 			return;
 		}

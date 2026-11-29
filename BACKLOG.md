@@ -62,6 +62,10 @@ Remplacer `m_bDisableNotifications` de Reforger Lobby, qui bloque toutes les not
 - Décider du sort des messages du GM (700 et plus) et de `PLAYER_TELEPORTED_SELF` (117) avec le module `GDC_Teleport`.
 - Tester sur serveur dédié avec un client non admin.
 
+### Équipages TILW des véhicules posés dans l'éditeur (après la partie du 29/11)
+
+`TILW_VehicleCrewComponent` ne fait rien sous Reforger Lobby : son `Init()` s'arrête sur `TILW_Lobby.GetGameMode()` null (code de lobby de TILW désactivé, cf. Murabat et son contournement `TILW_PrefabSpawner`). Piste : `modded class` dans GDC AR Lib qui lit l'état du jeu vanilla et appelle `GameStateChange` (tout de suite si `m_pregameSpawn`, sinon au passage en GAME). Piège : loin des joueurs, l'équipage ne monte pas (IA en LOD max). Tester d'abord sur Arland si `GDC_ForceGroupActiveLODComponent` sur un groupe nommé (`m_entityName` du groupe d'équipage) suffit ; sinon, une relance de la montée. Les tireurs en `m_useIdleGroups` ont leur propre groupe.
+
 ## GDC Mission Maker Tools
 
 ### Bibliothèques MM (« Update MM Libraries »)

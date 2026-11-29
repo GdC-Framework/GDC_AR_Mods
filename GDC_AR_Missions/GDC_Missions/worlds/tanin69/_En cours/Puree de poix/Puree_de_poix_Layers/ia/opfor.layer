@@ -253,7 +253,7 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
           }
          }
          m_bSpawnAIOnWPPos 1
-         m_fPerceptionFactor 0.3
+         m_fPerceptionFactor 0.5
         }
        }
        coords 7510.926 21.423 4799.296
@@ -423,7 +423,7 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
           }
          }
          m_bSpawnAIOnWPPos 0
-         m_fPerceptionFactor 0.3
+         m_fPerceptionFactor 0.5
         }
        }
        coords 7637.134 17.713 4835.851
@@ -460,7 +460,7 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
           }
          }
          m_bSpawnAIOnWPPos 0
-         m_fPerceptionFactor 0.3
+         m_fPerceptionFactor 0.5
         }
        }
        coords 7547.558 21.322 4773.876
@@ -498,7 +498,7 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
           }
          }
          m_bSpawnAIOnWPPos 0
-         m_fPerceptionFactor 0.5
+         m_fPerceptionFactor 0.7
         }
        }
        coords 7647.883 22.854 5045.372
@@ -536,7 +536,7 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
           }
          }
          m_bSpawnAIOnWPPos 0
-         m_fPerceptionFactor 0.5
+         m_fPerceptionFactor 0.7
         }
        }
        coords 7646.535 22.854 5042.849
