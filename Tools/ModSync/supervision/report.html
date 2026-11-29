@@ -86,67 +86,106 @@ footer { color: var(--muted); font-size: 0.85rem; }
 <header>
   <span class="eyebrow">Modset GDC · Workbench et serveur</span>
   <h1>Supervision des mods GDC</h1>
-  <p class="meta">Supervision du 18/11/2026. Première supervision : la référence est l'état des mods avant la synchro du 18/11.</p>
+  <p class="meta">Supervision du 29/11/2026. Supervision précédente : 18/11/2026.</p>
 </header>
 
 <div class="verdict">
   <strong>À vérifier en jeu</strong>
-  <p>Rien n'est cassé : tout le modset compile et aucune ressource utilisée par GDC n'a disparu. Deux points restent à tester en jeu : l'état inconscient caché sur les tags de CSI, et les lanceurs guidés de Zagoria passés sur TALOS. Une nouvelle dépendance, TALOS, entre dans le modset.</p>
+  <p>Rien n'est cassé : tout le modset compile, aucune ressource utilisée par GDC n'a disparu, et le code de GDC reste compatible avec chaque mise à jour. Trois points sont à tester en jeu : les couleurs d'équipe de CSI (toujours bloquées en 1.9.2 sur le serveur ?), le plugin TeamSpeak de Coalition VON passé en 3.2.4, et les tirs des tourelles WCS.</p>
 </div>
 
 <section>
   <h2>Mods mis à jour</h2>
-  <p>11 mods du modset ont changé. Les trois qui touchent GDC d'abord, les autres dans le tableau.</p>
+  <p>35 mods du modset ont changé, dont les 24 modules d'ACE. Ceux qui touchent GDC d'abord, les autres dans le tableau.</p>
 
   <article class="addon">
     <div class="addon-head">
       <h3>COALITION Squad Interface</h3>
-      <span class="ver">1.8.20 → 1.9.2</span>
+      <span class="ver">1.9.2 → 1.9.11</span>
       <span class="chip warn">À tester en jeu</span>
     </div>
     <div class="impact">
       <span class="label">Impact pour GDC</span>
-      <p>GDC Core cache l'état inconscient sur les tags au-dessus des joueurs. CSI 1.9 a réécrit justement cette partie. À la lecture du code, notre réglage fonctionne toujours : l'icône « inconscient » ne s'affiche pas. Reste à le confirmer sur le serveur.</p>
+      <p>Le réglage de GDC Core qui cache l'état inconscient sur les tags marche toujours : CSI passe encore par la même fonction du jeu, que GDC filtre. En revanche, aucune version ne dit corriger les couleurs d'équipe bloquées depuis la 1.9.7. Le serveur est fixé sur la 1.9.2 en attendant : il faut tester la 1.9.11 avant de retirer ce blocage.</p>
     </div>
     <ul>
-      <li><strong>Panneau d'administration serveur</strong> : taille maximale des groupes, réglages par défaut et réglages imposés aux joueurs, conservés après un redémarrage. Il permettrait de couper le radar pour tout le monde, que GDC n'utilise pas.</li>
-      <li>Tags : atténuation, limite au champ de vision, tags réduits à l'icône, icônes de spécialité mises à jour quand l'inventaire change.</li>
-      <li>Couleurs : jeux de couleurs prêts à l'emploi et sélecteur. Radar et boussole retouchés (non utilisés chez GDC).</li>
-      <li>Barres animées quand un joueur parle ; un joueur qui se reconnecte retrouve son équipe.</li>
-      <li>1.9.1 et 1.9.2 : couleurs des tags de véhicules, et tags qui restaient bloqués à l'écran pendant la radio.</li>
+      <li>Contours des véhicules à l'écran (1.9.3 à 1.9.11) : nouveaux, puis allégés et corrigés. Ils suivent le véhicule sans pencher et gèrent mieux les véhicules des mods.</li>
+      <li>Radar, boussole et barre d'endurance retouchés (non utilisés chez GDC).</li>
+      <li>Menu de groupe : le chef de groupe est toujours en tête de la liste, et les envois au serveur sont simplifiés.</li>
+      <li>Le corps d'un joueur mort garde ses couleurs CSI jusqu'à sa disparition.</li>
+      <li>1.9.9 : le code de compatibilité avec Coalition VON, déjà désactivé, est supprimé. Sans effet pour GDC, qui a son propre pont entre la radio et le lobby.</li>
     </ul>
-    <p class="source">Source : historique du code sur GitHub (CoalitionArma/Coalition-Squad-Interface). Le changelog Workshop dit seulement « Next Major CSI Release! ».</p>
+    <p class="source">Source : historique du code sur GitHub (CoalitionArma/Coalition-Squad-Interface, branche release), complété par la comparaison des fichiers.</p>
+  </article>
+
+  <article class="addon">
+    <div class="addon-head">
+      <h3>Coalition VON</h3>
+      <span class="ver">3.2.3 → 3.2.4</span>
+      <span class="chip warn">À tester en jeu</span>
+    </div>
+    <div class="impact">
+      <span class="label">Impact pour GDC</span>
+      <p>Le pont GDC RL-CVON modifie deux parties de Coalition VON. Ni l'une ni l'autre n'a changé : c'est compatible. Le mod attend maintenant le <strong>plugin TeamSpeak 3.2.4</strong> : les joueurs doivent mettre à jour leur plugin. L'aide-mémoire radio du wiki indique déjà la 3.2.4.</p>
+    </div>
+    <ul>
+      <li>Voix directe : elle baisse plus doucement près de celui qui parle, puis s'éteint progressivement en bout de portée, au lieu de couper net sur les derniers mètres. Sur la portée « normale » de 20 m : à peine plus faible à 4 m, nettement plus faible à 10 m, presque inaudible à 17 m.</li>
+    </ul>
+    <p class="source">Source : comparaison des fichiers des deux versions (2 fichiers modifiés).</p>
+  </article>
+
+  <article class="addon">
+    <div class="addon-head">
+      <h3>ACE (24 modules)</h3>
+      <span class="ver">1.5.40 → 1.5.42</span>
+      <span class="chip ok">Compatible</span>
+    </div>
+    <div class="impact">
+      <span class="label">Impact pour GDC</span>
+      <p>GDC Core charge ACE et règle son médical par la config du serveur. Rien de ce que GDC utilise ne change. La seule partie que GDC modifie aussi (le personnage, pour les radios par slot de GDC Lib) n'est touchée par ACE que dans un outil de diagnostic, désormais réservé au Workbench.</p>
+    </div>
+    <ul>
+      <li>Porter un blessé : le blessé ne heurte plus son porteur, qui ne se fait plus bloquer ou pousser. Corrigé pour les joueurs sur serveur.</li>
+      <li>L'onglet ACE des réglages du jeu est de nouveau affiché. Il était masqué pour éviter un conflit avec d'autres mods.</li>
+      <li>Réorganisation interne du médical et de la surchauffe des armes, sans changement de comportement.</li>
+      <li>ACE Trenches 1.5.43 : nouvelle composition de construction pour le Game Master.</li>
+      <li>Seuls 11 fichiers changent sur les 24 modules ; les autres modules changent seulement de numéro de version.</li>
+    </ul>
+    <p class="source">Source : comparaison des fichiers des deux versions, recoupée avec les notes de version GitHub (acemod/ACE-Anvil, v1.5.0-dev42 du 25/11), qui cumulent tout depuis le début de la branche.</p>
   </article>
 
   <article class="addon">
     <div class="addon-head">
       <h3>WCS_Armaments</h3>
-      <span class="ver">9.0.1 → 9.0.2</span>
-      <span class="chip ok">Compatible</span>
-    </div>
-    <div class="impact">
-      <span class="label">Impact pour GDC</span>
-      <p>Aucun script ne change. Les trois parties du jeu que WCS et GDC modifient tous les deux restent intactes : contrôleur du joueur (appui feu et téléportation de GDC Lib), contrôleur du personnage (arme rangée quand on tombe inconscient), consommation de carburant de GDC Core.</p>
-    </div>
-    <ul>
-      <li>Nouveau : réarmement pour le Humvee M1025 TOW et l'UAZ-469 Kornet, jusqu'à 4 missiles, auprès des stations de réarmement WCS (caisses de munitions des camions M923A1 et Oural, ateliers véhicules, hélipads). Le coût prévu est de 100 de ravitaillement par missile.</li>
-      <li>Chez GDC, ce réarmement est gratuit : GDC Core désactive le ravitaillement, et la station WCS, comme celles du jeu, saute alors le coût sans bloquer l'action (vérifié dans le code).</li>
-    </ul>
-    <p class="source">Source : comparaison des fichiers des deux versions, la 9.0.1 a été retéléchargée depuis le Workshop. Aucun changelog publié, pas de code public.</p>
-  </article>
-
-  <article class="addon">
-    <div class="addon-head">
-      <h3>Zagoria 89 Launchers</h3>
-      <span class="ver">1.0.54 → 1.0.55</span>
+      <span class="ver">9.0.2 → 9.1.1</span>
       <span class="chip warn">À tester en jeu</span>
     </div>
     <div class="impact">
       <span class="label">Impact pour GDC</span>
-      <p>Le guidage des missiles de ces lanceurs passe de WCS à <strong>TALOS 1.0.86</strong>, un nouveau mod qui devient dépendance du modset. TALOS est compatible avec le code GDC : il touche le personnage (comme les radios par slot de GDC Lib) et la carte, sans conflit et sans aucun marqueur. Le comportement en jeu des lanceurs guidés est à vérifier.</p>
+      <p>WCS et GDC modifient tous les deux le contrôleur du joueur (appui feu et téléportation de GDC Lib) et le contrôleur du personnage (arme rangée quand on tombe inconscient, dans GDC Core). WCS y ajoute du code mais appelle toujours la version précédente : celui de GDC continue de tourner.</p>
     </div>
-    <p>TALOS manquait au Workbench : l'outil de synchro ne voyait pas cette dépendance. C'est corrigé et TALOS a été copié.</p>
-    <p class="source">Source : changelog Workshop (« Moved missile guidance from WCS to TALOS framework »). Ancienne version non comparée : GDC n'utilise directement aucune ressource de ce mod.</p>
+    <ul>
+      <li>Tourelles : le mode de tir choisi par le tireur est maintenant transmis au serveur, y compris après une reconnexion. Une partie du code ne tourne plus à chaque image pour les tireurs assis.</li>
+      <li>Les IA ne sont plus prises pour des joueurs par certains contrôles de WCS.</li>
+      <li>Valeurs retouchées sur une vingtaine de munitions et de charges (missiles et roquettes), et sur les trépieds.</li>
+    </ul>
+    <p class="source">Source : comparaison des fichiers (98 fichiers). Aucun changelog publié, pas de code public.</p>
+  </article>
+
+  <article class="addon">
+    <div class="addon-head">
+      <h3>PSCore</h3>
+      <span class="ver">1.6.10 → 1.6.12</span>
+      <span class="chip ok">Compatible</span>
+    </div>
+    <div class="impact">
+      <span class="label">Impact pour GDC</span>
+      <p>Seuls les marqueurs manuels de la carte et les zones changent. GDC n'utilise plus ces marqueurs : GDC AR Lib a les siens depuis la 1.5.0.</p>
+    </div>
+    <ul>
+      <li>Marqueurs de carte : ils suivent mieux le zoom et le déplacement de la carte, et peuvent être lus par d'autres mods (pour le replay, par exemple).</li>
+    </ul>
+    <p class="source">Source : comparaison des fichiers (2 scripts).</p>
   </article>
 
   <h3>Autres mises à jour</h3>
@@ -154,8 +193,9 @@ footer { color: var(--muted); font-size: 0.85rem; }
     <table>
       <thead><tr><th>Mod</th><th>Version</th><th>Changement</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>Chungus Launchers</td><td class="v">1.0.34 → 1.0.35</td><td>Descriptions des armes et munitions complétées, mod allégé (61 → 35 Mo). Le M67 et sa roquette, utilisés par GDC, sont toujours là.</td><td>Changelog et comparaison</td></tr>
-        <tr><td>WCS_JLTV, WCS_Stryker, WCS_M2A2, WCS_SpaceCore</td><td class="v">9.0.0 → 9.0.1</td><td>Inconnu. Les ressources que GDC utilise (1 du JLTV, 2 du Stryker) existent toujours.</td><td>Aucun changelog</td></tr>
+        <tr><td>TALOS</td><td class="v">1.0.86 → 1.0.88</td><td>BMP-3 (chargeur automatique, écran du pilote), répétiteur de viseur, ouverture automatique des trappes, nouvelles touches. Viseurs, stabilisateur, chenilles et guidage des missiles d'épaule retouchés.</td><td>Comparaison des fichiers</td></tr>
+        <tr><td>Zagoria 89 Launchers</td><td class="v">1.0.55 → 1.0.57</td><td>Missiles M47 Dragon et Metis retouchés.</td><td>Comparaison des fichiers</td></tr>
+        <tr><td>WCS_M2A2, WCS_Stryker, WCS_SpaceCore</td><td class="v">9.0.1 → 9.1.0 / 9.0.2</td><td>Une tourelle retouchée sur le M2A2 et le Stryker Dragoon, un script des chars dans SpaceCore. Les ressources du Stryker que GDC utilise existent toujours.</td><td>Comparaison des fichiers</td></tr>
       </tbody>
     </table>
   </div>
@@ -165,9 +205,8 @@ footer { color: var(--muted); font-size: 0.85rem; }
     <table>
       <thead><tr><th>Addon</th><th>Version</th><th>Changement</th></tr></thead>
       <tbody>
-        <tr><td>GDC Core</td><td class="v">2.3.2 → 2.5.0</td><td>Mods « No Icon For Uncon », « No Weapon Drop Unconscious », « FNG GM Budgetless » et « No Supply System » remplacés par GDC Core. État inconscient caché sur les tags, arme rangée au lieu d'être lâchée, budgets Game Master à 100 000, ravitaillement désactivé : réparer, soigner et réarmer restent possibles, sans coût. Realism Overhaul - AI retiré (2.4.0).</td></tr>
-        <tr><td>GDC AR Lib</td><td class="v">1.3.0 → 1.4.0</td><td>Module de téléportation : cercle au sol facultatif qui montre la zone de regroupement.</td></tr>
-        <tr><td>GDC Equipment</td><td class="v">1.1.4 → 1.1.5</td><td>Nom du projet corrigé.</td></tr>
+        <tr><td>GDC Core</td><td class="v">2.5.0 → 2.6.0</td><td>OpsTrack ajouté aux dépendances (2.5.1) : il enregistre les parties sur les serveurs qui ont une clé. 2.6.0 : état météo « brume » (Haze) pour les missions.</td></tr>
+        <tr><td>GDC AR Lib</td><td class="v">1.4.0 → 1.5.0</td><td>Marqueurs d'icône sur la carte, sans dépendance de lobby : symboles tactiques, tâches, topographie, unités par camp, avec couleur, taille, rotation, texte et camps qui les voient.</td></tr>
       </tbody>
     </table>
   </div>
@@ -176,88 +215,127 @@ footer { color: var(--muted); font-size: 0.85rem; }
 <section>
   <h2>Vérifications</h2>
   <div class="checks">
-    <div class="check"><span class="chip ok">OK</span><div><span class="label">Compilation de tout le modset</span><p>Scripts du jeu compilés avec les mods à jour, après l'ajout de TALOS.</p></div></div>
+    <div class="check"><span class="chip ok">OK</span><div><span class="label">Compilation de tout le modset</span><p>Scripts du jeu compilés avec les mods à jour.</p></div></div>
     <div class="check"><span class="chip ok">OK</span><div><span class="label">Ressources utilisées par GDC</span><p>Aucun prefab ni config référencé par GDC n'a été supprimé par une mise à jour.</p></div></div>
-    <div class="check"><span class="chip ok">OK</span><div><span class="label">Téléchargements</span><p>Pas de fichier obsolète ni de téléchargement incomplet dans le Workbench.</p></div></div>
-    <div class="check"><span class="chip ok">Corrigé</span><div><span class="label">Dépendance manquante</span><p>TALOS, nouvelle dépendance de Zagoria 89 Launchers, manquait au Workbench. Copié, et l'outil de synchro lit désormais les dépendances au bon endroit.</p></div></div>
-    <div class="check"><span class="chip info">Mineur</span><div><span class="label">Liste des mods des tests automatiques</span><p>TALOS n'y figure pas. Il est chargé automatiquement comme dépendance et la compilation passe ; à ajouter à l'occasion.</p></div></div>
+    <div class="check"><span class="chip ok">OK</span><div><span class="label">Téléchargements</span><p>Pas de fichier obsolète ni de téléchargement incomplet dans le Workbench, qui est à jour (40 mods copiés).</p></div></div>
+    <div class="check"><span class="chip info">Mineur</span><div><span class="label">Liste des mods des tests automatiques</span><p>TALOS et OpsTrack n'y figurent pas. Ils sont chargés comme dépendances et la compilation passe ; à ajouter à l'occasion.</p></div></div>
+    <div class="check"><span class="chip info">Nouveau</span><div><span class="label">Périmètre</span><p>OpsTrack entre dans la supervision : GDC Core en dépend depuis la 2.5.1.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Conflits entre mods</h2>
+  <p>C'est la première supervision qui relève les conflits : tous sont donc listés. Aucun n'est apparu avec ces mises à jour, et aucun ne casse GDC.</p>
+
+  <article class="addon">
+    <div class="addon-head">
+      <h3>Inconscience : Reforger Lobby contre ACE Medical</h3>
+      <span class="chip info">Choix connu</span>
+    </div>
+    <p>Les deux mods remplacent la même règle de passage à l'inconscience, sans garder l'autre : un seul peut tourner. L'ordre de chargement de GDC garde celui de Reforger Lobby. Les réglages médicaux d'ACE restent appliqués (saignement mortel, joueur qui ne peut pas mourir), car ACE les gère ailleurs.</p>
+  </article>
+
+  <article class="addon">
+    <div class="addon-head">
+      <h3>Radio : ACE Radio contre Coalition VON</h3>
+      <span class="chip ok">Résolu par l'ordre</span>
+    </div>
+    <p>ACE Radio remplace la fonction qui active la voix. Comme GDC charge ACE avant Coalition VON, la version de Coalition VON passe en dernier et garde la main : la voix du jeu reste coupée quand la radio de Coalition VON est active.</p>
+  </article>
+
+  <h3>Fichiers remplacés par un autre mod</h3>
+  <div class="table-box">
+    <table>
+      <thead><tr><th>Fichiers</th><th>Mods</th><th>Gagnant</th><th>Effet en jeu</th></tr></thead>
+      <tbody>
+        <tr><td>Prefabs des fusiliers marins RHS (USMC, MEF et désert, 12 rôles)</td><td>RHS - Status Quo, GDC Missions</td><td>GDC Missions</td><td>Voulu : GDC Missions change l'équipement de ces rôles (pistolet M18 au lieu du M17, par exemple).</td></tr>
+        <tr><td>Roquette M37A1</td><td>Chungus Launchers, GDC Equipment</td><td>GDC Equipment</td><td>Voulu : GDC Equipment donne une légère dispersion de vitesse.</td></tr>
+        <tr><td>Balistique de base des munitions à fragmentation et des pénétrateurs</td><td>Realism Overhaul - Ballistics, E.o.W. Weapon Overhaul</td><td>E.o.W.</td><td>Vitesse initiale et freinage de l'air d'E.o.W. Inchangé par ces mises à jour.</td></tr>
+        <tr><td>Graphe d'animation du joueur</td><td>ACE Medical Breathing, RHS - Status Quo</td><td>Les deux</td><td>Aucun : chacun ajoute un élément différent et le jeu fusionne les deux.</td></tr>
+        <tr><td>Traceur de la munition 14,5 mm</td><td>E.o.W., TALOS</td><td>TALOS</td><td>Traceur rouge au lieu de vert.</td></tr>
+        <tr><td>Matériaux de particules (feu, fumée, gaz), traceurs, sang, flamme de bouche de l'AKS-74U, façade d'immeuble</td><td>RHS, TALOS, WCS, E.o.W., ACE, Improved Blood Effect, Zimnitrita</td><td>Divers</td><td>Purement visuel.</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
 <section>
   <h2>À revérifier</h2>
   <ul>
-    <li>Sur le serveur : un joueur inconscient ne doit pas être signalé par son tag CSI, icône de rôle comprise.</li>
-    <li>Lanceurs guidés de Zagoria 89 Launchers avec TALOS.</li>
-    <li>Bibliothèques des outils mission maker à mettre à jour pour WCS 9.0.x.</li>
+    <li>CSI 1.9.11 : les couleurs d'équipe marchent-elles à nouveau ? Si oui, retirer la version 1.9.2 imposée dans la config du serveur. Sinon, ouvrir le ticket prévu sur le GitHub de CSI.</li>
+    <li>Coalition VON 3.2.4 : prévenir les joueurs de mettre à jour le plugin TeamSpeak, et vérifier la voix directe en bout de portée.</li>
+    <li>Sur le serveur, toujours : un joueur inconscient ne doit pas être signalé par son tag CSI, icône de rôle comprise.</li>
+    <li>Tourelles WCS : le mode de tir choisi reste-t-il le même pour le tireur sur le serveur ?</li>
+    <li>Lanceurs guidés de Zagoria 89 Launchers avec TALOS (point du 18/11).</li>
   </ul>
 </section>
 
 <details>
-  <summary>Périmètre : 59 mods supervisés</summary>
+  <summary>Périmètre : 60 mods supervisés</summary>
   <div class="table-box">
     <table>
       <thead><tr><th>Mod</th><th>Version</th><th>Nécessaire pour</th></tr></thead>
       <tbody>
-        <tr><td>ACE All in One Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Backblast Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Ballistics Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Captives Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Carrying Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Chopping Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Compass Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Cook-Off Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Core Dev</td><td class="v">1.5.41</td><td>GDC Core</td></tr>
-        <tr><td>ACE Explosives Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Facepaint Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Finger Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Magazine Repack Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Medical Breathing Dev</td><td class="v">1.5.41</td><td>GDC Core</td></tr>
-        <tr><td>ACE Medical Circulation Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Medical Core Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Medical Hitzones Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Overheating Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Radio Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Scopes Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Tactical Ladder Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Tactical Periscope Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Trenches Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>ACE Weather Dev</td><td class="v">1.5.40</td><td>GDC Core</td></tr>
-        <tr><td>BRDM and BTR periscopes</td><td class="v">1.0.3</td><td>GDC Equipment</td></tr>
-        <tr><td>Chungus Launchers</td><td class="v">1.0.35</td><td>GDC Equipment</td></tr>
-        <tr><td>COALITION Squad Interface</td><td class="v">1.9.2</td><td>GDC Core</td></tr>
-        <tr><td>Coalition VON</td><td class="v">3.2.3</td><td>GDC Core, GDC AR Lib</td></tr>
-        <tr><td>E.o.W. Weapon Overhaul</td><td class="v">1.0.7</td><td>GDC Equipment</td></tr>
-        <tr><td>E89 Custom UGL Textures</td><td class="v">1.0.1</td><td>GDC Equipment</td></tr>
+        <tr><td>ACE All in One Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Backblast Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Ballistics Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Captives Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Carrying Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Chopping Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Compass Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Cook-Off Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Core Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Explosives Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Facepaint Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Finger Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Magazine Repack Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Medical Breathing Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Medical Circulation Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Medical Core Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Medical Hitzones Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Overheating Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Radio Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Scopes Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Tactical Ladder Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Tactical Periscope Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>ACE Trenches Dev</td><td class="v">1.5.43</td><td>GDC Core</td></tr>
+        <tr><td>ACE Weather Dev</td><td class="v">1.5.42</td><td>GDC Core</td></tr>
+        <tr><td>BRDM and BTR periscopes</td><td class="v">1.0.3</td><td>GDC AR Equipment</td></tr>
+        <tr><td>Chungus Launchers</td><td class="v">1.0.35</td><td>GDC AR Equipment</td></tr>
+        <tr><td>COALITION Squad Interface</td><td class="v">1.9.11</td><td>GDC Core</td></tr>
+        <tr><td>Coalition VON</td><td class="v">3.2.4</td><td>GDC AR Lib, GDC Core</td></tr>
+        <tr><td>E.o.W. Weapon Overhaul</td><td class="v">1.0.7</td><td>GDC AR Equipment</td></tr>
+        <tr><td>E89 Custom UGL Textures</td><td class="v">1.0.1</td><td>GDC AR Equipment</td></tr>
         <tr><td>Fixed Load Casualty Vehicles</td><td class="v">1.0.0</td><td>GDC Core</td></tr>
-        <tr><td>GDC AR Core</td><td class="v">2.5.0</td><td>GDC Core</td></tr>
-        <tr><td>GDC AR Lib</td><td class="v">1.4.0</td><td>GDC AR Lib</td></tr>
-        <tr><td>GDC Equipment</td><td class="v">1.1.5</td><td>GDC Equipment</td></tr>
-        <tr><td>GDC Mission Maker Tools</td><td class="v">local</td><td>GDC Mission Maker Tools</td></tr>
+        <tr><td>GDC AR Core</td><td class="v">local</td><td>GDC Core</td></tr>
+        <tr><td>GDC AR Lib</td><td class="v">local</td><td>GDC AR Lib</td></tr>
+        <tr><td>GDC Equipment</td><td class="v">local</td><td>GDC AR Equipment</td></tr>
+        <tr><td>GDC Mission Maker Tools</td><td class="v">local</td><td>GDC MM Tools</td></tr>
         <tr><td>Grays Adjustable Doors</td><td class="v">1.0.6</td><td>GDC Core</td></tr>
-        <tr><td>Gs Mountable BTR-70</td><td class="v">3.1.2</td><td>GDC Equipment</td></tr>
+        <tr><td>Gs Mountable BTR-70</td><td class="v">3.1.2</td><td>GDC AR Equipment</td></tr>
         <tr><td>Improved Blood Effect</td><td class="v">1.5.9</td><td>GDC Core</td></tr>
-        <tr><td>Laser Rangefinder</td><td class="v">1.0.12</td><td>GDC Equipment</td></tr>
-        <tr><td>M4 MAAWS</td><td class="v">0.9.12</td><td>GDC Equipment</td></tr>
-        <tr><td>PSCore</td><td class="v">1.6.10</td><td>GDC AR Lib</td></tr>
+        <tr><td>Laser Rangefinder</td><td class="v">1.0.12</td><td>GDC AR Equipment</td></tr>
+        <tr><td>M4 MAAWS</td><td class="v">0.9.12</td><td>GDC AR Equipment</td></tr>
+        <tr><td>OpsTrack</td><td class="v">0.14.0</td><td>GDC Core</td></tr>
+        <tr><td>PSCore</td><td class="v">1.6.12</td><td>GDC AR Lib</td></tr>
         <tr><td>Realism Overhaul - Ballistics</td><td class="v">1.7.0</td><td>GDC Core</td></tr>
         <tr><td>Reforger Lobby Community</td><td class="v">1.8.23</td><td>GDC AR Lib</td></tr>
-        <tr><td>RHS - Content Pack 01</td><td class="v">0.17.5281</td><td>GDC Equipment</td></tr>
-        <tr><td>RHS - Content Pack 02</td><td class="v">0.17.5281</td><td>GDC Equipment</td></tr>
-        <tr><td>RHS - Status Quo</td><td class="v">0.17.5281</td><td>GDC Equipment</td></tr>
-        <tr><td>Russian Marker Grenades</td><td class="v">1.0.2</td><td>GDC Equipment</td></tr>
-        <tr><td>TALOS</td><td class="v">1.0.86</td><td>GDC Equipment</td></tr>
+        <tr><td>RHS - Content Pack 01</td><td class="v">0.17.5281</td><td>GDC AR Equipment</td></tr>
+        <tr><td>RHS - Content Pack 02</td><td class="v">0.17.5281</td><td>GDC AR Equipment</td></tr>
+        <tr><td>RHS - Status Quo</td><td class="v">0.17.5281</td><td>GDC AR Equipment</td></tr>
+        <tr><td>Russian Marker Grenades</td><td class="v">1.0.2</td><td>GDC AR Equipment</td></tr>
+        <tr><td>TALOS</td><td class="v">1.0.88</td><td>GDC AR Equipment</td></tr>
         <tr><td>TilW Mission Framework</td><td class="v">1.0.128</td><td>GDC AR Lib</td></tr>
-        <tr><td>WCS_Armaments</td><td class="v">9.0.2</td><td>GDC Equipment</td></tr>
+        <tr><td>WCS_Armaments</td><td class="v">9.1.1</td><td>GDC AR Equipment</td></tr>
         <tr><td>WCS_Armbands</td><td class="v">9.0.1</td><td>GDC Core</td></tr>
-        <tr><td>WCS_JLTV</td><td class="v">9.0.1</td><td>GDC Equipment</td></tr>
-        <tr><td>WCS_M2A2</td><td class="v">9.0.1</td><td>GDC Equipment</td></tr>
-        <tr><td>WCS_SpaceCore</td><td class="v">9.0.1</td><td>GDC Equipment</td></tr>
-        <tr><td>WCS_Stryker</td><td class="v">9.0.1</td><td>GDC Equipment</td></tr>
-        <tr><td>Wirecutters 2</td><td class="v">1.1.12</td><td>GDC Equipment</td></tr>
+        <tr><td>WCS_JLTV</td><td class="v">9.0.1</td><td>GDC AR Equipment</td></tr>
+        <tr><td>WCS_M2A2</td><td class="v">9.1.0</td><td>GDC AR Equipment</td></tr>
+        <tr><td>WCS_SpaceCore</td><td class="v">9.1.0</td><td>GDC AR Equipment</td></tr>
+        <tr><td>WCS_Stryker</td><td class="v">9.0.2</td><td>GDC AR Equipment</td></tr>
+        <tr><td>Wirecutters 2</td><td class="v">1.1.12</td><td>GDC AR Equipment</td></tr>
         <tr><td>You can sit</td><td class="v">1.0.8</td><td>GDC Core</td></tr>
-        <tr><td>Zagoria 89 Launchers</td><td class="v">1.0.55</td><td>GDC Equipment</td></tr>
-        <tr><td>ZU-23</td><td class="v">1.7.1</td><td>GDC Equipment</td></tr>
+        <tr><td>Zagoria 89 Launchers</td><td class="v">1.0.57</td><td>GDC AR Equipment</td></tr>
+        <tr><td>ZU-23</td><td class="v">1.7.1</td><td>GDC AR Equipment</td></tr>
       </tbody>
     </table>
   </div>
@@ -269,6 +347,7 @@ footer { color: var(--muted); font-size: 0.85rem; }
     <table>
       <thead><tr><th>Date</th><th>Verdict</th><th>Mods mis à jour</th></tr></thead>
       <tbody>
+        <tr><td class="v">29/11/2026</td><td>À vérifier en jeu</td><td>35 (dont les 24 modules d'ACE)</td></tr>
         <tr><td class="v">18/11/2026</td><td>À vérifier en jeu</td><td>11 (première supervision)</td></tr>
       </tbody>
     </table>

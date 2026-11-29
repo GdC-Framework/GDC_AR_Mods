@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{9046E66F2602B5B9}Terrains/Common/WeatherPresets/StateMachine/Items/GDC_Variant_Haze_items.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+  CONFResourceClass Xbox : PC {
+  }
+ }
+}
