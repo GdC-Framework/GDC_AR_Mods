@@ -48,7 +48,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
-### 1.5.1 - à publier
+### 1.5.1 - 2026-11-29
 
 - FIXED: TILW mission events that are not pregame events now run at the game start when their condition is already true. Under Reforger Lobby, TILW missed the game start and waited for the next flag change.
 
