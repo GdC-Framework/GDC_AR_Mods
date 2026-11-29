@@ -48,7 +48,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
-### 1.5.0 - à publier
+### 1.5.0 - 2026-11-22
 
 - ADDED: map icon markers (Prefabs/Markers/GDC_Marker_Icon_*.et), one prefab per icon image set: tactical icons (also hand-drawn), tasks, topographic icons, OPFOR, BLUFOR and INDFOR unit types. Color, size on the screen or in meters, rotation, label, description on hover, factions that see it. They need no lobby addon.
 
