@@ -89,140 +89,447 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
  PDP_BaseGuardsArea {
   coords 0 0 0
   {
-   GenericEntity PDP_BaseGuards : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
-    coords 0 0 0
-    {
-     $grp GenericEntity : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
-      PDP_Guard1 {
-       components {
-        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
-         m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
-         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{2C40AF7CC7629AD6}" {
-          m_aLayerName {
-           "PDP_Guard1_WP"
+   $grp GenericEntity : "{5F9FFF4BF027B3A3}Prefabs/Systems/ScenarioFramework/Components/Layer.et" {
+    PDP_BaseGuards {
+     coords 0 0 0
+     {
+      $grp GenericEntity : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+       PDP_Guard1 {
+        components {
+         SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+          m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{2C40AF7CC7629AD6}" {
+           m_aLayerName {
+            "PDP_Guard1_WP"
+           }
           }
+          m_fPerceptionFactor 0.3
          }
-         m_fPerceptionFactor 0.3
         }
+        coords 7633.292 17.594 4764.5
+        angles 0 -42.752 0
        }
-       coords 7633.292 17.594 4764.5
-       angles 0 -42.752 0
+       PDP_Guard2 {
+        components {
+         SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+          m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{1A76A693C5CB7B1F}" {
+           m_aLayerName {
+            "PDP_Guard2_WP"
+           }
+          }
+          m_fPerceptionFactor 0.3
+         }
+        }
+        coords 7643.069 17.784 4799.09
+       }
+       PDP_Guard3 {
+        components {
+         SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+          m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{1042C2CED523E31A}" {
+           m_aLayerName {
+            "PDP_Guard3_WP"
+           }
+          }
+          m_fPerceptionFactor 0.3
+         }
+        }
+        coords 7594.404 21.031 4861.863
+       }
+       PDP_Guard4 {
+        components {
+         SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+          m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{CF28142FF4A7917F}" {
+           m_aLayerName {
+            "PDP_Guard4_WP"
+           }
+          }
+          m_fPerceptionFactor 0.3
+         }
+        }
+        coords 7667.638 17.594 4834.431
+       }
+       PDP_Guard5 {
+        components {
+         SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+          m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
+          m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{2C40AF7CC7629AD6}" {
+           m_aLayerName {
+            "PDP_Guard5_WP"
+           }
+          }
+          m_fPerceptionFactor 0.3
+         }
+        }
+        coords 7604.704 17.983 4750.464
+        angles 0 73.655 0
+       }
       }
-      PDP_Guard2 {
-       components {
-        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
-         m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
-         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{1A76A693C5CB7B1F}" {
-          m_aLayerName {
-           "PDP_Guard2_WP"
+      $grp GenericEntity : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
+       PDP_Guard1_WP {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{4FB8B223D3E025BF}" {
+           m_AnimationClass SCR_AIAnimation_Loitering "{979019051DE909E3}" {
+           }
           }
          }
-         m_fPerceptionFactor 0.3
         }
+        coords 7633.292 17.594 4764.5
+        angles 0 -76.658 0
        }
-       coords 7643.069 17.784 4799.09
-      }
-      PDP_Guard3 {
-       components {
-        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
-         m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
-         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{1042C2CED523E31A}" {
-          m_aLayerName {
-           "PDP_Guard3_WP"
+       PDP_Guard2_WP {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{70C08123CD09134F}" {
+           m_AnimationClass SCR_AIAnimation_Loitering "{62AE74A371542CA9}" {
+           }
           }
          }
-         m_fPerceptionFactor 0.3
         }
+        coords 7643.069 17.784 4799.09
        }
-       coords 7594.404 21.031 4861.863
-      }
-      PDP_Guard4 {
-       components {
-        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
-         m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
-         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{CF28142FF4A7917F}" {
-          m_aLayerName {
-           "PDP_Guard4_WP"
+       PDP_Guard3_WP {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{B098B8169AA4A91A}" {
+           m_AnimationClass SCR_AIAnimation_Loitering "{7D7BD853F21993C9}" {
+           }
           }
          }
-         m_fPerceptionFactor 0.3
         }
+        coords 7594.404 21.031 4861.863
        }
-       coords 7667.638 17.594 4834.431
-      }
-      PDP_Guard5 {
-       components {
-        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
-         m_sObjectToSpawn "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et"
-         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{2C40AF7CC7629AD6}" {
-          m_aLayerName {
-           "PDP_Guard5_WP"
+       PDP_Guard4_WP {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{593EF9A885B7BF15}" {
+           m_AnimationClass SCR_AIAnimation_Loitering "{DC0AFD70A89FCEB2}" {
+           }
           }
          }
-         m_fPerceptionFactor 0.3
         }
+        coords 7667.638 17.594 4834.431
        }
-       coords 7604.704 17.983 4750.464
-       angles 0 73.655 0
+       PDP_Guard5_WP {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{593EF9A885B7BF15}" {
+           m_AnimationClass SCR_AIAnimation_Loitering "{DC0AFD70A89FCEB2}" {
+           }
+          }
+         }
+        }
+        coords 7604.621 17.964 4750.517
+        angles 0 75 0
+       }
       }
      }
-     $grp GenericEntity : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
-      PDP_Guard1_WP {
+    }
+    PDP_Grp_PatrolBase_Layer {
+     coords 0 0 0
+     {
+      GenericEntity PDP_Grp_PatrolBase : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
        components {
-        SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
-         m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{4FB8B223D3E025BF}" {
-          m_AnimationClass SCR_AIAnimation_Loitering "{979019051DE909E3}" {
+        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+         m_sObjectToSpawn "{CB58D90EA14430AD}Prefabs/Groups/OPFOR/Group_USSR_SentryTeam.et"
+         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{0EE36E5BAA7F0C02}" {
+          m_aLayerName {
+           "PDP_Grp_PatrolBase_Layer"
           }
          }
+         m_bSpawnAIOnWPPos 1
+         m_fPerceptionFactor 0.3
         }
        }
-       coords 7633.292 17.594 4764.5
-       angles 0 -76.658 0
+       coords 7510.926 21.423 4799.296
       }
-      PDP_Guard2_WP {
-       components {
-        SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
-         m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{70C08123CD09134F}" {
-          m_AnimationClass SCR_AIAnimation_Loitering "{62AE74A371542CA9}" {
+      $grp GenericEntity : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
+       PDP_Grp_PatrolBase_P1 {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointPatrol "{45EB7C0ED08BD4D1}" {
           }
          }
         }
+        coords 7510.926 21.423 4799.296
        }
-       coords 7643.069 17.784 4799.09
+       PDP_Grp_PatrolBase_P2 {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointPatrol "{5D30CABCDCF73727}" {
+          }
+         }
+        }
+        coords 7501.062 22.851 4742.472
+       }
+       PDP_Grp_PatrolBase_P3 {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointPatrol "{2E04CB39C0F87A8E}" {
+          }
+         }
+        }
+        coords 7579.59 20.589 4735.786
+       }
+       PDP_Grp_PatrolBase_P4 {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointPatrol "{479901547770EBF1}" {
+          }
+         }
+        }
+        coords 7647.329 17.627 4731.864
+       }
+       PDP_Grp_PatrolBase_P5 {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointPatrol "{4B7CAC25BAA97133}" {
+          }
+         }
+        }
+        coords 7669.563 17.657 4812.747
+       }
+       PDP_Grp_PatrolBase_P6 {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointPatrol "{B33E2BCDE1B45CCD}" {
+          }
+         }
+        }
+        coords 7609.393 19.961 4825.5
+       }
+       PDP_Grp_PatrolBase_P7 {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointPatrol "{156C2ACE224F3AA5}" {
+          }
+         }
+        }
+        coords 7564.96 21.063 4796.716
+       }
+       PDP_Grp_PatrolBase_Cycle {
+        components {
+         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+          m_Waypoint SCR_ScenarioFrameworkWaypointCycle "{0AF5B6EFEF4F1CF6}" {
+           m_aLayersWithWaypointsToCycle {
+            "PDP_Grp_PatrolBase_Layer"
+           }
+          }
+         }
+        }
+        coords 7564.96 21.063 4796.716
+       }
       }
-      PDP_Guard3_WP {
+     }
+    }
+    PDP_WakeTriggerLayer {
+     coords 0 0 0
+     {
+      GenericEntity PDP_WakeTrigger : "{032C15BBEBE9E1E9}Prefabs/Systems/ScenarioFramework/Components/SlotTrigger.et" {
        components {
-        SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
-         m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{B098B8169AA4A91A}" {
-          m_AnimationClass SCR_AIAnimation_Loitering "{7D7BD853F21993C9}" {
+        SCR_ScenarioFrameworkSlotTrigger "{6118D659EDB7084E}" {
+         m_aPlugins {
+          SCR_ScenarioFrameworkPluginTrigger "{6118D659EDB7085B}" {
+           m_aCustomTriggerConditions {
+            GDC_CustomTriggerConditionsTilwFlag "{700831923191A2D5}" {
+             m_sFlagName "PDP_BASE_ALERT"
+            }
+           }
+          }
+         }
+         m_aTriggerActions {
+          SCR_ScenarioFrameworkActionWaitAndExecute "{439DA83ABB7E0C16}" {
+           m_iDelayInSeconds 60
+           m_iDelayInSecondsMax 90
+           m_aActions {
+            SCR_ScenarioFrameworkActionSpawnObjects "{A61B37699D473D78}" {
+             m_iMaxNumberOfActivations 1
+             m_aNameOfObjectsToSpawnOnActivation {
+              "PDP_Wake1_Layer"
+             }
+            }
+            SCR_ScenarioFrameworkActionWaitAndExecute "{6594A8AA2A7142F7}" {
+             m_iDelayInSeconds 90
+             m_aActions {
+              SCR_ScenarioFrameworkActionSpawnObjects "{A68BFD352D46091F}" {
+               m_iMaxNumberOfActivations 1
+               m_aNameOfObjectsToSpawnOnActivation {
+                "PDP_Wake2_Layer"
+               }
+              }
+              SCR_ScenarioFrameworkActionWaitAndExecute "{F7DD8622936B1563}" {
+               m_iDelayInSeconds 30
+               m_aActions {
+                SCR_ScenarioFrameworkActionSpawnObjects "{8F28635184B03305}" {
+                 m_iMaxNumberOfActivations 1
+                 m_aNameOfObjectsToSpawnOnActivation {
+                  "PDP_Wake3_Layer"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+          SCR_ScenarioFrameworkActionWaitAndExecute "{129067BF01DF21A6}" {
+           m_iDelayInSeconds 300
+           m_aActions {
+            SCR_ScenarioFrameworkActionSpawnObjects "{9BF3A0F98FA04B26}" {
+             m_iMaxNumberOfActivations 1
+             m_aNameOfObjectsToSpawnOnActivation {
+              "PDP_Wake4_Layer"
+             }
+            }
+           }
           }
          }
         }
        }
-       coords 7594.404 21.031 4861.863
+       coords 7627.643 17.594 4754.994
       }
-      PDP_Guard4_WP {
-       components {
-        SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
-         m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{593EF9A885B7BF15}" {
-          m_AnimationClass SCR_AIAnimation_Loitering "{DC0AFD70A89FCEB2}" {
-          }
-         }
-        }
-       }
-       coords 7667.638 17.594 4834.431
+     }
+    }
+    PDP_Wake1_Layer {
+     components {
+      SCR_ScenarioFrameworkLayerBase "{5A2283EA2A0B4B14}" {
+       m_eActivationType ON_TRIGGER_ACTIVATION
       }
-      PDP_Guard5_WP {
+     }
+     coords 0 0 0
+     {
+      GenericEntity PDP_Grp_Wake1 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+       components {
+        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+         m_sObjectToSpawn "{CCABE957A5F6B54D}worlds/tanin69/_En cours/Puree de poix/Prefabs/Groups/PDP_Group_USSR_Woken_2.et"
+         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{315A832EF5CD6063}" {
+          m_aLayerName {
+           "PDP_Grp_Wake1_SAD"
+          }
+         }
+         m_bSpawnAIOnWPPos 0
+         m_fPerceptionFactor 0.3
+        }
+       }
+       coords 7639.903 17.713 4834.424
+      }
+      GenericEntity PDP_Grp_Wake1_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
        components {
         SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
-         m_Waypoint SCR_ScenarioFrameworkWaypointAnimation "{593EF9A885B7BF15}" {
-          m_AnimationClass SCR_AIAnimation_Loitering "{DC0AFD70A89FCEB2}" {
-          }
+         m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{D17DF966F77B51A1}" {
+          m_fCompletionRadius 100
          }
         }
        }
-       coords 7604.621 17.964 4750.517
-       angles 0 75 0
+       coords 7627.643 17.594 4754.994
+      }
+     }
+    }
+    PDP_Wake2_Layer {
+     components {
+      SCR_ScenarioFrameworkLayerBase "{5A2283EA2A0B4B14}" {
+       m_eActivationType ON_TRIGGER_ACTIVATION
+      }
+     }
+     coords 0 0 0
+     {
+      GenericEntity PDP_Grp_Wake2 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+       components {
+        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+         m_sObjectToSpawn "{F19FCC6FD09A3C7A}worlds/tanin69/_En cours/Puree de poix/Prefabs/Groups/PDP_Group_USSR_Woken_5.et"
+         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{7E1C2B2165929F5A}" {
+          m_aLayerName {
+           "PDP_Grp_Wake2_SAD"
+          }
+         }
+         m_bSpawnAIOnWPPos 0
+         m_fPerceptionFactor 0.3
+        }
+       }
+       coords 7662.119 17.713 4872.798
+      }
+      GenericEntity PDP_Grp_Wake2_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
+       components {
+        SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+         m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{B97BC0D56E6C17DD}" {
+          m_fCompletionRadius 100
+         }
+        }
+       }
+       coords 7627.643 17.594 4754.994
+      }
+     }
+    }
+    PDP_Wake3_Layer {
+     components {
+      SCR_ScenarioFrameworkLayerBase "{5A2283EA2A0B4B14}" {
+       m_eActivationType ON_TRIGGER_ACTIVATION
+      }
+     }
+     coords 0 0 0
+     {
+      GenericEntity PDP_Grp_Wake3 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+       components {
+        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+         m_sObjectToSpawn "{F19FCC6FD09A3C7A}worlds/tanin69/_En cours/Puree de poix/Prefabs/Groups/PDP_Group_USSR_Woken_5.et"
+         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{37D3020E5EE9DE98}" {
+          m_aLayerName {
+           "PDP_Grp_Wake3_SAD"
+          }
+         }
+         m_bSpawnAIOnWPPos 0
+         m_fPerceptionFactor 0.3
+        }
+       }
+       coords 7644.939 22.854 5038.863
+      }
+      GenericEntity PDP_Grp_Wake3_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
+       components {
+        SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+         m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{0AAEBEEE9969B20A}" {
+          m_fCompletionRadius 100
+         }
+        }
+       }
+       coords 7627.643 17.594 4754.994
+      }
+     }
+    }
+    PDP_Wake4_Layer {
+     components {
+      SCR_ScenarioFrameworkLayerBase "{5A2283EA2A0B4B14}" {
+       m_eActivationType ON_TRIGGER_ACTIVATION
+      }
+     }
+     coords 0 0 0
+     {
+      GenericEntity PDP_Grp_Wake4 : "{8D43830F02C3F114}Prefabs/Systems/ScenarioFramework/Components/SlotAI.et" {
+       components {
+        SCR_ScenarioFrameworkSlotAI "{5A26B3E02AC77BA0}" {
+         m_sObjectToSpawn "{E552DABF3636C2AD}Prefabs/Groups/OPFOR/Group_USSR_RifleSquad.et"
+         m_WaypointSet SCR_ScenarioFrameworkWaypointSet "{FD6356F5500CE77F}" {
+          m_aLayerName {
+           "PDP_Grp_Wake4_SAD"
+          }
+         }
+         m_bSpawnAIOnWPPos 0
+         m_fPerceptionFactor 0.3
+        }
+       }
+       coords 7644.939 22.854 5038.863
+      }
+      GenericEntity PDP_Grp_Wake4_SAD : "{EBD91177954E8236}Prefabs/Systems/ScenarioFramework/Components/SlotWaypoint.et" {
+       components {
+        SCR_ScenarioFrameworkSlotWaypoint "{5EEEE11FAD8EE85C}" {
+         m_Waypoint SCR_ScenarioFrameworkWaypointSearchAndDestroy "{E84D93BCF0960E69}" {
+          m_fCompletionRadius 100
+         }
+        }
+       }
+       coords 7627.643 17.594 4754.994
       }
      }
     }
@@ -761,4 +1068,16 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
    }
   }
  }
+}
+$grp SCR_AIWaypoint : "{750A8D1695BD6998}Prefabs/AI/Waypoints/AIWaypoint_Move.et" {
+ WP_BlockBTR_1 {
+  coords 7552.408 6.493 4480.443
+ }
+ WP_BlockBTR_2 {
+  coords 7344.36 5.244 4245.367
+ }
+}
+SCR_SearchAndDestroyWaypoint WP_RdmBTR_BaseSAD : "{B3E7B8DC2BAB8ACC}Prefabs/AI/Waypoints/AIWaypoint_SearchAndDestroy.et" {
+ coords 7627.643 17.594 4754.994
+ CompletionRadius 80
 }

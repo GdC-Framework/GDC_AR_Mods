@@ -1,8 +1,23 @@
+$grp GenericEntity {
+ PDP_FallbackPoint {
+  coords 7446.169 3.281 4201.657
+ }
+ PDP_BlockBTR_1 {
+  coords 7552.408 6.493 4480.443
+ }
+ PDP_BlockBTR_2 {
+  coords 7344.36 5.244 4245.367
+ }
+}
 $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et" {
  a_Contexte {
   coords 6392 441.75 6400
   m_sTitle "Contexte"
-  m_sTextData "<i>Toile de fond : lieu, époque, camps en présence.</i>"
+  m_sTextData "<i>Guerre pas si froide</i>"\
+  ""\
+  "Les gentils rebelles anarcho-démocrates (nous) luttent contre les vilains russes post-staliniens (eux)."\
+  ""\
+  "Nous tentons de reprendre pied sur Kolguyev, totalement occupée par les russes. Nous voulons, sous couvert d'un vol civil, débarquer un premier noyau opérationnel."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 0
@@ -10,7 +25,13 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
  b_Situation {
   coords 6392 441.75 6402
   m_sTitle "Situation"
-  m_sTextData "Ce que les joueurs savent au départ : forces amies, forces ennemies, terrain."
+  m_sTextData "Notre hélico s'est finalement fait abattre. Une partie de l'équipe a surcévu au crash."\
+  ""\
+  "Peu avant de toucher le sol, nous avons parachuté deux caisses avec ce qu'il faut sauver impérativement."\
+  ""\
+  "Une partie de notre équipe, dont un des deux pilotes, a survécu au crash. Nous nous sommes réfugiés dans une ancienne mine pour procéder aux soins les plus urgents et préparer notre plan pour la suite."\
+  ""\
+  "Certains d'entre nous sont encore blessés, le medic aura peut-être un peu de boulot à finir avant le départ."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 1
@@ -20,7 +41,9 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
   m_sTitle "Mission"
   m_sTextData "<color name=\"green\"><b>Objectifs</b></color>"\
   ""\
-  "Un objectif par ligne, dans l'ordre."
+  "- Retouver les deux caisses : équipement et dossier d'intel."\
+  ""\
+  "- S'évader en volant l'hélico sur la base militaire"
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 2
@@ -28,7 +51,16 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
  d_Renseignements {
   coords 6392 441.75 6406
   m_sTitle "Renseignements"
-  m_sTextData "Ce qu'on sait de l'ennemi : effectifs, positions, matériel, renforts."
+  m_sTextData "<color name=\"green\"><b>Météo</b></color>"\
+  "Brouillard dense. Se lèvera peut-être entre 7h00 et 8h00."\
+  ""\
+  "<color name=\"red\"><b>Hostiles</b></color>"\
+  "Russes. Avec des BTR."\
+  ""\
+  "<color name=\"red\"><b>Voler l'hélico</b></color>"\
+  ">L'hélico sera sûrement gardé par quelques sentinelles un peu endormies."\
+  ">Vous pouvez tenter de les neutraliser à la baillonette, le brouillard devrait vous aider."\
+  "> Au premier coup de feu tiré, la base sera en alerte."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 3
@@ -38,11 +70,11 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
   m_sTitle "Insertion et extraction"
   m_sTextData "<color name=\"green\"><b>Insertion</b></color>"\
   ""\
-  "Point de départ et moyens."\
+  "Départ dans une mine abandonnée."\
   ""\
   "<color name=\"green\"><b>Extraction</b></color>"\
   ""\
-  "Point et conditions d'extraction."
+  "En hélico volé, sur une ile sécurisée par les FIA."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 4
@@ -59,7 +91,22 @@ $grp GDC_MarkerIconEntity : "{6FA81376B9F2A504}Prefabs/Markers/GDC_Marker_Icon_D
   coords 6453.853 148.938 4600.311
   m_sIconName "AR_icon_search_area"
   m_Color 0.251 0 0.502 1
-  m_sLabel "Caisses ?"
+  m_sLabel "Caisses"
+  m_sDescription "Les parachutes, accrochés dans les branches, sont très visibles."
+ }
+ Mrk_StealHelo {
+  coords 7626.356 20.126 4753.988
+  m_sIconName "AR_icon_pick_up_01"
+  m_Color 0.251 0 0.502 1
+  m_sLabel "Helico à voler"
+  m_sDescription "Mi8 avec PKP"
+ }
+ Mrk_Extract {
+  coords 10067.16 26.03 1837.917
+  m_sIconName "AR_icon_circle_01"
+  m_Color 0.251 0 0.502 1
+  m_sLabel "LZ Extract"
+  m_sDescription "Il faut atterir ici ou quelque part sur cette ile."
  }
 }
 PolylineShapeEntity Mrk_CratesArea : "{72B1111AF22BA033}Prefabs/Markers/GDC_Marker_Area.et" {

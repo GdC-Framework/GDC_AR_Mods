@@ -59,6 +59,12 @@ modded class SCR_BaseGameMode
 
 			case "RLCVON":
 				return new GDC_MissionTest_RLCVON();
+
+			case "PDP":
+				return new GDC_MissionTest_PDP();
+
+			case "PDPFallback":
+				return new GDC_MissionTest_PDPFallback();
 		}
 
 		return null;
@@ -75,6 +81,9 @@ modded class SCR_BaseGameMode
 
 			case "RLCVON":
 				return new GDC_MissionTestClient_RLCVON();
+
+			case "PDP":
+				return new GDC_MissionTestClient_PDP();
 		}
 
 		return null;

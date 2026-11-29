@@ -33,7 +33,7 @@ Les logs sont dans `Documents/My Games/GDCAutoServer`, `GDCAutoClient1` et `GDCA
 
 Le script règle déjà tout cela. C'est à savoir pour écrire un autre lanceur, par exemple `GDC_AR_Lib/tools/run_support_autotest.ps1`, qui n'a pas les options du serveur (sa liste d'addons reprend celle de ce script depuis le 18/11/2026).
 
-- **Clients : `-noBackend`.** Sans cette option, les deux clients prennent l'identité Steam de l'utilisateur et le second est refusé (« same identity »).
+- **Clients : `-noBackend -userName <profil>`.** Sans `-noBackend`, les deux clients prennent l'identité Steam de l'utilisateur. Depuis la version 1.9.0.42 du 26/11/2026, il faut aussi un nom différent par client : sinon les deux arrivent avec le même nom et une identité nulle, et le serveur refuse le second (« Another connected player with the same identity found », expulsion `DUPLICATE_PLAYER_IDENTITY`).
 - **Serveur : `-scrDefine ENABLE_DIAG -scrDefine GAME_MODE_DEBUG -rpl-validation-scr-disable`.** Le client Diag définit `ENABLE_DIAG` et `GAME_MODE_DEBUG`, le serveur Diag seulement `DEBUG`. Sans ces options, la somme de contrôle des scripts diffère et les clients sont expulsés. Avec elles, l'erreur de somme de contrôle s'affiche encore dans le log, mais elle est sans effet.
 - Un client met environ 2 min à charger Zimnitrita.
 - Les erreurs « Dedicated server is not correctly configured to connect to the BI backend » sont du bruit propre à cet environnement de test.
@@ -56,6 +56,12 @@ Teste le pont *GDC RL-CVON*, de la preview à la mort d'un joueur, sur le monde 
 - **mort** du joueur 2 : le joueur 1 ne l'entend plus.
 
 Non couvert : le son réel, les radios, la radio de véhicule, le combiné, les reconnexions. Voir `GDC_AR_ModPack/GDC_RL_CVON/PLAN_DE_TEST.md`.
+
+## PDP : Purée de poix (~35 min)
+
+Le client 1 prend le Pilot (aSokol), le client 2 le TL de Voron. Les délais de la mission sont les vrais. Le lanceur charge en plus `REAPER_AiHelicopters`. Les joueurs sont déplacés et mis dans le Mi-8 par un RPC de test (`GDC_SCR_PlayerController_MissionTest.c`), faute de module de téléportation dans la mission.
+
+Contrôles et parties non couvertes : `PLAN_DE_TEST.md` de la mission.
 
 ## Davay, duy na Gruwice (~40 min)
 

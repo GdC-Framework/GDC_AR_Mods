@@ -1,4 +1,9 @@
 Vehicle Mi8MT_armed1 : "{7BD282AF716ED639}Prefabs/Vehicles/Helicopters/Mi8MT/Mi8MT_armed.et" {
+ components {
+  TILW_Flag_EntityDamage "{076535EC3C31690F}" {
+   m_flagName "PDP_HELI_LOST"
+  }
+ }
  coords 7627.643 17.594 4754.994
  angles 4.549 8.402 0
 }

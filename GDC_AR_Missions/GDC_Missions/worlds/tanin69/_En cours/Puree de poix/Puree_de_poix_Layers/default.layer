@@ -20,6 +20,8 @@ SCR_AIWorld : "{672531FAC0834C06}Prefabs/AI/SCR_AIWorld_Cain.et" {
 }
 PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et" {
  components {
+  SCR_HintManagerComponent "{5702B54C6CBC9D7F}" {
+  }
   CVON_VONGameModeComponent "{6624E607CC6D4CC8}" {
    m_sFreqConfig "{DEE94F270845430C}worlds/tanin69/_En cours/Puree de poix/Configs/Puree_de_poix_Frequencies.conf"
   }

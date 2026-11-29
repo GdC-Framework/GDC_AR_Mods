@@ -1,0 +1,7 @@
+SCR_AIGroup : "{8DE0C0830FE0C33D}Prefabs/Groups/OPFOR/Group_USSR_Base.et" {
+ ID "0000000000000001"
+ coords 0 0 0
+ m_aUnitPrefabSlots {
+  "{93E562CAE8B1D0E2}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_USSR_Woken_A.et" "{1A2D1AD35890C8A7}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_USSR_Woken_C.et"
+ }
+}

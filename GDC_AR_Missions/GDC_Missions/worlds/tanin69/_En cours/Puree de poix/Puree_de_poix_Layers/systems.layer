@@ -1,6 +1,7 @@
 GDC_StartWoundsEntity PDP_StartWounds {
  coords 5865.351 222.091 4642.824
- m_fCoreHealthScaled 0.8
+ m_iWoundedCount 0
+ m_bArmsOnly 1
  m_iSettleDelay 0
  m_aExcludedPrefabs {
   "{9DF5A8FE301EF3A4}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Medic.et"
@@ -8,7 +9,7 @@ GDC_StartWoundsEntity PDP_StartWounds {
  m_aAlwaysWoundedPrefabs {
   "{DB79363A097D1FB6}worlds/tanin69/_En cours/Puree de poix/Prefabs/Characters/PDP_Character_FIA_Pilot.et"
  }
- m_iAlwaysWoundedParts 3
+ m_iAlwaysWoundedParts 1
 }
 PolylineShapeEntity PDP_PlayersNearBase {
  coords 7739.843 2.094 4395.781
@@ -282,5 +283,106 @@ TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Mission
     m_flagName "PDP_PLAYERS_NEAR_BASE"
    }
   }
+  TILW_MissionEvent "{44FF161E5DAA249A}" {
+   m_name "PDP_Fallback"
+   m_instructions {
+    TILW_SendMessageInstruction "{6EE1CC0FEF49F887}" {
+     m_executionDelay 0
+     m_messageTitle "Repli"
+     m_messageBody "Des partisans ont pitié de vous... Ils vous proposent de venir vous planquer chez eux."
+    }
+    TILW_SetFlagInstruction "{50B34AB7E5719A1C}" {
+     m_executionDelay 0
+     m_flagName "PDP_BTR_BLOCK"
+    }
+    TILW_DisplayChatInfoInstruction "{14C1B306C04ADBE3}" {
+     m_executionDelay 0
+     m_sInfoText "Fallback announced: 2 random BTRs sent to block the retreat."
+    }
+   }
+   m_condition TILW_DisjunctionTerm "{2C706149712E781F}" {
+    m_operands {
+     TILW_LiteralTerm "{D3537EFD0F2D01E9}" {
+      m_flagName "PDP_HALF_LOST"
+     }
+     TILW_LiteralTerm "{943BFFC7C8436C6A}" {
+      m_flagName "PDP_HELI_LOST"
+     }
+    }
+   }
+  }
+  TILW_MissionEvent "{9649720E4B87EB17}" {
+   m_name "PDP_BtrToBase"
+   m_instructions {
+    TILW_SetFlagInstruction "{5DCCCA93E4B853C2}" {
+     m_executionDelay 1200
+     m_flagName "PDP_BTR_TO_BASE"
+    }
+    TILW_DisplayChatInfoInstruction "{2DA3E46345D67FE8}" {
+     m_executionDelay 1200
+     m_sInfoText "20 min after the first shot: 1 random BTR sent to the air base."
+    }
+   }
+   m_condition TILW_LiteralTerm "{57A560C12BBEC8D3}" {
+    m_flagName "PDP_BASE_ALERT"
+   }
+  }
  }
+}
+GDC_FirstShotFlagEntity PDP_BaseFirstShot {
+ coords 7620 17.6 4880
+ m_sFlagName "PDP_BASE_ALERT"
+ m_fRadius 250
+}
+$grp GDC_VehicleDispatchEntity {
+ PDP_DispatchBtrToBase {
+  coords 7627.643 17.594 4754.994
+  m_sFlagName "PDP_BTR_TO_BASE"
+  m_aSlotNames {
+   "PDP_RdmBTR1"
+   "PDP_RdmBTR2"
+   "PDP_RdmBTR3"
+   "PDP_RdmBTR4"
+   "PDP_RdmBTR5"
+   "PDP_RdmBTR6"
+  }
+  m_aDestinations {
+   GDC_VehicleDispatchDestination "{0443AD081423BED7}" {
+    m_sTargetName "Mi8MT_armed1"
+    m_aWaypointNames {
+     "WP_RdmBTR_BaseSAD"
+    }
+   }
+  }
+ }
+ PDP_DispatchBtrBlock {
+  coords 7446.169 3.281 4201.657
+  m_sFlagName "PDP_BTR_BLOCK"
+  m_aSlotNames {
+   "PDP_RdmBTR1"
+   "PDP_RdmBTR2"
+   "PDP_RdmBTR3"
+   "PDP_RdmBTR4"
+   "PDP_RdmBTR5"
+   "PDP_RdmBTR6"
+  }
+  m_aDestinations {
+   GDC_VehicleDispatchDestination "{A5D74D52565BD91B}" {
+    m_sTargetName "PDP_BlockBTR_1"
+    m_aWaypointNames {
+     "WP_BlockBTR_1"
+    }
+   }
+   GDC_VehicleDispatchDestination "{9233F05334AFE4DB}" {
+    m_sTargetName "PDP_BlockBTR_2"
+    m_aWaypointNames {
+     "WP_BlockBTR_2"
+    }
+   }
+  }
+ }
+}
+GDC_PlayersLostFlagEntity PDP_HalfLost {
+ coords 5865.351 222.091 4642.824
+ m_sFlagName "PDP_HALF_LOST"
 }

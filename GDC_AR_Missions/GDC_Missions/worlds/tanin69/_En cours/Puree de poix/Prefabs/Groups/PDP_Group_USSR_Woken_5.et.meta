@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{F19FCC6FD09A3C7A}worlds/tanin69/_En cours/Puree de poix/Prefabs/Groups/PDP_Group_USSR_Woken_5.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+  EntityTemplateResourceClass Xbox : PC {
+  }
+ }
+}

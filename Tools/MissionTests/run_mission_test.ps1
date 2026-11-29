@@ -22,6 +22,13 @@ $worlds = @{
     'Davay' = 'worlds/tanin69/_En cours/Davai_duy_na_Gruwice/Davay_duy_na_Gruwice.ent'
     'Uncon' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
     'RLCVON' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
+    'PDP' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
+    'PDPFallback' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
+}
+# Mods needed by one mission only (IDs), loaded on top of the modset
+$missionAddons = @{
+    'PDP' = 'REAPER_AiHelicopters'
+    'PDPFallback' = 'REAPER_AiHelicopters'
 }
 $compileWorld = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
 if ($Compile -or $Smoke) {
@@ -50,6 +57,7 @@ $addons = 'ACE_Core_Dev,ACE_Backblast_Dev,ACE_Carrying_Dev,ACE_Chopping_Dev,ACE_
 
 if ($ExtraAddonsDir) { $dirs = "$dirs,$($ExtraAddonsDir -replace '\\', '/')" }
 if ($ExtraAddons) { $addons = "$addons,$ExtraAddons" }
+if (-not ($Compile -or $Smoke) -and $missionAddons.ContainsKey($Mission)) { $addons = "$addons,$($missionAddons[$Mission])" }
 
 $serverDir = 'C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger Server'
 $gameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger'
@@ -113,7 +121,7 @@ try { do {
 
     if (-not $NoClients) {
         foreach ($p in 'GDCAutoClient1', 'GDCAutoClient2') {
-            $c = Start-Process -FilePath "$gameDir\ArmaReforgerSteamDiag.exe" -WorkingDirectory $gameDir -PassThru -ArgumentList "-gproj `"$gameDir\addons\data\ArmaReforger.gproj`" -window -screenWidth 800 -screenHeight 450 -forceupdate -nofocus -noBackend -noThrow -client -profile $p $testArg $common"
+            $c = Start-Process -FilePath "$gameDir\ArmaReforgerSteamDiag.exe" -WorkingDirectory $gameDir -PassThru -ArgumentList "-gproj `"$gameDir\addons\data\ArmaReforger.gproj`" -window -screenWidth 1280 -screenHeight 720 -forceupdate -nofocus -noBackend -userName $p -noThrow -client -profile $p $testArg $common"
             $procs += $c
             "$p pid $($c.Id)"
             Start-Sleep -Seconds 25
