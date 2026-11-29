@@ -15,9 +15,9 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
   m_sTitle "Contexte"
   m_sTextData "<i>Guerre pas si froide</i>"\
   ""\
-  "Les gentils rebelles anarcho-démocrates (nous) luttent contre les vilains russes post-staliniens (eux)."\
+  "Les gentils rebelles anarcho-démocrates (nous) luttent contre les vilains Russes post-staliniens (eux)."\
   ""\
-  "Nous tentons de reprendre pied sur Kolguyev, totalement occupée par les russes. Nous voulons, sous couvert d'un vol civil, débarquer un premier noyau opérationnel."
+  "Nous tentons de reprendre pied sur Kolguyev, totalement occupée par les Russes. Nous voulons, sous couvert d'un vol civil, débarquer un premier noyau opérationnel."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 0
@@ -25,7 +25,7 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
  b_Situation {
   coords 6392 441.75 6402
   m_sTitle "Situation"
-  m_sTextData "Notre hélico s'est finalement fait abattre. Une partie de l'équipe a surcévu au crash."\
+  m_sTextData "Notre hélico s'est finalement fait abattre. Une partie de l'équipe a survécu au crash."\
   ""\
   "Peu avant de toucher le sol, nous avons parachuté deux caisses avec ce qu'il faut sauver impérativement."\
   ""\
@@ -41,7 +41,7 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
   m_sTitle "Mission"
   m_sTextData "<color name=\"green\"><b>Objectifs</b></color>"\
   ""\
-  "- Retouver les deux caisses : équipement et dossier d'intel."\
+  "- Retrouver les deux caisses : équipement et dossier d'intel."\
   ""\
   "- S'évader en volant l'hélico sur la base militaire"
   m_bEmptyFactionVisibility 1
@@ -59,7 +59,7 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
   ""\
   "<color name=\"red\"><b>Voler l'hélico</b></color>"\
   ">L'hélico sera sûrement gardé par quelques sentinelles un peu endormies."\
-  ">Vous pouvez tenter de les neutraliser à la baillonette, le brouillard devrait vous aider."\
+  ">Vous pouvez tenter de les neutraliser à la baïonnette, le brouillard devrait vous aider."\
   "> Au premier coup de feu tiré, la base sera en alerte."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
@@ -74,7 +74,7 @@ $grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescripti
   ""\
   "<color name=\"green\"><b>Extraction</b></color>"\
   ""\
-  "En hélico volé, sur une ile sécurisée par les FIA."
+  "En hélico volé, sur une île sécurisée par les FIA."
   m_bEmptyFactionVisibility 1
   m_bShowForAnyFaction 1
   m_iOrder 4
@@ -106,7 +106,7 @@ $grp GDC_MarkerIconEntity : "{6FA81376B9F2A504}Prefabs/Markers/GDC_Marker_Icon_D
   m_sIconName "AR_icon_circle_01"
   m_Color 0.251 0 0.502 1
   m_sLabel "LZ Extract"
-  m_sDescription "Il faut atterir ici ou quelque part sur cette ile."
+  m_sDescription "Il faut atterrir ici ou quelque part sur cette île."
  }
 }
 PolylineShapeEntity Mrk_CratesArea : "{72B1111AF22BA033}Prefabs/Markers/GDC_Marker_Area.et" {

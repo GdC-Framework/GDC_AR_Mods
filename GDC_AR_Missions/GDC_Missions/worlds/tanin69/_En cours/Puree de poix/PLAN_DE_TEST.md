@@ -99,7 +99,7 @@ Le GM note pour chaque phase l'heure réelle et ce qu'il voit :
 
 ## Avant publication
 
-- Supprimer `debug.layer`.
-- Retirer les scripts GDC_EnfusionMCP (`wb_handlers_remove`).
+- Supprimer `debug.layer`. Fait le 29/11/2026.
+- Retirer les scripts GDC_EnfusionMCP (`wb_handlers_remove`). Fait le 29/11/2026.
 - Écrire l'`addons.json` de la mission, avec REAPER AiHelicopters.
 - Publier GDC Core avec l'état météo Haze.
