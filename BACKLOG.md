@@ -140,9 +140,17 @@ Pendant le test du 22/11/2026, le haut-parleur d'une radio posée au sol n'a pas
 
 Partie du 22/11/2026 : le menu de groupe s'ouvre, mais cliquer sur une couleur ne fait rien, pour tous les joueurs, chef de groupe compris. Ça marchait en 1.9.2. Aucun mod du modset ne modifie CSI. Aucune erreur dans les logs du serveur ni du client. Commits suspects : `2f07ed8` (19/11, tuiles du menu de groupe et données des joueurs) et `f871f7a` (1.9.6, filtrage des demandes déjà faites, côté client et côté serveur).
 
-- Contournement : `"version": "1.9.2"` pour CSI dans la liste `mods` de la config du serveur, à retirer une fois CSI corrigé.
-- Ouvrir un ticket sur [le GitHub de CSI](https://github.com/CoalitionArma/Coalition-Squad-Interface) (texte à faire relire avant de le publier).
-- Si l'auteur ne reproduit pas le problème : le reproduire en local (`Tools/MissionTests`, serveur dédié et deux clients), avec et sans Reforger Lobby.
+Cause trouvée le 30/11/2026 avec le scénario `CSI` de `Tools/MissionTests` (CSI 1.9.12) : aucune machine n'a de données CSI pour aucun joueur, donc le client abandonne chaque demande de couleur sans rien dire. Le menu et le bouton marchent.
+
+- Depuis le commit `7baba98` du 16/11 (1.9.0), CSI enregistre un joueur dans `CSI_PlayerDataManager.OnPlayerConnected`, un composant du mode de jeu. Avant, c'est le client qui le demandait au serveur.
+- `PS_GameModeCoop.OnPlayerConnected` (Reforger Lobby Community 1.8.23, inchangé depuis le 29/08) n'appelle pas `super` : les composants du mode de jeu ne sont jamais prévenus d'une connexion. Il déclenche en revanche l'événement `GetOnPlayerConnected()` du mode de jeu.
+- À éclaircir : la 1.9.2 enregistre déjà les joueurs de la même façon. Elle devrait donc avoir le même défaut. Le contournement `"version": "1.9.2"` n'a peut-être jamais marché : à vérifier par le cas 6 (scénario avec la 1.9.2) ou en partie.
+
+Suite :
+
+- Signaler à l'auteur de Reforger Lobby Community que `OnPlayerConnected` doit appeler `super`.
+- Ouvrir un ticket sur [le GitHub de CSI](https://github.com/CoalitionArma/Coalition-Squad-Interface) : s'abonner à `GetOnPlayerConnected()` du mode de jeu marcherait aussi avec Reforger Lobby (textes à faire relire avant de les publier).
+- En attendant, un correctif dans GDC Core est possible : enregistrer les joueurs de CSI sur `GetOnPlayerConnected()`, quel que soit le mode de jeu. Décision à prendre.
 
 ## Supervision des mods sur le serveur GDC
 

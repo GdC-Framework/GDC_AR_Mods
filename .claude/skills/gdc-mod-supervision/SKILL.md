@@ -87,7 +87,9 @@ them, not tested yet: check the disk on the first such case and complete this se
              "maxPlayers": 1, "visible": false,
              "mods": [{"modId": "<GUID>", "name": "<name>", "version": "<version>"}]}}
    ```
-2. Start in the background (PowerShell `Start-Process -PassThru`, keep the PID):
+2. Start in the background (PowerShell `Start-Process -PassThru -WorkingDirectory <server install folder>`, keep
+   the PID; from another folder the server looks for the base game in `./addons` and stops on "Game addon
+   '58D0FB3206B6F859' not found"):
    `C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger Server\ArmaReforgerServer.exe -config <server.json>
    -addonDownloadDir <that folder> -profile GDCModFetch -maxFPS 30`.
 3. Wait until `<folder>/addons/<addon folder>/ServerData.json` exists and its `temp` subfolder is gone. Not the
