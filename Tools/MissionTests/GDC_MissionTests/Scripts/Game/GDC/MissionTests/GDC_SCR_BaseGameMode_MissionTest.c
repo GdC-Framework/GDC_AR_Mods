@@ -65,6 +65,9 @@ modded class SCR_BaseGameMode
 
 			case "PDPFallback":
 				return new GDC_MissionTest_PDPFallback();
+
+			case "CSI":
+				return new GDC_MissionTest_CSI();
 		}
 
 		return null;
@@ -84,6 +87,9 @@ modded class SCR_BaseGameMode
 
 			case "PDP":
 				return new GDC_MissionTestClient_PDP();
+
+			case "CSI":
+				return new GDC_MissionTestClient_CSI();
 		}
 
 		return null;

@@ -15,7 +15,10 @@ param(
     # Extra addons to load on top of the modset (a candidate addon and its dependencies, for instance):
     # folders containing them (comma separated) and their IDs or GUIDs (comma separated)
     [string]$ExtraAddonsDir = '',
-    [string]$ExtraAddons = ''
+    [string]$ExtraAddons = '',
+    # Factor applied to the mission's own timers (TILW delays and triggers, Scenario Framework delays), e.g. 0.05.
+    # AI movement keeps its real pace. 1 = real time.
+    [double]$TimeScale = 1
 )
 
 $worlds = @{
@@ -24,6 +27,7 @@ $worlds = @{
     'RLCVON' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
     'PDP' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
     'PDPFallback' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
+    'CSI' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
 }
 # Mods needed by one mission only (IDs), loaded on top of the modset
 $missionAddons = @{
@@ -40,6 +44,7 @@ else {
     if (-not $worlds.ContainsKey($Mission)) { "Unknown mission '$Mission'. Known: $($worlds.Keys -join ', ')"; exit 2 }
     $world = $worlds[$Mission]
     $testArg = "-gdcTest $Mission"
+    if ($TimeScale -lt 1) { $testArg += " -gdcTestTimeScale $($TimeScale.ToString([Globalization.CultureInfo]::InvariantCulture))" }
 }
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path -replace '\\', '/'
@@ -91,6 +96,18 @@ function WaitFor($profile, $since, $pattern, $seconds, $processes, $poll = 5) {
     return $false
 }
 
+function AllLogs($profile, $since) {
+    $root = Join-Path $games "$profile\logs"
+    if (-not (Test-Path $root)) { return @() }
+    return @(Get-ChildItem $root -Directory | Where-Object { $_.CreationTime -ge $since } | Sort-Object CreationTime | ForEach-Object { Join-Path $_.FullName 'console.log' } | Where-Object { Test-Path $_ })
+}
+function StartClient($p) {
+    $c = Start-Process -FilePath "$gameDir\ArmaReforgerSteamDiag.exe" -WorkingDirectory $gameDir -PassThru -ArgumentList "-gproj `"$gameDir\addons\data\ArmaReforger.gproj`" -window -screenWidth 1280 -screenHeight 720 -forceupdate -nofocus -noBackend -userName $p -noThrow -client -profile $p $testArg $common"
+    $script:procs += $c
+    "$p pid $($c.Id)" | Out-Host
+    return $c
+}
+
 $since = (Get-Date).AddSeconds(-2)
 $procs = @()
 $status = 'unknown'
@@ -119,22 +136,36 @@ try { do {
         break
     }
 
+    $clients = @{}
     if (-not $NoClients) {
         foreach ($p in 'GDCAutoClient1', 'GDCAutoClient2') {
-            $c = Start-Process -FilePath "$gameDir\ArmaReforgerSteamDiag.exe" -WorkingDirectory $gameDir -PassThru -ArgumentList "-gproj `"$gameDir\addons\data\ArmaReforger.gproj`" -window -screenWidth 1280 -screenHeight 720 -forceupdate -nofocus -noBackend -userName $p -noThrow -client -profile $p $testArg $common"
-            $procs += $c
-            "$p pid $($c.Id)"
+            $clients[$p] = StartClient $p
             Start-Sleep -Seconds 25
         }
         $wait = $TimeoutMinutes * 60
     }
     else { $wait = 120 }
 
-    if (WaitFor 'GDCAutoServer' $since "$tag DONE" $wait $procs) { $status = 'DONE' }
-    else {
-        $exited = $procs | Where-Object { $_.HasExited }
-        if ($exited) { $status = 'PROCESS EXITED: ' + (($exited | ForEach-Object { "pid $($_.Id) code $($_.ExitCode)" }) -join ', ') }
-        else { $status = 'TIMEOUT' }
+    # Waits for DONE; a line "RELAUNCH <profile>" of the server restarts that client (a player leaving and coming back)
+    $end = (Get-Date).AddSeconds($wait)
+    $relaunched = 0
+    while ($true) {
+        $log = LatestLog 'GDCAutoServer' $since
+        if ($log -and (Test-Path $log)) {
+            if (Select-String -Path $log -Pattern "$tag DONE" -Quiet) { $status = 'DONE'; break }
+            $orders = @(Select-String -Path $log -Pattern "$tag RELAUNCH (\S+)")
+            while ($relaunched -lt $orders.Count) {
+                $p = $orders[$relaunched].Matches[0].Groups[1].Value
+                $relaunched++
+                if (-not $clients.ContainsKey($p)) { "RELAUNCH of unknown client '$p' ignored"; continue }
+                if (-not $clients[$p].HasExited) { Stop-Process -Id $clients[$p].Id -Force -ErrorAction SilentlyContinue; $clients[$p].WaitForExit(10000) | Out-Null }
+                $clients[$p] = StartClient $p
+            }
+        }
+        $exited = @($server) + @($clients.Values) | Where-Object { $_ -and $_.HasExited }
+        if ($exited) { $status = 'PROCESS EXITED: ' + (($exited | ForEach-Object { "pid $($_.Id) code $($_.ExitCode)" }) -join ', '); break }
+        if ((Get-Date) -ge $end) { $status = 'TIMEOUT'; break }
+        Start-Sleep -Seconds 5
     }
     Start-Sleep -Seconds 3
 } while ($false) }
@@ -154,15 +185,17 @@ if ($Compile -and $serverLog) {
     "--- script errors:"
     Select-String -Path $serverLog -Pattern 'SCRIPT\s+\(E\)' | ForEach-Object { '  ' + ($_.Line -replace '^\S+\s+', '') }
 }
+# A relaunched client has one log per run
 foreach ($p in 'GDCAutoClient1', 'GDCAutoClient2') {
-    $log = LatestLog $p $since
-    if (-not $log) { continue }
-    $lines = Select-String -Path $log -Pattern "$tag (PASS|FAIL|WARN|INFO|START|DONE)" | ForEach-Object { $_.Line -replace '^.*\[GDC_MissionTest\] ', '' }
-    if ($lines) { "--- $p test lines:"; $lines }
+    foreach ($log in AllLogs $p $since) {
+        $lines = Select-String -Path $log -Pattern "$tag (PASS|FAIL|WARN|INFO|START|DONE)" | ForEach-Object { $_.Line -replace '^.*\[GDC_MissionTest\] ', '' }
+        if ($lines) { "--- $p test lines: $log"; $lines }
+    }
 }
-foreach ($p in 'GDCAutoServer', 'GDCAutoClient1', 'GDCAutoClient2') {
-    $log = LatestLog $p $since
-    if (-not $log) { continue }
+$errorLogs = @()
+foreach ($p in 'GDCAutoServer', 'GDCAutoClient1', 'GDCAutoClient2') { foreach ($log in AllLogs $p $since) { $errorLogs += ,@($p, $log) } }
+foreach ($entry in $errorLogs) {
+    $p = $entry[0]; $log = $entry[1]
     "--- $p errors (grouped, numbers ignored): $log"
     Select-String -Path $log -Pattern '\(E\):|Failed move|Virtual Machine Exception' |
         ForEach-Object { (($_.Line -replace '^\S+\s+', '') -replace '\{[0-9A-F]{16}\}', '{GUID}') -replace '\d+(\.\d+)?', '#' } |

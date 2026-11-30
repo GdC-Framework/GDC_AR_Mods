@@ -16,9 +16,10 @@ class GDC_PDPWave
 //! Automated test of the mission "Puree de poix" (worlds/tanin69/_En cours/Puree de poix, Kolguyev).
 //! Needs two clients: the first one takes the FIA Pilot slot (aSokol, always wounded), the second one
 //! the TL of bVoron. Both are made invulnerable once the start wounds have been checked.
-//! Real mission delays are kept (about 40 min): search zone, reinforcements at +420 s, ambient helicopter,
-//! first shot at the air base, the four wake-up waves. Except the fog lift (7:00, 48 min after the game start,
-//! over 15 min): the test checks these delays in the lobby, then shortens them (FOG_TEST_*).
+//! Real mission delays are kept (about 40 min), or shortened by -TimeScale (T(), TI()): search zone, reinforcements
+//! at +420 s, ambient helicopter, first shot at the air base, the four wake-up waves. The fog lift (7:00, 48 min
+//! after the game start, over 15 min) is always shortened: the test checks its delays in the lobby, then sets
+//! FOG_TEST_*.
 class GDC_MissionTest_PDP : GDC_MissionTest
 {
 	protected const FactionKey ENEMY_FACTION = "USSR";
@@ -32,6 +33,7 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 	protected const float WAVE3_AFTER_WAVE2 = 30;
 	protected const float WAVE4_DELAY = 300;
 	protected const float TIMING_MARGIN = 8;
+	protected const float BTR_TO_BASE_DELAY = 1200;
 	// Fog lift in the mission: event PDP_FogLiftAt7 (game start at 6:12, lift at 7:00), then PDP_FogLiftTrigger
 	protected const float FOG_LIFT_DELAY = 2880;
 	protected const float FOG_DURATION = 900;
@@ -445,6 +447,11 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 			Check("Players control their slot", true, string.Format("%1 s", Math.Round(StepElapsed())));
 			m_fGameStartTime = Now();
 			m_iGameStartClock = GetClockMinutes();
+			// Delays are measured from when these flags are raised, whatever step the test is in
+			WatchFlag("PDP_PLAYERS_ON_SITE");
+			WatchFlag("PDP_REINFORCEMENTS");
+			WatchFlag("PDP_BASE_ALERT");
+			WatchFlag("PDP_BTR_TO_BASE");
 			// Not invulnerable yet: the start wounds come first
 			StartSampling();
 			NextStep(1);
@@ -634,15 +641,16 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 		float elapsed = Now() - m_fOnSiteTime;
 		if (IsFlagSet("PDP_REINFORCEMENTS"))
 		{
-			Check("Reinforcements at +420 s", Math.AbsFloat(elapsed - REINFORCEMENT_DELAY) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(elapsed)));
+			float delay = FlagSpan("PDP_PLAYERS_ON_SITE", m_fOnSiteTime, "PDP_REINFORCEMENTS");
+			Check(string.Format("Reinforcements at +%1 s", T(REINFORCEMENT_DELAY)), Math.AbsFloat(delay - T(REINFORCEMENT_DELAY)) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(delay)));
 			Check("Flag PDP_HELI raised with the reinforcements", IsFlagSet("PDP_HELI"));
 			NextStep(20);
 			return;
 		}
 
-		if (elapsed > REINFORCEMENT_DELAY + 60)
+		if (elapsed > T(REINFORCEMENT_DELAY) + 60)
 		{
-			Check("Reinforcements at +420 s", false, string.Format("nothing after %1 s", Math.Round(elapsed)));
+			Check(string.Format("Reinforcements at +%1 s", T(REINFORCEMENT_DELAY)), false, string.Format("nothing after %1 s", Math.Round(elapsed)));
 			NextStep(1);
 			return;
 		}
@@ -878,7 +886,7 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 				allSpawned = false;
 		}
 
-		if (!allSpawned && Now() - m_fAlertTime < WAVE4_DELAY + 60)
+		if (!allSpawned && Now() - m_fAlertTime < TI(WAVE4_DELAY) + 60)
 		{
 			RepeatStep(1);
 			return;
@@ -896,10 +904,10 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 		GDC_PDPWave wave2 = m_aWaves[1];
 		GDC_PDPWave wave3 = m_aWaves[2];
 		GDC_PDPWave wave4 = m_aWaves[3];
-		Check("Wave 1 at +60-90 s", wave1.m_fSpawnTime >= WAVE1_MIN - 1 && wave1.m_fSpawnTime <= WAVE1_MAX + TIMING_MARGIN, string.Format("%1 s", Math.Round(wave1.m_fSpawnTime)));
-		Check("Wave 2 at wave 1 + 90 s", wave2.m_fSpawnTime >= 0 && Math.AbsFloat(wave2.m_fSpawnTime - wave1.m_fSpawnTime - WAVE2_AFTER_WAVE1) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(wave2.m_fSpawnTime)));
-		Check("Wave 3 at wave 2 + 30 s", wave3.m_fSpawnTime >= 0 && Math.AbsFloat(wave3.m_fSpawnTime - wave2.m_fSpawnTime - WAVE3_AFTER_WAVE2) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(wave3.m_fSpawnTime)));
-		Check("Wave 4 at +300 s", wave4.m_fSpawnTime >= 0 && Math.AbsFloat(wave4.m_fSpawnTime - WAVE4_DELAY) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(wave4.m_fSpawnTime)));
+		Check("Wave 1 at +60-90 s", wave1.m_fSpawnTime >= TI(WAVE1_MIN) - 1 && wave1.m_fSpawnTime <= TI(WAVE1_MAX) + TIMING_MARGIN, string.Format("%1 s", Math.Round(wave1.m_fSpawnTime)));
+		Check("Wave 2 at wave 1 + 90 s", wave2.m_fSpawnTime >= 0 && Math.AbsFloat(wave2.m_fSpawnTime - wave1.m_fSpawnTime - TI(WAVE2_AFTER_WAVE1)) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(wave2.m_fSpawnTime)));
+		Check("Wave 3 at wave 2 + 30 s", wave3.m_fSpawnTime >= 0 && Math.AbsFloat(wave3.m_fSpawnTime - wave2.m_fSpawnTime - TI(WAVE3_AFTER_WAVE2)) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(wave3.m_fSpawnTime)));
+		Check("Wave 4 at +300 s", wave4.m_fSpawnTime >= 0 && Math.AbsFloat(wave4.m_fSpawnTime - TI(WAVE4_DELAY)) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(wave4.m_fSpawnTime)));
 
 		NextStep(60);
 	}
@@ -992,7 +1000,7 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 
 		foreach (TILW_BaseInstruction instruction : fogEvent.m_instructions)
 		{
-			Check("PDP_FogLiftAt7 instruction at +2880 s", instruction.m_executionDelay == FOG_LIFT_DELAY, string.Format("%1: %2 s", instruction.Type(), instruction.m_executionDelay));
+			Check("PDP_FogLiftAt7 instruction at +2880 s", instruction.m_executionDelay == T(FOG_LIFT_DELAY), string.Format("%1: %2 s", instruction.Type(), instruction.m_executionDelay));
 			instruction.m_executionDelay = FOG_TEST_DELAY;
 		}
 
@@ -1002,12 +1010,20 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 		if (trigger)
 			slotTrigger = SCR_ScenarioFrameworkSlotTrigger.Cast(trigger.FindComponent(SCR_ScenarioFrameworkSlotTrigger));
 
+		// The fade is a "Finished" action of the trigger plugin: it only runs once the flag condition is met
 		if (slotTrigger)
 		{
-			foreach (SCR_ScenarioFrameworkActionBase action : slotTrigger.m_aTriggerActions)
+			foreach (SCR_ScenarioFrameworkPlugin plugin : slotTrigger.m_aPlugins)
 			{
-				if (!fade)
-					fade = GDC_ScenarioFrameworkActionFadeFog.Cast(action);
+				SCR_ScenarioFrameworkPluginTrigger pluginTrigger = SCR_ScenarioFrameworkPluginTrigger.Cast(plugin);
+				if (!pluginTrigger)
+					continue;
+
+				foreach (SCR_ScenarioFrameworkActionBase action : pluginTrigger.m_aFinishedActions)
+				{
+					if (!fade)
+						fade = GDC_ScenarioFrameworkActionFadeFog.Cast(action);
+				}
 			}
 		}
 
@@ -1017,7 +1033,7 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 			return;
 		}
 
-		Check("Fog fades over 900 s", fade.m_fDuration == FOG_DURATION && fade.m_fTargetFogAmount == 0, string.Format("%1 s to %2", fade.m_fDuration, fade.m_fTargetFogAmount));
+		Check("Fog fades over 900 s", fade.m_fDuration == T(FOG_DURATION) && fade.m_fTargetFogAmount == 0, string.Format("%1 s to %2", fade.m_fDuration, fade.m_fTargetFogAmount));
 		fade.m_fDuration = FOG_TEST_DURATION;
 		Info(string.Format("Fog lift shortened for the test: +%1 s, over %2 s", FOG_TEST_DELAY, FOG_TEST_DURATION));
 	}
@@ -1109,20 +1125,37 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 	// ----- BTR dispatch, fallback, players lost -------------------------------------------------------
 
 	//------------------------------------------------------------------------------------------------
+	//! eturn Seconds from a start flag to an end flag, from their watched times (FlagTime); falls back on the
+	//! time the test saw the start (fallbackStart) and on now
+	protected float FlagSpan(string startFlag, float fallbackStart, string endFlag)
+	{
+		float start = FlagTime(startFlag);
+		if (start < 0)
+			start = fallbackStart;
+
+		float end = FlagTime(endFlag);
+		if (end < 0)
+			end = Now();
+
+		return end - start;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Event PDP_BtrToBase: 1200 s after the first shot, one random BTR is sent to the air base.
 	protected void WaitForBtrToBase()
 	{
 		float elapsed = Now() - m_fAlertTime;
 		if (IsFlagSet("PDP_BTR_TO_BASE"))
 		{
-			Check("BTR to the base at +1200 s after the first shot", Math.AbsFloat(elapsed - 1200) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(elapsed)));
+			float delay = FlagSpan("PDP_BASE_ALERT", m_fAlertTime, "PDP_BTR_TO_BASE");
+			Check(string.Format("BTR to the base at +%1 s after the first shot", T(BTR_TO_BASE_DELAY)), Math.AbsFloat(delay - T(BTR_TO_BASE_DELAY)) <= TIMING_MARGIN, string.Format("%1 s", Math.Round(delay)));
 			NextStep(5);
 			return;
 		}
 
-		if (elapsed > 1200 + 60)
+		if (elapsed > T(BTR_TO_BASE_DELAY) + 60)
 		{
-			Check("BTR to the base at +1200 s after the first shot", false, string.Format("nothing after %1 s", Math.Round(elapsed)));
+			Check(string.Format("BTR to the base at +%1 s after the first shot", T(BTR_TO_BASE_DELAY)), false, string.Format("nothing after %1 s", Math.Round(elapsed)));
 			NextStep(1);
 			return;
 		}
@@ -1206,7 +1239,11 @@ class GDC_MissionTest_PDP : GDC_MissionTest
 	protected void FinalReport()
 	{
 		Check("Ambient helicopter took off", m_fHeliMaxHeight > 40, string.Format("max %1 m above ground", Math.Round(m_fHeliMaxHeight)));
-		Check("Ambient helicopter reached its orbit", m_fHeliMinOrbitDistance < 800, string.Format("closest %1 m from the orbit centre", Math.Round(m_fHeliMinOrbitDistance)));
+		// Shortened timers remove the helicopter before it can fly to its orbit: informative only
+		if (GetTimeScale() < 1 && m_fHeliMinOrbitDistance >= 800)
+			Info(string.Format("Ambient helicopter not at its orbit (shortened timers): closest %1 m from the orbit centre", Math.Round(m_fHeliMinOrbitDistance)));
+		else
+			Check("Ambient helicopter reached its orbit", m_fHeliMinOrbitDistance < 800, string.Format("closest %1 m from the orbit centre", Math.Round(m_fHeliMinOrbitDistance)));
 		Info(string.Format("Maximum enemy AI: %1", m_iMaxAI));
 		if (m_bAlertForced)
 			Warn("The wake-up waves were tested with a forced alert");

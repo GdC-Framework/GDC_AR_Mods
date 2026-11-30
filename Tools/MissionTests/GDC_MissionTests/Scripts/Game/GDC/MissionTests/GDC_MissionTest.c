@@ -33,7 +33,168 @@ class GDC_MissionTest
 	{
 		m_Runner = runner;
 		Info(string.Format("START %1", GetName()));
+
+		// Server, in the lobby: before any mission timer starts
+		if (m_Runner && GetTimeScale() < 1)
+			ScaleMissionTimers();
+
 		NextStep(1);
+	}
+
+	// ----- Time scale -----------------------------------------------------------------------------
+
+	protected static float s_fTimeScale = -1;
+	protected ref array<IEntity> m_aQueriedEntities;
+	protected ref set<SCR_ScenarioFrameworkActionBase> m_aScaledActions;
+
+	//------------------------------------------------------------------------------------------------
+	//! \return Factor applied to the mission's own timers (-gdcTestTimeScale), 1 for real time
+	static float GetTimeScale()
+	{
+		if (s_fTimeScale < 0)
+		{
+			s_fTimeScale = 1;
+			string value;
+			if (System.GetCLIParam("gdcTestTimeScale", value) && value.ToFloat() > 0)
+				s_fTimeScale = Math.Min(value.ToFloat(), 1);
+		}
+
+		return s_fTimeScale;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return A mission delay as the shortened mission runs it
+	static float T(float seconds)
+	{
+		return seconds * GetTimeScale();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return Same for the whole-second delays of Scenario Framework: rounded, never below 1 s
+	static int TI(int seconds)
+	{
+		if (seconds <= 0 || GetTimeScale() >= 1)
+			return seconds;
+
+		return Math.Max(1, Math.Round(seconds * GetTimeScale()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Shortens the mission's own timers: TILW instruction delays and trigger capture times, Scenario Framework
+	//! delayed actions, countdowns and repeated spawns, GDC fog fades. AI movement keeps its real pace.
+	protected void ScaleMissionTimers()
+	{
+		float scale = GetTimeScale();
+		int tilwDelays;
+		int tilwTriggers;
+		int sfTimers;
+
+		TILW_MissionFrameworkEntity framework = TILW_MissionFrameworkEntity.GetInstance();
+		if (framework)
+		{
+			foreach (TILW_MissionEvent missionEvent : framework.m_missionEvents)
+			{
+				foreach (TILW_BaseInstruction instruction : missionEvent.m_instructions)
+				{
+					if (instruction.m_executionDelay <= 0)
+						continue;
+
+					instruction.m_executionDelay = T(instruction.m_executionDelay);
+					tilwDelays++;
+				}
+			}
+		}
+
+		m_aQueriedEntities = {};
+		m_aScaledActions = new set<SCR_ScenarioFrameworkActionBase>();
+		GetGame().GetWorld().QueryEntitiesByAABB(Vector(-100000, -10000, -100000), Vector(100000, 10000, 100000), AddQueriedEntity);
+		foreach (IEntity entity : m_aQueriedEntities)
+		{
+			TILW_BaseTriggerEntity trigger = TILW_BaseTriggerEntity.Cast(entity);
+			if (trigger && trigger.GDC_ScaleCaptureTime(scale))
+				tilwTriggers++;
+
+			array<Managed> components = {};
+			entity.FindComponents(SCR_ScenarioFrameworkLayerBase, components);
+			foreach (Managed component : components)
+			{
+				SCR_ScenarioFrameworkLayerBase layer = SCR_ScenarioFrameworkLayerBase.Cast(component);
+				if (!layer)
+					continue;
+
+				if (layer.m_fRepeatedSpawnTimer > 0)
+				{
+					layer.m_fRepeatedSpawnTimer = T(layer.m_fRepeatedSpawnTimer);
+					sfTimers++;
+				}
+
+				sfTimers += ScaleActions(layer.GetActivationActions());
+				foreach (SCR_ScenarioFrameworkPlugin plugin : layer.m_aPlugins)
+				{
+					sfTimers += ScaleActions(plugin.GetActions());
+					SCR_ScenarioFrameworkPluginTrigger pluginTrigger = SCR_ScenarioFrameworkPluginTrigger.Cast(plugin);
+					if (!pluginTrigger)
+						continue;
+
+					sfTimers += ScaleActions(pluginTrigger.m_aEntityEnteredActions);
+					sfTimers += ScaleActions(pluginTrigger.m_aEntityLeftActions);
+					sfTimers += ScaleActions(pluginTrigger.m_aFinishedActions);
+					if (pluginTrigger.m_fActivationCountdownTimer > 0)
+					{
+						pluginTrigger.m_fActivationCountdownTimer = T(pluginTrigger.m_fActivationCountdownTimer);
+						sfTimers++;
+					}
+				}
+			}
+		}
+
+		m_aQueriedEntities = null;
+		m_aScaledActions = null;
+		Info(string.Format("Mission timers x%1: %2 TILW delays, %3 TILW triggers, %4 Scenario Framework timers", scale, tilwDelays, tilwTriggers, sfTimers));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected bool AddQueriedEntity(IEntity entity)
+	{
+		m_aQueriedEntities.Insert(entity);
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Scales the timers of Scenario Framework actions and their sub-actions, each action once.
+	//! \return Number of timers scaled
+	protected int ScaleActions(array<ref SCR_ScenarioFrameworkActionBase> actions)
+	{
+		if (!actions)
+			return 0;
+
+		int count;
+		foreach (SCR_ScenarioFrameworkActionBase action : actions)
+		{
+			if (!action || m_aScaledActions.Contains(action))
+				continue;
+
+			m_aScaledActions.Insert(action);
+
+			SCR_ScenarioFrameworkActionWaitAndExecute wait = SCR_ScenarioFrameworkActionWaitAndExecute.Cast(action);
+			if (wait)
+			{
+				wait.m_iDelayInSeconds = TI(wait.m_iDelayInSeconds);
+				wait.m_iDelayInSecondsMax = TI(wait.m_iDelayInSecondsMax);
+				count++;
+			}
+
+			GDC_ScenarioFrameworkActionFadeFog fade = GDC_ScenarioFrameworkActionFadeFog.Cast(action);
+			if (fade && fade.m_fDuration > 0)
+			{
+				fade.m_fDuration = T(fade.m_fDuration);
+				count++;
+			}
+
+			count += ScaleActions(action.GetSubActions());
+		}
+
+		return count;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -523,6 +684,55 @@ class GDC_MissionTest
 	{
 		TILW_MissionFrameworkEntity framework = TILW_MissionFrameworkEntity.GetInstance();
 		return framework && framework.IsMissionFlag(flagName);
+	}
+
+	protected ref map<string, float> m_mFlagTimes;
+
+	//------------------------------------------------------------------------------------------------
+	//! Records, to the second, when a TILW flag is first seen set (FlagTime), whatever step the scenario is in.
+	protected void WatchFlag(string flagName)
+	{
+		if (!m_mFlagTimes)
+		{
+			m_mFlagTimes = new map<string, float>();
+			GetGame().GetCallqueue().CallLater(PollFlags, 1000, true);
+		}
+
+		if (!m_mFlagTimes.Contains(flagName))
+			m_mFlagTimes.Set(flagName, -1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return World time in seconds when a watched flag was first seen set, -1 if not yet
+	protected float FlagTime(string flagName)
+	{
+		if (!m_mFlagTimes || !m_mFlagTimes.Contains(flagName))
+			return -1;
+
+		return m_mFlagTimes.Get(flagName);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PollFlags()
+	{
+		if (m_bDone)
+		{
+			GetGame().GetCallqueue().Remove(PollFlags);
+			return;
+		}
+
+		// Collect first: the map isn't changed while it's iterated
+		array<string> raised = {};
+		foreach (string flagName, float time : m_mFlagTimes)
+		{
+			if (time < 0 && IsFlagSet(flagName))
+				raised.Insert(flagName);
+		}
+
+		foreach (string raisedFlag : raised)
+		{
+			m_mFlagTimes.Set(raisedFlag, Now());
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

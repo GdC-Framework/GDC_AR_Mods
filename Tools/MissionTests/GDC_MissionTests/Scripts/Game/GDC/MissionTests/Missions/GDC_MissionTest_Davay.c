@@ -43,14 +43,18 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 	protected const float SAMPLE_PERIOD = 5;
 
 	//! Trigger TRG_RUS_HERE: 300 s of presence in the hotel. Margin for the teleport fade and the trigger tick.
-	protected const float TRIGGER_DELAY_MIN = 295;
-	protected const float TRIGGER_DELAY_MAX = 340;
+	//! Mission delays go through T() (shortened with -TimeScale); AI movement keeps its real pace.
+	protected const float TRIGGER_DELAY = 300;
+	protected const float TRIGGER_MARGIN_BEFORE = 5;
+	protected const float TRIGGER_MARGIN_AFTER = 40;
 
 	//! Event "Stop Reinf" clears GO_REINF after 1100 s.
 	protected const float STOP_DELAY = 1100;
 
 	//! End of the test, after GO_REINF: leaves the last wave (915 s) ten minutes to walk to Lenin Place.
 	protected const float END_DELAY = 1500;
+	//! Shortened timers: walking time left after Stop Reinf, enough to see a group stall (120 s without moving)
+	protected const float MIN_WALK_AFTER_STOP = 150;
 
 	protected const float NEAR = 15;
 
@@ -82,6 +86,117 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 	override string GetName()
 	{
 		return "Davay, duy na Gruwice";
+	}
+
+	// ----- Crew tracking (diagnostic) -------------------------------------------------------------
+
+	protected ref array<IEntity> m_aTrackedCrew = {};
+	protected ref array<string> m_aTrackedCrewLabels = {};
+	protected ref array<int> m_aTrackedCrewStates = {};	// 0 seated, 1 out of the vehicle, 2 dead, 3 deleted
+	protected ref map<string, float> m_mCrewVehicleSeen = new map<string, float>();
+	protected ref set<string> m_aCrewVehicleSeated = new set<string>();
+	protected float m_fTrackStart;
+
+	//------------------------------------------------------------------------------------------------
+	override void Start(GDC_MissionTestRunnerEntity runner)
+	{
+		super.Start(runner);
+		m_fTrackStart = Now();
+		GetGame().GetCallqueue().CallLater(TrackCrews, 1000, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string TrackMoment()
+	{
+		return string.Format("+%1 s, state %2", Math.Round(Now() - m_fTrackStart), typename.EnumToString(SCR_EGameModeState, GetGameState()));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Every second from the start of the test: when the pre-game crews of the patrol vehicles get in, then get
+	//! out, die or are deleted, with the lobby state at that moment.
+	protected void TrackCrews()
+	{
+		if (m_bDone)
+		{
+			GetGame().GetCallqueue().Remove(TrackCrews);
+			return;
+		}
+
+		array<string> trackedVehicles = {"Pat_Nord", "Pat_Ouest"};
+		foreach (string vehicleName : trackedVehicles)
+		{
+			if (m_aCrewVehicleSeated.Contains(vehicleName))
+				continue;
+
+			IEntity vehicle = Find(vehicleName);
+			if (!vehicle)
+				continue;
+
+			if (!m_mCrewVehicleSeen.Contains(vehicleName))
+			{
+				m_mCrewVehicleSeen.Set(vehicleName, Now());
+				Info(string.Format("Crew track: %1 spawned at %2 (%3)", vehicleName, Pos(vehicle.GetOrigin()), TrackMoment()));
+			}
+
+			BaseCompartmentManagerComponent manager = BaseCompartmentManagerComponent.Cast(vehicle.FindComponent(BaseCompartmentManagerComponent));
+			if (!manager)
+				continue;
+
+			array<BaseCompartmentSlot> slots = {};
+			manager.GetCompartments(slots);
+			int seated;
+			foreach (BaseCompartmentSlot slot : slots)
+			{
+				IEntity occupant = slot.GetOccupant();
+				if (!occupant)
+					continue;
+
+				seated++;
+				m_aTrackedCrew.Insert(occupant);
+				m_aTrackedCrewLabels.Insert(string.Format("%1 %2", vehicleName, typename.EnumToString(ECompartmentType, slot.GetType())));
+				m_aTrackedCrewStates.Insert(0);
+			}
+
+			float waited = Now() - m_mCrewVehicleSeen.Get(vehicleName);
+			if (seated > 0)
+			{
+				m_aCrewVehicleSeated.Insert(vehicleName);
+				Info(string.Format("Crew track: %1 has %2 seated, %3 s after its spawn (%4)", vehicleName, seated, Math.Round(waited), TrackMoment()));
+			}
+			else if (Math.Round(waited) == 10 || Math.Round(waited) == 60)
+			{
+				Info(string.Format("Crew track: %1 still empty %2 s after its spawn (%3)", vehicleName, Math.Round(waited), TrackMoment()));
+			}
+		}
+
+		foreach (int i, IEntity crew : m_aTrackedCrew)
+		{
+			int state = m_aTrackedCrewStates[i];
+			if (state == 3)
+				continue;
+
+			string label = m_aTrackedCrewLabels[i];
+			if (!crew)
+			{
+				m_aTrackedCrewStates[i] = 3;
+				Info(string.Format("Crew track: %1 deleted (%2)", label, TrackMoment()));
+				continue;
+			}
+
+			if (state < 2 && !IsAlive(crew))
+			{
+				m_aTrackedCrewStates[i] = 2;
+				Info(string.Format("Crew track: %1 dead at %2 (%3)", label, Pos(crew.GetOrigin()), TrackMoment()));
+				continue;
+			}
+
+			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(crew);
+			if (state == 0 && character && !character.IsInVehicle())
+			{
+				m_aTrackedCrewStates[i] = 1;
+				Info(string.Format("Crew track: %1 out of the vehicle at %2 (%3)", label, Pos(crew.GetOrigin()), TrackMoment()));
+			}
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -297,7 +412,8 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		{
 			int seats;
 			int occupied = GetTurretOccupancy(Find(vehicleName), seats);
-			Check(vehicleName + " turrets manned", seats > 0 && occupied == seats, string.Format("%1 of %2", occupied, seats));
+			if (!Check(vehicleName + " turrets manned", seats > 0 && occupied == seats, string.Format("%1 of %2", occupied, seats)))
+				DiagnoseCrew(vehicleName);
 		}
 
 		// Placed AI must not be on the axes before the players arrive
@@ -533,6 +649,123 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! A vehicle whose turret is empty: its seats, then the AI within CREW_RADIUS (where, seated or not, AI LOD,
+	//! distance to the closest player). Pre-game crews of TILW_PrefabSpawnerEntity may stay out if the agent
+	//! is at its maximum LOD when it is told to get in (seen on Puree de poix).
+	protected void DiagnoseCrew(string vehicleName)
+	{
+		float CREW_RADIUS = 25;
+
+		IEntity vehicle = Find(vehicleName);
+		if (!vehicle)
+			return;
+
+		BaseCompartmentManagerComponent manager = BaseCompartmentManagerComponent.Cast(vehicle.FindComponent(BaseCompartmentManagerComponent));
+		if (manager)
+		{
+			array<BaseCompartmentSlot> slots = {};
+			manager.GetCompartments(slots);
+			array<string> seats = {};
+			foreach (BaseCompartmentSlot slot : slots)
+			{
+				string occupant = "empty";
+				if (slot.GetOccupant())
+					occupant = string.Format("occupied (alive %1)", IsAlive(slot.GetOccupant()));
+
+				seats.Insert(string.Format("%1 %2", typename.EnumToString(ECompartmentType, slot.GetType()), occupant));
+			}
+
+			Info(string.Format("Crew diag %1 at %2: seats %3", vehicleName, Pos(vehicle.GetOrigin()), JoinStrings(seats)));
+		}
+
+		array<IEntity> enemies = {};
+		GetAICharacters(ENEMY_FACTION, enemies);
+		int nearby;
+		foreach (IEntity enemy : enemies)
+		{
+			float distance = vector.Distance(enemy.GetOrigin(), vehicle.GetOrigin());
+			if (distance > CREW_RADIUS)
+				continue;
+
+			nearby++;
+			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(enemy);
+			string lod = "no agent";
+			AIControlComponent control = AIControlComponent.Cast(enemy.FindComponent(AIControlComponent));
+			if (control && control.GetControlAIAgent())
+			{
+				AIAgent agent = control.GetControlAIAgent();
+				lod = string.Format("%1 of max %2", agent.GetLOD(), agent.GetMaxLOD());
+			}
+
+			string groupName = "no group";
+			SCR_AIGroup group = GetCharacterGroup(enemy);
+			if (group)
+				groupName = group.GetName();
+
+			Info(string.Format("Crew diag %1: AI %2 m away, in vehicle %3, AI LOD %4, group '%5', closest player %6 m", vehicleName, Math.Round(distance), character && character.IsInVehicle(), lod, groupName, Math.Round(ClosestPlayerDistance(enemy.GetOrigin()))));
+		}
+
+		Info(string.Format("Crew diag %1: %2 AI within %3 m", vehicleName, nearby, CREW_RADIUS));
+
+		// Crews of TILW_PrefabSpawnerEntity are in groups without a name: where are they?
+		if (m_bCrewGroupsListed)
+			return;
+
+		m_bCrewGroupsListed = true;
+		array<SCR_AIGroup> groups = {};
+		GetAIGroups(groups);
+		foreach (SCR_AIGroup aiGroup : groups)
+		{
+			if (!aiGroup.GetName().IsEmpty())
+				continue;
+
+			array<IEntity> members = {};
+			int count = GetGroupMembers(aiGroup, members);
+			int seated;
+			string lods;
+			foreach (IEntity member : members)
+			{
+				SCR_ChimeraCharacter memberCharacter = SCR_ChimeraCharacter.Cast(member);
+				if (memberCharacter && memberCharacter.IsInVehicle())
+					seated++;
+
+				AIControlComponent memberControl = AIControlComponent.Cast(member.FindComponent(AIControlComponent));
+				if (memberControl && memberControl.GetControlAIAgent())
+					lods += string.Format("%1 ", memberControl.GetControlAIAgent().GetLOD());
+			}
+
+			vector groupPosition;
+			if (!GetGroupPosition(aiGroup, groupPosition))
+				continue;
+
+			Info(string.Format("Crew diag: unnamed group at %1, %2 alive, %3 in a vehicle, faction %4, AI LOD %5, %6 m from %7, closest player %8 m", Pos(groupPosition), count, seated, GetFactionKey(members[0]), lods, Math.Round(vector.Distance(groupPosition, vehicle.GetOrigin())), vehicleName, Math.Round(ClosestPlayerDistance(groupPosition))));
+		}
+	}
+
+	protected bool m_bCrewGroupsListed;
+
+	//------------------------------------------------------------------------------------------------
+	//! \return Distance to the closest player-controlled entity, -1 if none
+	protected float ClosestPlayerDistance(vector position)
+	{
+		float closest = -1;
+		array<int> players = {};
+		GetGame().GetPlayerManager().GetPlayers(players);
+		foreach (int playerId : players)
+		{
+			IEntity entity = GetPlayerEntity(playerId);
+			if (!entity)
+				continue;
+
+			float distance = vector.Distance(entity.GetOrigin(), position);
+			if (closest < 0 || distance < closest)
+				closest = distance;
+		}
+
+		return closest;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void CheckGroupSize(string groupName, int expected)
 	{
 		array<IEntity> members = {};
@@ -595,15 +828,15 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		{
 			m_fReinforcementTime = Now();
 			float delay = m_fReinforcementTime - m_fHotelTime;
-			Check("GO_REINF after 300 s in the hotel", delay >= TRIGGER_DELAY_MIN && delay <= TRIGGER_DELAY_MAX, string.Format("%1 s", Math.Round(delay)));
+			Check(string.Format("GO_REINF after %1 s in the hotel", T(TRIGGER_DELAY)), delay >= T(TRIGGER_DELAY) - TRIGGER_MARGIN_BEFORE && delay <= T(TRIGGER_DELAY) + TRIGGER_MARGIN_AFTER, string.Format("%1 s", Math.Round(delay)));
 			m_Runner.ResetFpsStats();
-			NextStep(STOP_DELAY + 10);
+			NextStep(T(STOP_DELAY) + 10);
 			return;
 		}
 
-		if (Now() - m_fHotelTime > 450)
+		if (Now() - m_fHotelTime > T(TRIGGER_DELAY) + 150)
 		{
-			Check("GO_REINF after 300 s in the hotel", false, "not raised after 450 s, PL at " + Pos(m_PlCharacter.GetOrigin()));
+			Check(string.Format("GO_REINF after %1 s in the hotel", T(TRIGGER_DELAY)), false, string.Format("not raised after %1 s, PL at %2", Math.Round(T(TRIGGER_DELAY) + 150), Pos(m_PlCharacter.GetOrigin())));
 			FinalChecks();
 			return;
 		}
@@ -615,7 +848,7 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 	protected void CheckStopReinforcements()
 	{
 		Check("GO_REINF cleared by Stop Reinf", !IsFlagSet("GO_REINF"), string.Format("%1 s after GO_REINF", Math.Round(Now() - m_fReinforcementTime)));
-		NextStep(END_DELAY - STOP_DELAY - 10);
+		NextStep(Math.Max(T(END_DELAY - STOP_DELAY), MIN_WALK_AFTER_STOP) - 10);
 	}
 
 	// ----- Sampling -------------------------------------------------------------------------------
@@ -855,7 +1088,7 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		foreach (GDC_DavayTrackedGroup tracked : m_aTracked)
 		{
 			float spawned = tracked.m_fSpawnTime - m_fReinforcementTime;
-			if (spawned > STOP_DELAY)
+			if (spawned > T(STOP_DELAY))
 				late++;
 
 			if (tracked.m_bWave)
@@ -877,11 +1110,11 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		array<string> offTime = {};
 		foreach (int i, float time : waveTimes)
 		{
-			if (!expected.IsIndexValid(i) || time < expected[i] - 2 || time > expected[i] + SAMPLE_PERIOD + 7)
+			if (!expected.IsIndexValid(i) || time < T(expected[i]) - 2 || time > T(expected[i]) + SAMPLE_PERIOD + 7)
 				offTime.Insert(string.Format("%1 s", Math.Round(time)));
 		}
 
-		Check("Waves on schedule (T+5/10/15 s, every 300 s)", offTime.IsEmpty(), "off schedule: " + JoinStrings(offTime));
+		Check(string.Format("Waves on schedule (T+5/10/15 s, every 300 s, x%1)", GetTimeScale()), offTime.IsEmpty(), "off schedule: " + JoinStrings(offTime));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -903,6 +1136,13 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		string detail = string.Format("closest %1 m, start %2 m", Math.Round(tracked.m_fBestDistance), Math.Round(tracked.m_fStartDistance));
 		if (tracked.m_bStalled)
 			detail += ", stalled at " + Pos(tracked.m_vStallPos);
+
+		// Shortened timers leave too little walking time: a group still on its way isn't a failure
+		if (GetTimeScale() < 1 && !tracked.m_bStalled)
+		{
+			Info(label + " still on its way at the end (shortened timers): " + detail);
+			return;
+		}
 
 		Check(label + " reached its waypoint", false, detail);
 	}

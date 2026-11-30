@@ -15,6 +15,12 @@ powershell -ExecutionPolicy Bypass -File Tools/MissionTests/run_mission_test.ps1
 - `-Smoke` : serveur seul sur un monde **Arland** (`_Tests/GDC_Teleport_Arland.ent`), le terrain le plus rapide à charger : compilation, chargement du monde et démarrage d'une partie, sans scénario (environ 30 s). Attrape en plus les prefabs ou configs illisibles et les erreurs à l'initialisation du mode de jeu. Résultat « COMPILED AND STARTED » ou la cause de l'échec.
 - `-NoClients` : serveur seul sur le monde de la mission, pour vérifier que son scénario démarre. Il s'arrête alors sur « Two players connected ».
 - `-TimeoutMinutes` : 60 par défaut.
+- `-TimeScale` : réduit les minuteries de la mission, par exemple `-TimeScale 0.05` pour qu'un délai de 1200 s passe à 60 s. Sont concernés :
+  - les délais des instructions TILW et la durée de capture des déclencheurs TILW ;
+  - les actions différées, comptes à rebours et apparitions répétées de Scenario Framework ;
+  - les fondus de brouillard GDC.
+
+  Le serveur les réduit dès le lobby, et les scénarios comparent leurs mesures aux délais réduits. La marche des IA, elle, garde son rythme réel : un groupe encore en route à la fin, ou un hélicoptère retiré avant son orbite, est signalé à titre d'information, pas en échec. Un groupe bloqué reste un échec. Davay passe ainsi d'environ 40 à 8 minutes.
 - `-ExtraAddonsDir` et `-ExtraAddons` : chargent des mods en plus du modset (dossiers et ID ou GUID, séparés par des virgules), par exemple un mod candidat et ses dépendances, avec `-Compile`.
 
 Les logs sont dans `Documents/My Games/GDCAutoServer`, `GDCAutoClient1` et `GDCAutoClient2`.
@@ -56,6 +62,21 @@ Teste le pont *GDC RL-CVON*, de la preview à la mort d'un joueur, sur le monde 
 - **mort** du joueur 2 : le joueur 1 ne l'entend plus.
 
 Non couvert : le son réel, les radios, la radio de véhicule, le combiné, les reconnexions. Voir `GDC_AR_ModPack/GDC_RL_CVON/PLAN_DE_TEST.md`.
+
+## CSI : couleurs d'équipe de COALITION Squad Interface (~15 min)
+
+Recherche du défaut de la partie du 22/11/2026 : cliquer sur une couleur ne fait rien (voir `BACKLOG.md`). Sur le monde Arland, le serveur ordonne à un client de demander une couleur, puis vérifie la couleur dans ses données CSI et fait vérifier les deux clients. Chaque demande prend une autre couleur : une vérification ne peut pas réussir sur une valeur ancienne.
+
+1. **Partie, appel direct :** le chef demande la couleur de l'autre joueur par l'appel réseau de CSI, sans menu.
+2. **Lobby :** le même appel pendant le choix des slots, puis pendant le briefing.
+3. **Partie, menu de groupe :** le chef ouvre le menu de groupe, choisit la tuile de son groupe, puis celle de l'autre joueur, et clique sur le bouton de couleur.
+4. **Partie, menu du joueur :** l'autre joueur choisit sa propre couleur dans le menu CSI des joueurs qui ne sont pas chefs.
+5. **Retour d'un joueur :** l'autre joueur quitte le serveur, puis son client est relancé. Il doit voir la couleur donnée au chef pendant son absence. Une nouvelle demande du chef pour lui, puis la sienne, doivent ensuite aboutir.
+
+Le log de chaque machine trace où passe une demande (lignes `CSI trace`) : reçue par le serveur, ignorée ou diffusée, puis appliquée sur chaque machine. Les vérifications du serveur relèvent aussi ce dont une demande dépend : gestionnaires de CSI, lien de chaque joueur vers le gestionnaire de diffusion, données de chaque joueur.
+
+- **Relance d'un client :** quand le serveur écrit `[GDC_MissionTest] RELAUNCH <profil>`, le lanceur arrête ce client et le relance. Le scénario s'en sert au cas 5.
+- **Non couvert :** le vrai clic à la souris. Les boutons sont déclenchés par script, sans passer par la souris.
 
 ## PDP : Purée de poix (~40 min)
 
