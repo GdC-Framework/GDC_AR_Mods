@@ -76,7 +76,6 @@ Remplacer `m_bDisableNotifications` de Reforger Lobby, qui bloque toutes les not
 
 ### Vérification de mission (« Check Mission »)
 
-- ~~Écrire sur le wiki GDC une page qui présente Check Mission dans les grandes lignes et renvoie aux fiches de la base de connaissance, maintenues seulement sur GitHub (`GDC AR Mission Maker Tools/GDC_AR_MissionCheck_KB/`).~~
 - Faire signaler par la supervision des mods les règles « comportement d'addon » dont l'addon a changé de version depuis leur vérification.
 - Écrire le bloc 7 (pré-publication).
 - Règles Scenario Framework (point Q8), proposées le 25/11/2026 à partir des cas de *Purée de poix*, à valider règle par règle avant d'écrire quoi que ce soit. Reste aussi à décider si Q8 couvre la logique vanilla ou seulement le SF.
@@ -130,27 +129,55 @@ L'évolution demandée dans l'[issue #42](https://github.com/CoalitionArma/Coali
 
 ## Coalition VON : réglages du serveur (haut-parleurs)
 
-Pendant le test du 22/11/2026, le haut-parleur d'une radio posée au sol n'a pas semblé marcher. Cause probable : le serveur n'a aucun réglage CVON (ni `missionHeader.m_CVON_Settings` dans sa config, ni `m_MissionSettings` dans la mission). CVON crée alors ses réglages avec `new CVON_ServerSettings()`, et les valeurs par défaut de ses `[Attribute]` ne s'appliquent pas à un objet créé ainsi : haut-parleurs, squelch, coupure en émission et relief seraient tous désactivés.
+Pendant le test du 22/11/2026, le haut-parleur d'une radio posée au sol n'a pas semblé marcher. Cause probable : sans réglage CVON dans la config du serveur ni dans la mission, CVON crée ses réglages avec `new CVON_ServerSettings()`, et les valeurs par défaut de ses `[Attribute]` ne s'appliquent pas à un objet créé ainsi : haut-parleurs, squelch, coupure en émission et relief seraient tous désactivés. Le bloc `missionHeader.m_CVON_Settings` est maintenant écrit dans `_ServerConfigs/server/server.reference.json` et dans la config de *Purée de poix* (commit `b86452f`).
 
-- Ajouter dans la config JSON du serveur, sous `missionHeader`, un bloc `m_CVON_Settings` avec tous les champs écrits (valeurs par défaut de CVON : `m_bTerrainInterference`, `m_bSquelchTones`, `m_bTransmissionCutOff`, `m_bHandheldSpeakers`, `m_bDroppedRadiosTransmit` à `true`, `m_fTerrainInterferenceStrength` 0.5, le reste à 0 ou `false`). Après redémarrage, le log du serveur doit afficher « [CVON] Server settings from the server config's missionHeader ».
+- Vérifier qu'au démarrage, le log du serveur affiche « [CVON] Server settings from the server config's missionHeader ».
 - Vérifier en jeu : un joueur sans la fréquence, à moins de 8 m d'une radio posée allumée, entend l'appel par le haut-parleur.
 - Signaler le défaut à l'auteur de CVON : sans réglages, un serveur perd ces fonctions.
 
-## COALITION Squad Interface : couleurs d'équipe bloquées en 1.9.7
+## COALITION Squad Interface : couleurs d'équipe sans effet
 
-Partie du 22/11/2026 : le menu de groupe s'ouvre, mais cliquer sur une couleur ne fait rien, pour tous les joueurs, chef de groupe compris. Ça marchait en 1.9.2. Aucun mod du modset ne modifie CSI. Aucune erreur dans les logs du serveur ni du client. Commits suspects : `2f07ed8` (19/11, tuiles du menu de groupe et données des joueurs) et `f871f7a` (1.9.6, filtrage des demandes déjà faites, côté client et côté serveur).
+Partie du 22/11/2026 : cliquer sur une couleur dans le menu de groupe ne fait rien, pour tous les joueurs. Cause trouvée le 30/11/2026 (scénario `CSI` de `Tools/MissionTests`, CSI 1.9.12) : aucune machine n'a de données CSI, donc le client abandonne chaque demande sans rien dire. Le menu et le bouton marchent.
 
-Cause trouvée le 30/11/2026 avec le scénario `CSI` de `Tools/MissionTests` (CSI 1.9.12) : aucune machine n'a de données CSI pour aucun joueur, donc le client abandonne chaque demande de couleur sans rien dire. Le menu et le bouton marchent.
-
-- Depuis le commit `7baba98` du 16/11 (1.9.0), CSI enregistre un joueur dans `CSI_PlayerDataManager.OnPlayerConnected`, un composant du mode de jeu. Avant, c'est le client qui le demandait au serveur.
-- `PS_GameModeCoop.OnPlayerConnected` (Reforger Lobby Community 1.8.23, inchangé depuis le 29/08) n'appelle pas `super` : les composants du mode de jeu ne sont jamais prévenus d'une connexion. Il déclenche en revanche l'événement `GetOnPlayerConnected()` du mode de jeu.
-- À éclaircir : la 1.9.2 enregistre déjà les joueurs de la même façon. Elle devrait donc avoir le même défaut. Le contournement `"version": "1.9.2"` n'a peut-être jamais marché : à vérifier par le cas 6 (scénario avec la 1.9.2) ou en partie.
+- Depuis la 1.9.0 (commit `7baba98` du 16/11), CSI enregistre les joueurs dans `CSI_PlayerDataManager.OnPlayerConnected`, un composant du mode de jeu.
+- `PS_GameModeCoop.OnPlayerConnected` n'appelle pas `super`, ni dans Reforger Lobby Community, ni dans le Reforger Lobby d'origine : les composants du mode de jeu ne sont jamais prévenus d'une connexion. L'événement `GetOnPlayerConnected()` du mode de jeu, lui, est bien déclenché. Le pont GDC RL-CVON contourne déjà ce défaut pour CVON.
+- La 1.9.2 enregistre les joueurs de la même façon : le contournement `"version": "1.9.2"` ne marche probablement pas, à vérifier en partie ou avec le scénario.
 
 Suite :
 
-- Signaler à l'auteur de Reforger Lobby Community que `OnPlayerConnected` doit appeler `super`.
-- Ouvrir un ticket sur [le GitHub de CSI](https://github.com/CoalitionArma/Coalition-Squad-Interface) : s'abonner à `GetOnPlayerConnected()` du mode de jeu marcherait aussi avec Reforger Lobby (textes à faire relire avant de les publier).
-- En attendant, un correctif dans GDC Core est possible : enregistrer les joueurs de CSI sur `GetOnPlayerConnected()`, quel que soit le mode de jeu. Décision à prendre.
+- Correctif dans GDC Core, à décider : enregistrer les joueurs de CSI sur `GetOnPlayerConnected()`, comme le pont le fait pour CVON. Il marche avec tous les lobbies, et le scénario `CSI` le vérifie.
+- Signaler le défaut à l'auteur de Reforger Lobby Community, et ouvrir un ticket sur [le GitHub de CSI](https://github.com/CoalitionArma/Coalition-Squad-Interface) : s'abonner à `GetOnPlayerConnected()` marcherait aussi avec Reforger Lobby. Textes à faire relire avant de les publier.
+
+## Choix du lobby : rester sur Reforger Lobby Community ?
+
+Reforger Lobby Community (Wayward_S0n) est un fork, figé depuis sa 1.8.23 du 29/08/2026 (compilée pour le jeu 1.8), sans code publié. Il a deux failles : tout client peut obtenir l'identifiant d'un autre joueur, et tout joueur ayant un rôle peut en expulser un autre. Le Reforger Lobby d'origine (Seskel) est très actif (1.6.118 du 30/11/2026). Son code est publié, avec un peu de retard, sur la branche `RamboKZ` de [JiraF4/PlayableSelector](https://github.com/JiraF4/PlayableSelector), et il a corrigé ces failles. Les deux dépendent de PSCore, qui cache une liste noire : `PS_Notify.c` couvre l'écran des joueurs dont l'identité figure parmi 11 identifiants écrits en dur.
+
+### Essai du Reforger Lobby d'origine (1.6.118, 30/11/2026)
+
+Fait sur des copies de test, sans toucher au dépôt : `-Compile`, `-Smoke`, scénarios CSI, Davay et *Purée de poix* accélérés (`-TimeScale 0.05`), Gulf Coast 01 en serveur seul. Tout compile et démarre, sauf le pont GDC RL-CVON. Celui-ci s'appuie sur la voix du lobby propre à Community (salons, touches `LobbyVoN*`), que la version d'origine a remplacée par un autre système : il serait à réécrire, ou à supprimer si cette voix fonctionne avec CVON (à essayer avec TeamSpeak).
+
+Les écarts constatés viennent des réglages par défaut du prefab `PS_GameMode_Lobby.et` de la 1.6.118, que Community laisse à 0 :
+
+| Réglage | Effet constaté |
+|---|---|
+| Moteurs refusés jusqu'à la fin du gel (`OnBeforeEngineStart`, sauf `m_bEnableMoveOnFreeze` sur le véhicule) | Davay : les équipages des patrouilles `Pat_Nord` et `Pat_Ouest` descendent 18 s après leur apparition et patrouillent à pied |
+| `m_bRemoveRedundantUnits 1` : slots non pris supprimés à la fin du gel | Davay : le fusilier non joué qui sert de cobaye au test de l'appui feu disparaît |
+| `m_iFreezeTime` 120 s, gel dur 10 s, tir interdit pendant le gel | *Purée de poix* : la partie démarre une minute plus tard sur l'horloge du jeu (brouillard levé à 7:01) |
+| `m_bDisableVanillaGroupMenu 1` | plus de menu de groupe, donc plus de couleurs CSI pour les chefs |
+
+Deux propriétés réglées par nos missions n'existent que dans Community et seraient ignorées : `m_bEnableSpectatorLocalVoice` (5 missions, dont le prefab TILW `PS_GameMode_Lobby_GC`) et `m_bDisableNotifications` (1 mission). À changer aussi : les dépendances de GDC RL-CVON, GDC AR Lib et `GDC_MissionTests`, la liste `mods` des configs serveur, la règle de version de Check Mission et les lanceurs de tests.
+
+### Coalition Lobby
+
+[COALITION Lobby](https://github.com/CoalitionArma/COALITION-Lobby) est développé par l'équipe de CVON et de CSI. Il ne dépend que du jeu de base et de CVON, intègre la voix de CVON, n'utilise pas PSCore, et son mode de jeu prévient bien les composants des connexions. Il impose en revanche un autre modèle de mission : groupes et rôles décrits par configuration (`COA_SlottingGroup`, gearscripts), avec un personnage créé à la prise du slot. Sa documentation se réduit au README. Le reste se trouve dans [Coalition Reforger Framework](https://github.com/CoalitionArma/Coalition-Reforger-Framework/tree/release/!Docs) et sur leur Discord.
+
+À sonder avant de décider, sans toucher aux missions :
+
+- le charger avec le modset (`-Compile`, `-Smoke`) ;
+- savoir s'il accepte des soldats placés à la main, comme nos missions (`COA_SlottingManager.c`, monde de test Arland) ;
+- savoir s'il peut coexister avec Reforger Lobby sur le serveur (classes `COA_` et `PS_` distinctes), pour une transition mission par mission.
+
+Décision à prendre ensuite : rester sur Community avec les correctifs GDC, revenir au Reforger Lobby d'origine en neutralisant ses nouveaux réglages, ou passer à Coalition Lobby.
 
 ## Supervision des mods sur le serveur GDC
 
@@ -172,23 +199,19 @@ Le serveur dédié Linux est déjà installé, c'est notre serveur de jeu. Il sa
 - Régler la durée du noir sur Zimnitrita, pour le trajet d'environ 7 km depuis la base.
 - Vérifier que les IA utilisent les passerelles et échelles ajoutées, probablement absentes du navmesh de Zimnitrita.
 
-Suite du test automatique du 15/11/2026 (`Tools/MissionTests`, 124 réussis, 7 échecs) :
+Suite des tests automatiques (`Tools/MissionTests`) : 124 réussis et 7 échecs en temps réel le 15/11/2026 ; 118 réussis et 4 échecs le 30/11 avec Community, minuteries réduites (`-TimeScale 0.05`, 8 min au lieu de 40). Avec des minuteries réduites, les trajets des QRF ne sont plus vérifiés jusqu'au bout : relancer en temps réel avant de conclure sur les points 2 et 3.
 
-- **M2HB de PR3 jamais servie** : `PR3_grp` (point `PR3_WP_GetIn`, GetInNearest) ne monte pas dans `PR3_Emplacement`. Ce n'est ni la faction `US` de la composition ni le LOD des IA (les patrouilles bougent). Ajouter au test un diagnostic de PR3 (positions des 2 hommes, distance à la M2HB, point de passage courant, LOD des agents), puis corriger.
-- **Groupe « Bloc » vers `Wp_Def1` perdu** : parti de Spawn_1 (port), il finit en 9810 / 4719 au bord de l'eau, à 920 m de son point au nord. Le chemin vers la bande nord ne passe sans doute pas par le canal : changer son point d'apparition ou lui donner un point intermédiaire.
-- **QRF arrêtés en 10136 / 5365**, à 110 m de la place Lénine (3 groupes), et un en 9913 / 5236 près de Spawn_3. Peut-être un combat contre le PL invulnérable à l'hôtel (biais du test) : ajouter l'état de combat des groupes au test pour trancher.
-- **Tireur de `Pat_Ouest`** absent de sa tourelle en fin de partie : à surveiller.
+- **M2HB de PR3 jamais servie** (toujours le 30/11) : `PR3_grp` (point `PR3_WP_GetIn`, GetInNearest) ne monte pas dans `PR3_Emplacement`. Ce n'est ni la faction `US` de la composition ni le LOD des IA (les patrouilles bougent). Ajouter au test un diagnostic de PR3, comme celui des tourelles (positions des 2 hommes, distance à la M2HB, point de passage courant, LOD des agents), puis corriger.
+- **Groupe « Bloc » vers `Wp_Def1` perdu** (15/11) : parti de Spawn_1 (port), il finit en 9810 / 4719 au bord de l'eau, à 920 m de son point au nord. Le chemin vers la bande nord ne passe sans doute pas par le canal : changer son point d'apparition ou lui donner un point intermédiaire.
+- **QRF arrêtés** : en 10136 / 5365, à 110 m de la place Lénine (3 groupes, 15/11), et un QRF bloqué en 10166 / 4992, à 453 m de `WP_SAD1` (30/11, avec les deux lobbies). Peut-être un combat contre le PL invulnérable à l'hôtel (biais du test) : ajouter l'état de combat des groupes au test pour trancher.
+- **Patrouilles immobiles** (30/11) : `Pat_Center_grp` (7 m) ou `Pied_SO_grp` (0 m) selon le lancement. À surveiller.
+- **IA au départ** : 76 au lieu de 78 une fois sur trois le 30/11. À surveiller.
 - Relancer le test après corrections, puis commiter la mission (renforts commités en a273edc).
 - À la main (passe 3, avec des joueurs) : audio des radios, visuel (briefing, marqueurs, interface d'appui feu, fondu), passage au sous-sol de l'hôtel, difficulté, outils GM, version publiée sur un vrai serveur.
 
 ### Purée de poix
 
-Évolutions demandées le 29/11/2026 :
-
-- **Vague 4 du réveil de la base** (escouade complète du bâtiment 3, 5 min après le premier tir) : deux escouades, la seconde arrivant 10 minutes après la première.
-- **BTR aléatoires** : un des BTR revient sur la base aérienne, 20 minutes après le premier coup de feu (punition si les joueurs traînent).
-- **Mi-8 détruit** (par exemple par une grenade ennemie) : les joueurs doivent se replier sur un point d'Ugoldar.
-
+- **Vague 4 du réveil de la base** (escouade complète du bâtiment 3, 5 min après le premier tir), demandée le 29/11/2026 : deux escouades, la seconde arrivant 10 minutes après la première.
 - **Demandes de fonctionnalités à BI.** Cette mission a dû écrire des scripts pour deux choses que le jeu devrait fournir :
   - **Détecter un tir d'IA sur le serveur** (l'équivalent de l'event handler « Fired » d'Arma 3). Détail ci-dessous.
   - **Compter les joueurs vivants d'une faction, sur un événement** (mort d'un joueur), pour des conditions du type « la moitié du groupe est tombée ». Ni le jeu ni le Scenario Framework ne le proposent, et TILW ne recompte qu'à l'apparition ou à la suppression d'un joueur (son écoute de `OnPlayerKilled` est en commentaire). En attendant, `GDC_PlayersLostFlagEntity` (GDC Missions) compte toutes les 5 s.
