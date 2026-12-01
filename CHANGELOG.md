@@ -48,6 +48,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
+### 1.6.0 - 2026-12-01
+
+- REMOVED: dependencies on Reforger Lobby Community and PSCore. The library does not use them and now works with any lobby. Nothing changes for GDC missions: the lobby is part of the modset.
+
 ### 1.5.1 - 2026-11-29
 
 - FIXED: TILW mission events that are not pregame events now run at the game start when their condition is already true. Under Reforger Lobby, TILW missed the game start and waited for the next flag change.

@@ -261,7 +261,8 @@ def main():
 
     if args.gdc_missions:
         print("== skeleton (GDC Missions)", flush=True)
-        addons = "66273C703D4DFCEF,6AC540B09694CF5F,690756F509F253EB"
+        # the lobby is declared here: GDC AR Lib no longer brings it
+        addons = "66273C703D4DFCEF,6AC540B09694CF5F,690756F509F253EB,1337133713371337,0315131312150202"
         text = run_workbench(results, "skeleton", REPO / "GDC_AR_Missions" / "GDC_Missions" / "addon.gproj", addons, "WorldEditor",
                              "GDC_MMMissionCheckPlugin", '-checkWorld="worlds/tanin69/_Tests/skeleton/skeleton.ent"', args.keep_logs)
         check_world(results, "skeleton", text, SKELETON)

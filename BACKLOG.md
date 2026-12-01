@@ -11,12 +11,11 @@ Travaux à faire sur les mods et les missions, sans ordre de priorité imposé. 
 
 ### Réduire les dépendances de l'addon
 
-`addon.gproj` déclare TILW, PSCore, Reforger Lobby et Coalition VON : toute mission qui charge GDC AR Lib entraîne ces mods, même si elle n'utilise pas les fonctions concernées.
+`addon.gproj` déclare TILW et Coalition VON : toute mission qui charge GDC AR Lib entraîne ces mods, même si elle n'utilise pas les fonctions concernées. Reforger Lobby Community et PSCore ont été retirés le 01/12/2026 : aucune référence `PS_` ni ressource de ces mods dans la bibliothèque. GDC Check Mission Tests, dont les mondes de test utilisent `PS_GameModeCoop`, les déclare maintenant lui-même. Publié en 1.6.0.
 
 | Mod | Origine relevée dans le code |
 |---|---|
-| TILW | `GDC_ArtilleryFireSupportComponent` (module d'artillerie IA) : déclenchement par flag de mission |
-| Reforger Lobby, PSCore | Aucune référence `PS_` dans les scripts, prefabs et layouts de la bibliothèque : à confirmer, puis retirer si rien ne les utilise |
+| TILW | `GDC_ArtilleryFireSupportComponent` (module d'artillerie IA) : déclenchement par flag de mission ; `GDC_TILW_MissionFrameworkEntity_GameStart` (relance des conditions au début de la partie) |
 | Coalition VON | `GDC_SCR_GroupsManagerComponent_SlotRadios` (radios par slot) |
 
 ### Appui feu

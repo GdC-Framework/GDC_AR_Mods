@@ -6,7 +6,7 @@ A library of features for the missions of the Grèce de canards community, inten
 
 To use it, add GDC AR Lib as a dependency of your addon, or tick it in "Open With Addons" when starting Workbench.
 
-It depends on TILW, PSCore, Reforger Lobby and Coalition VON, see the [backlog](../../BACKLOG.md) (in French).
+It depends on TILW and Coalition VON. It does not depend on any lobby: it works with Reforger Lobby as with any other.
 
 ## New features
 
