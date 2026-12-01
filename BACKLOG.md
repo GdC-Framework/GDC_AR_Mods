@@ -147,7 +147,32 @@ Suite :
 - Correctif dans GDC Core, à décider : enregistrer les joueurs de CSI sur `GetOnPlayerConnected()`, comme le pont le fait pour CVON. Il marche avec tous les lobbies, et le scénario `CSI` le vérifie.
 - Signaler le défaut à l'auteur de Reforger Lobby Community, et ouvrir un ticket sur [le GitHub de CSI](https://github.com/CoalitionArma/Coalition-Squad-Interface) : s'abonner à `GetOnPlayerConnected()` marcherait aussi avec Reforger Lobby. Textes à faire relire avant de les publier.
 
-## Choix du lobby : rester sur Reforger Lobby Community ?
+## Migration vers le Reforger Lobby d'origine
+
+### Décisions (01/12/2026)
+
+- Cible : le Reforger Lobby d'origine (5EAF2B0473DB5A99). Coalition Lobby est remis à plus tard : il demande une étude plus approfondie.
+- Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : ni GDC Core ni GDC AR Lib ne l'apportent. Il est listé à la main dans la config de serveur de chaque mission Reforger Lobby, avec **PSCore, les deux avec une version fixée**, comme une paire : PSCore sort avec chaque version de RL (PSCore 1.6.13 une minute après RL 1.6.119, le 30/11). Place : juste après GDC Core (GDC Core → PSCore → lobby → GDC AR Lib → GDC Equipment → GDC RL-CVON).
+- Montée de version : validée lors de la supervision des mods.
+
+Plan :
+
+0. Cadrage : fait (décisions ci-dessus).
+1. Rendre le modset indépendant de Community : GDC AR Lib fait (1.6.0) ; reste GDC RL-CVON, les outils de test et Check Mission.
+2. Adaptateur RL : réécrire ou supprimer le pont CVON, réglages par défaut du lobby, blocage des moteurs avant la partie. Addon qui dépend de RL (GDC Core ne peut pas les porter).
+3. Inventaire des écarts mission par mission, GDC Missions d'abord.
+4. Corrections dans les missions de ce que l'adaptateur ne règle pas.
+5. Tests : MissionTests avec RL, puis session joueurs sur le serveur de test.
+6. Bascule du serveur (admins), message aux Mission Makers hors dépôt qui déclarent RLC, config Community gardée pour revenir en arrière.
+
+Suite immédiate :
+
+- Apprendre l'exception lobby + PSCore à `mod_supervision.py order` (garder `version`, placer la paire), sinon `--apply` l'efface.
+- Ajouter à `run_mission_test.ps1` une option `-Lobby` pour lancer les mêmes tests avec Community ou avec RL (utile à l'étape 5).
+- Vérifier sur le serveur dédié local qu'une dépendance listée avec une version l'emporte sur la dernière version.
+- Les 21 `addons.json` de nos missions gardent le lobby apporté par le pont (GDC AR Lib ne l'apporte plus depuis sa 1.6.0) : ils recevront la paire PSCore + RL, avec leur version, lors de la mise à jour de chaque mission (étape 4). Une config de serveur qui charge GDC AR Lib sans le pont n'a plus de lobby : à vérifier avec les admins.
+
+### État des lieux : Reforger Lobby Community
 
 Reforger Lobby Community (Wayward_S0n) est un fork, figé depuis sa 1.8.23 du 29/08/2026 (compilée pour le jeu 1.8), sans code publié. Il a deux failles : tout client peut obtenir l'identifiant d'un autre joueur, et tout joueur ayant un rôle peut en expulser un autre. Le Reforger Lobby d'origine (Seskel) est très actif (1.6.118 du 30/11/2026). Son code est publié, avec un peu de retard, sur la branche `RamboKZ` de [JiraF4/PlayableSelector](https://github.com/JiraF4/PlayableSelector), et il a corrigé ces failles. Les deux dépendent de PSCore, qui cache une liste noire : `PS_Notify.c` couvre l'écran des joueurs dont l'identité figure parmi 11 identifiants écrits en dur.
 
@@ -164,7 +189,17 @@ Les écarts constatés viennent des réglages par défaut du prefab `PS_GameMode
 | `m_iFreezeTime` 120 s, gel dur 10 s, tir interdit pendant le gel | *Purée de poix* : la partie démarre une minute plus tard sur l'horloge du jeu (brouillard levé à 7:01) |
 | `m_bDisableVanillaGroupMenu 1` | plus de menu de groupe, donc plus de couleurs CSI pour les chefs |
 
-Deux propriétés réglées par nos missions n'existent que dans Community et seraient ignorées : `m_bEnableSpectatorLocalVoice` (5 missions, dont le prefab TILW `PS_GameMode_Lobby_GC`) et `m_bDisableNotifications` (1 mission). À changer aussi : les dépendances de GDC RL-CVON, GDC AR Lib et `GDC_MissionTests`, la liste `mods` des configs serveur, la règle de version de Check Mission et les lanceurs de tests.
+Deux propriétés réglées par nos missions n'existent que dans Community et seraient ignorées : `m_bEnableSpectatorLocalVoice` (5 missions, dont le prefab TILW `PS_GameMode_Lobby_GC`) et `m_bDisableNotifications` (1 mission). À changer aussi : les dépendances de GDC RL-CVON, `GDC_MissionTests` et GDC Check Mission Tests, la liste `mods` des configs serveur et les lanceurs de tests. GDC AR Lib ne dépend plus d'aucun lobby depuis sa 1.6.0.
+
+### GDC Mission Maker Tools et la migration
+
+L'addon ne dépend d'aucun lobby (classes désignées par leur nom). À faire si l'on passe au Reforger Lobby d'origine :
+
+- Squelette de mission (`Configs/GDC MM/MissionSkeleton.conf`) : remplacer le nom affiché `m_sAddon "Reforger Lobby Community"` (mode de jeu et briefing ; les prefabs et leurs GUID sont les mêmes dans les deux lobbies). Selon l'arbitrage des réglages par défaut, ajouter aux valeurs du mode de jeu ceux du lobby d'origine (`m_bStageTimerEnabled`, qui fait passer le briefing à la partie au bout de 10 min, `m_bRemoveRedundantUnits`…) : ne vaut que pour les nouvelles missions.
+- Check Mission : revérifier la règle 3.1 (groupe jouable) avec le lobby d'origine et changer son `SetVerified`. Vérifier si Anarchy Map Markers entre aussi en conflit avec lui (`OnInputQuickMarkerMenu`), sinon revoir son exclusion.
+- Check Mission, nouvelles règles possibles, trouvées en vérifiant *ProjectMine3* le 01/12/2026 :
+  - véhicule d'IA créé avant la partie avec un équipage (`TILW_PrefabSpawner` avec `m_pregameSpawn`, ou slot du Scenario Framework, actif dès le chargement du monde) : son moteur est refusé jusqu'au début de la partie, l'équipage descend (8 BRDM dans *El Golpe Reforged*) ;
+  - groupe jouable d'un seul personnage qui porte l'objectif (le général d'*El Golpe Reforged*) : supprimé au début de la partie si personne ne le prend.
 
 ### Coalition Lobby
 
@@ -176,7 +211,7 @@ Deux propriétés réglées par nos missions n'existent que dans Community et se
 - savoir s'il accepte des soldats placés à la main, comme nos missions (`COA_SlottingManager.c`, monde de test Arland) ;
 - savoir s'il peut coexister avec Reforger Lobby sur le serveur (classes `COA_` et `PS_` distinctes), pour une transition mission par mission.
 
-Décision à prendre ensuite : rester sur Community avec les correctifs GDC, revenir au Reforger Lobby d'origine en neutralisant ses nouveaux réglages, ou passer à Coalition Lobby.
+Remis à plus tard le 01/12/2026 : la migration se fait vers le Reforger Lobby d'origine.
 
 ## Supervision des mods sur le serveur GDC
 

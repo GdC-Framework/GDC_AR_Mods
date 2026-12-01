@@ -13,12 +13,20 @@
             "name": "ACE Core Dev"
         },
         {
+            "modId": "65AD7C139EB4C1A1",
+            "name": "ACE Backblast Dev"
+        },
+        {
+            "modId": "65AD7C379CBD394D",
+            "name": "ACE Carrying Dev"
+        },
+        {
             "modId": "65AD7BCC9F6B3B4E",
             "name": "ACE Chopping Dev"
         },
         {
-            "modId": "65AD7CE59E8DB349",
-            "name": "ACE Trenches Dev"
+            "modId": "65AD7CF69FAF1FDD",
+            "name": "ACE Compass Dev"
         },
         {
             "modId": "65AD7D2E9866FA6E",
@@ -29,76 +37,68 @@
             "name": "ACE Medical Core Dev"
         },
         {
+            "modId": "65B343F799FB521B",
+            "name": "ACE Medical Hitzones Dev"
+        },
+        {
             "modId": "65AD7D4F994EA327",
             "name": "ACE Medical Circulation Dev"
         },
         {
-            "modId": "65AD7C139EB4C1A1",
-            "name": "ACE Backblast Dev"
-        },
-        {
-            "modId": "667B230F9505C8BA",
-            "name": "ACE Weather Dev"
-        },
-        {
-            "modId": "671F73D99978B4F2",
-            "name": "ACE Medical Breathing Dev"
-        },
-        {
-            "modId": "68EAA4B96976D557",
-            "name": "ACE Facepaint Dev"
-        },
-        {
-            "modId": "65AD7D1E9EEAFA53",
-            "name": "ACE Explosives Dev"
-        },
-        {
-            "modId": "65AD7CF69FAF1FDD",
-            "name": "ACE Compass Dev"
-        },
-        {
-            "modId": "65AD7C249E4ECDFB",
-            "name": "ACE Captives Dev"
+            "modId": "65AD7CE59E8DB349",
+            "name": "ACE Trenches Dev"
         },
         {
             "modId": "65AD7D4099944EBD",
             "name": "ACE Magazine Repack Dev"
         },
         {
-            "modId": "65B343F799FB521B",
-            "name": "ACE Medical Hitzones Dev"
+            "modId": "65AD7D1E9EEAFA53",
+            "name": "ACE Explosives Dev"
         },
         {
-            "modId": "65AD7C75826B46C6",
-            "name": "ACE Radio Dev"
-        },
-        {
-            "modId": "65B8EA178A3E94E3",
-            "name": "ACE Overheating Dev"
+            "modId": "65AD7C249E4ECDFB",
+            "name": "ACE Captives Dev"
         },
         {
             "modId": "65AD7CB89F219E38",
             "name": "ACE Tactical Ladder Dev"
         },
         {
-            "modId": "68F77A54920B80AF",
-            "name": "ACE Ballistics Dev"
-        },
-        {
-            "modId": "65AD7C379CBD394D",
-            "name": "ACE Carrying Dev"
-        },
-        {
-            "modId": "68FC0EDE9F677A3C",
-            "name": "ACE Scopes Dev"
+            "modId": "65AD7C75826B46C6",
+            "name": "ACE Radio Dev"
         },
         {
             "modId": "65AD7CD09CAEC4E2",
             "name": "ACE Tactical Periscope Dev"
         },
         {
+            "modId": "65B8EA178A3E94E3",
+            "name": "ACE Overheating Dev"
+        },
+        {
             "modId": "664AFDC993C9CE1A",
             "name": "ACE Cook-Off Dev"
+        },
+        {
+            "modId": "667B230F9505C8BA",
+            "name": "ACE Weather Dev"
+        },
+        {
+            "modId": "68EAA4B96976D557",
+            "name": "ACE Facepaint Dev"
+        },
+        {
+            "modId": "68F77A54920B80AF",
+            "name": "ACE Ballistics Dev"
+        },
+        {
+            "modId": "671F73D99978B4F2",
+            "name": "ACE Medical Breathing Dev"
+        },
+        {
+            "modId": "68FC0EDE9F677A3C",
+            "name": "ACE Scopes Dev"
         },
         {
             "modId": "65AD7BE594439A52",
@@ -145,16 +145,16 @@
             "name": "GDC Core"
         },
         {
-            "modId": "61F0E6AB2D06B1C6",
-            "name": "TilW Mission Framework"
-        },
-        {
             "modId": "1337133713371337",
             "name": "PSCore"
         },
         {
             "modId": "0315131312150202",
             "name": "Reforger Lobby Community"
+        },
+        {
+            "modId": "61F0E6AB2D06B1C6",
+            "name": "TilW Mission Framework"
         },
         {
             "modId": "690756F509F253EB",

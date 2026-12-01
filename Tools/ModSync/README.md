@@ -48,8 +48,10 @@ C:/Dev/Enfusion/enfusion-mcp-py/.venv/Scripts/python.exe mod_supervision.py save
 - **`order [listes]`** vérifie des listes de mods de serveur par rapport à la règle d'ordre de chargement (`load_order` dans `supervision/config.json`). Sans argument, elle vérifie les listes `_ServerConfigs` du dépôt ; avec `--apply`, elle les réécrit d'abord selon la règle. La règle :
   1. le terrain ;
   2. les mods propres à la mission ;
-  3. GDC Core, GDC AR Lib, GDC Equipment ;
+  3. GDC Core, puis PSCore et le lobby (missions Reforger Lobby seulement), puis GDC AR Lib, GDC Equipment ;
   4. le pont GDC RL-CVON (Reforger Lobby – Coalition VON) ;
   5. le mod de la mission en dernier.
+
+  Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : dans la liste d'une mission Reforger Lobby, PSCore et le lobby sont écrits à la main, chacun avec sa `version` fixée, et `--apply` les garde. Un lobby écrit sans version est signalé ; un lobby apporté seulement par le pont n'est pas vérifié.
 
   Coalition VON, Reforger Lobby et PSCore doivent se charger après ACE, et GDC Core doit garder ACE avant Coalition VON dans ses dépendances. `after` fait aussi ces vérifications. `conflicts` prend l'ordre de la liste globale du dépôt, rangée selon cette règle, ou celui d'une liste donnée avec `--server-config`.

@@ -512,6 +512,8 @@ class OrderRule:
         self.projects, self.workbench, self.game = projects, workbench, game
         self.sequence = [e["modId"] for e in self.rule["sequence"]]
         self.core = self.sequence[0]
+        # PSCore and the lobby: listed by hand with a fixed version, right after GDC Core (never dropped)
+        self.pinned = list(self.rule.get("pinned_after_core", {}))
         mission_root = REPO / "GDC_AR_Missions"
         self.missions = {g for g, p in projects.items() if mission_root in Path(p["folder"]).parents}
 
@@ -532,35 +534,51 @@ class OrderRule:
         addon = self.workbench.get(guid) or self.game.get(guid)
         return addon.name if addon else guid
 
+    def expected_sequence(self, ids):
+        """GDC sequence with the pinned mods listed in ids inserted right after GDC Core."""
+        pinned = [g for g in self.pinned if g in ids]
+        return self.sequence[:1] + pinned + self.sequence[1:]
+
     def reorder(self, entries, full_list):
-        """Entries ({modId, name}) rearranged by the rule. A mission list keeps top-level mods only: entries that are
-        dependencies of other entries are dropped. The global list (full_list) holds every mod, dependencies included,
-        in the resolved load order."""
+        """Entries ({modId, name[, version]}) rearranged by the rule, each kept whole. A mission list keeps top-level
+        mods only: entries that are dependencies of other entries are dropped, except the pinned ones (PSCore and the
+        lobby), placed right after GDC Core. The global list (full_list) holds every mod, dependencies included, in the
+        resolved load order."""
         import mod_conflicts
 
         ids = [e["modId"] for e in entries]
-        names = {e["modId"]: e.get("name", "") for e in entries}
+        by_id = {e["modId"]: e for e in entries}
         gdc = set(self.sequence) | self.missions
         brought_by_gdc = self.closure([g for g in ids if g in gdc]) - gdc
-        others = [g for g in ids if g not in gdc and g not in brought_by_gdc]
+        others = [g for g in ids if g not in gdc and g not in brought_by_gdc and g not in self.pinned]
         if not full_list:
             # Drop entries another entry already brings (TilW comes with GDC AR Lib, for instance)
             others = [g for g in others if not any(g in self.closure([o]) - {o} for o in others if o != g)]
-        top = others + [g for g in self.sequence if g in ids] + [g for g in ids if g in self.missions]
+        top = others + [g for g in self.expected_sequence(ids) if g in ids] + [g for g in ids if g in self.missions]
         if full_list:
             top = mod_conflicts.resolve_order(top, self.dependencies, ignored=sync.VANILLA_IDS)[0]
-        return [{"modId": g, "name": names.get(g) or self.name(g)} for g in top]
+        result = []
+        for g in top:
+            entry = dict(by_id.get(g, {"modId": g}))
+            entry["name"] = entry.get("name") or self.name(g)
+            result.append(entry)
+        return result
 
-    def check_list(self, entries):
-        """Problems of a mod list against the rule, as sentences."""
+    def check_list(self, entries, full_list=False):
+        """Problems of a mod list against the rule, as sentences. The global list (full_list) holds every mod without
+        fixed versions: the pinned mods' versions are checked in mission lists only."""
         import mod_conflicts
 
         ids = [e["modId"] for e in entries]
         problems = []
         order, _ = mod_conflicts.resolve_order(ids, self.dependencies, ignored=sync.VANILLA_IDS)
-        present = [g for g in self.sequence if g in order]
+        # Pinned mods count only when listed by hand: a lobby brought by GDC RL-CVON is not checked
+        present = [g for g in self.expected_sequence(ids) if g in order]
         if [g for g in order if g in present] != present:
             problems.append("GDC sequence out of order: " + " > ".join(self.name(g) for g in order if g in present))
+        for entry in entries:
+            if not full_list and entry["modId"] in self.pinned and not entry.get("version"):
+                problems.append(f"{self.name(entry['modId'])} listed without a fixed version")
         ace = self.rule["ace"]
         if ace in order:
             rank = {g: i for i, g in enumerate(order)}
@@ -590,7 +608,7 @@ def order_checks(projects, workbench, game):
     for path in server_lists():
         entries = json.loads(path.read_text(encoding="utf-8-sig"))["mods"]
         issues += [{"addon": str(path.relative_to(REPO)), "check": "load order rule", "detail": p}
-                   for p in rule.check_list(entries)]
+                   for p in rule.check_list(entries, path == SERVER_CONFIG)]
     return issues
 
 
@@ -603,7 +621,8 @@ def server_lists():
 def cmd_order(args):
     projects, workbench, game, _ = context()
     rule = OrderRule(projects, workbench, game)
-    files = [Path(f) for f in args.files] if args.files else server_lists()
+    # Absolute paths: the global list is recognised by comparing with SERVER_CONFIG
+    files = [Path(f).resolve() for f in args.files] if args.files else server_lists()
     issues = 0
     for problem in rule.check_core_dependencies():
         print(f"  ! {problem}")
@@ -626,7 +645,7 @@ def cmd_order(args):
                 print(f"  rewritten {label}" + (f" (added: {', '.join(added)})" if added else "")
                       + (f" (dropped: {', '.join(dropped)})" if dropped else ""))
             entries = new
-        for problem in rule.check_list(entries):
+        for problem in rule.check_list(entries, full):
             print(f"  ! {label}: {problem}")
             issues += 1
     print(f"\n{len(files)} list(s) checked, {issues} problem(s).")
