@@ -163,7 +163,7 @@ Plan :
    - GDC Core 2.7.0 : fait (02/12/2026). Il inscrit les joueurs dans CVON à la place du pont, et peut tourner avec lui (voir « Étape 2 : voix »).
    - Outils de test (`GDC_MissionTests`, GDC Check Mission Tests, `run_mission_test.ps1`) : dépendre de RL + PSCore au lieu de Community et du pont, avec l'option `-Lobby`.
    - Check Mission : voir « GDC Mission Maker Tools et la migration ».
-2. Voix : ne plus charger le pont CVON sous RL ; rien d'autre à coder (voir « Étape 2 : voix » ci-dessous). Le pont reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0). Réglages par défaut du lobby et blocage des moteurs avant la partie : dans un addon qui dépend de RL (GDC Core ne peut pas les porter), si l'étape 3 le justifie.
+2. Voix : ne plus charger le pont CVON sous RL (voir « Étape 2 : voix » ci-dessous). Pour que les morts entendent les vivants : hook demandé aux auteurs de CVON, puis surcharge dans GDC Core (voir « Les morts n'entendent personne »). Le pont reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0). Réglages par défaut du lobby et blocage des moteurs avant la partie : dans un addon qui dépend de RL (GDC Core ne peut pas les porter), si l'étape 3 le justifie.
 3. Inventaire des écarts mission par mission, GDC Missions d'abord.
 4. Corrections dans les missions de ce que l'adaptateur ne règle pas ; dans leur `addons.json`, la paire PSCore + RL remplace le pont.
 5. Tests : MissionTests avec RL, puis session joueurs sur le serveur de test.
@@ -179,7 +179,7 @@ Suite immédiate :
 
 Avec Community, chaque joueur gardait un corps pendant le lobby et le briefing : CVON portait toute la voix, et le pont faisait passer les salons de Community dans CVON. Le lobby d'origine a supprimé ces corps (1.6.105) : sans personnage vivant (lobby, briefing, mort), un joueur parle par un proxy, avec la voix du jeu (`PS_MenuVoN`, `PS_VoNRoomsManager`). CVON ne transmet que pour un personnage vivant (`ActivateCVON`), et ne fait rien sans personnage : il ne peut pas porter la voix du lobby, quel que soit le pont. Avant la partie, le joueur ne contrôle rien : il ne prend son personnage qu'au passage en GAME (`ApplyPlayable`), et le proxy de voix est une entité à part qu'il ne contrôle pas. La sonde du 02/12 sur les morts (plus bas) ne change donc rien au lobby ni au briefing.
 
-Un mort, lui, garde un personnage. RL ne supprime pas son cadavre : sans réapparition, `SwitchToInitialEntity` libère son slot et ouvre la caméra spectateur, mais le joueur contrôle toujours son cadavre (le moteur ne sait pas mettre le contrôle à nul). Seuls les personnages des slots non pris ou fermés par un admin sont supprimés (`RemoveRedundantUnits`). Pour CVON, le mort reste donc dans le salon CVON, et CVON l'écoute depuis la caméra dès qu'elle quitte le corps (`IsCameraDetachedFromBody`) : il entend les vivants proches de sa caméra, sans pouvoir leur parler.
+Un mort, lui, garde un personnage. RL ne supprime pas son cadavre : sans réapparition, `SwitchToInitialEntity` libère son slot et ouvre la caméra spectateur, mais le joueur contrôle toujours son cadavre (le moteur ne sait pas mettre le contrôle à nul). Seuls les personnages des slots non pris ou fermés par un admin sont supprimés (`RemoveRedundantUnits`). Pour CVON, le mort reste donc dans le salon CVON, et CVON place son écoute à la caméra dès qu'elle quitte le corps (`IsCameraDetachedFromBody`). Mais CVON coupe tout le son d'un auditeur dont le personnage est mort (voir « Les morts n'entendent personne » plus bas) : le mort n'entend pas les vivants, et ne peut pas leur parler.
 
 Les deux systèmes se passent donc le relais :
 
@@ -187,7 +187,7 @@ Les deux systèmes se passent donc le relais :
 |---|---|
 | Lobby, briefing | Voix du jeu (proxy de RL, ses salons) et TeamSpeak dans le salon habituel du joueur : CVON n'a pas encore pris la main sur TeamSpeak |
 | Partie, vivant | CVON (TeamSpeak), qui déplace le joueur dans son salon à l'apparition du personnage ; RL coupe le proxy des vivants, CVON bloque la voix du jeu |
-| Mort | Parle aux autres morts par la voix du jeu (salons spectateurs de RL), inaudible des vivants ; entend par CVON les vivants proches de sa caméra spectateur |
+| Mort | Parle aux autres morts par la voix du jeu (salons spectateurs de RL), inaudible des vivants ; n'entend pas les vivants (coupure de CVON, demande d'évolution en cours) |
 
 Décisions :
 
@@ -201,8 +201,8 @@ Décisions :
 
 - bascule briefing → partie : pas de moment sans voix, pas de double voix ; CVON déplace bien chaque joueur de son salon TeamSpeak habituel vers le salon CVON ;
 - quelqu'un parle avec la touche de voix du jeu dans le lobby, les autres en TeamSpeak ouvert : gêne de la double voix ;
-- un mort : entend-il les autres spectateurs, est-il bien inaudible des vivants, entend-il en TeamSpeak les vivants qu'il suit avec sa caméra, y compris loin de son cadavre ;
-- un spectateur sans cadavre (arrivé en cours de partie sans prendre de slot, ou dont le slot a été supprimé) : au passage en GAME, RL lui ouvre la caméra spectateur sans personnage (`ApplyPlayable` → `SwitchToObserver`). Il ne contrôle rien, donc CVON ne lui fait entendre personne, contrairement à un mort ; il ne parle et n'écoute que les autres spectateurs, par la voix du jeu. Déduit du code, non testé. Si ça gêne : lui donner un personnage spectateur (comme Coalition Lobby), sinon l'accepter ;
+- un mort : entend-il les autres spectateurs, est-il bien inaudible des vivants ;
+- un spectateur sans cadavre (arrivé en cours de partie sans prendre de slot, ou dont le slot a été supprimé) : au passage en GAME, RL lui ouvre la caméra spectateur sans personnage (`ApplyPlayable` → `SwitchToObserver`). Il ne contrôle rien, donc CVON ne lui fait entendre personne, comme à un mort, et le hook demandé ne le couvrirait pas ; il ne parle et n'écoute que les autres spectateurs, par la voix du jeu. Déduit du code, non testé. Si ça gêne : lui donner un personnage spectateur (comme Coalition Lobby), sinon l'accepter ;
 - pistes pour garder tout sur TeamSpeak plus tard : comment Coalition Lobby fait passer sa voix de lobby par CVON (même équipe, crochets prévus dans CVON), ou demande à l'auteur de CVON.
 
 Sonde du 02/12/2026 (serveur dédié local et 2 clients sur Arland, RL 1.6.118, CVON 3.2.4, réglages de serveur par défaut ; scénario temporaire, non versé au dépôt) : le joueur 2 meurt à la base, le joueur 1 est envoyé à 2264 m de son cadavre. Résultats :
@@ -210,9 +210,21 @@ Sonde du 02/12/2026 (serveur dédié local et 2 clients sur Arland, RL 1.6.118, 
 - le mort contrôle bien son cadavre (mort), et CVON l'écoute depuis la caméra ;
 - caméra du mort près du joueur 1, sans rien ajouter : le joueur 1 est transmis au client du mort, et CVON a pour lui une entrée de voix directe ; une UAZ témoin à 1945 m du cadavre, loin de la caméra, n'est pas transmise ;
 - caméra déplacée vers l'UAZ témoin : l'UAZ est transmise, le joueur 1 ne l'est plus ;
-- une UAZ près du cadavre reste transmise tout du long.
+- une UAZ près du cadavre reste transmise tout du long ;
+- mais dans `VONData.json` (ce que CVON écrit pour le plugin TeamSpeak), l'entrée du joueur 1 a des gains de 0,0 sur le client du mort, contre 0,3 à 0,7 quand les deux joueurs étaient vivants côte à côte.
 
-Le moteur transmet donc à chaque client ce qui entoure sa caméra et ce qui entoure l'entité qu'il contrôle. Le commentaire de RL selon lequel les spectateurs ne voient que ce qui entoure leur cadavre est faux. Aucun code n'est nécessaire pour que les morts entendent les vivants qu'ils suivent. `RplComponent.InsertMPObserver` n'a rien apporté de visible : la caméra suffit. Le cas de Coalition Lobby (personnage spectateur sans physique ni dégâts, `COA_SpectatorCharacter`) ne s'impose donc pas sous RL.
+Le moteur transmet donc à chaque client ce qui entoure sa caméra et ce qui entoure l'entité qu'il contrôle. Le commentaire de RL selon lequel les spectateurs ne voient que ce qui entoure leur cadavre est faux. `RplComponent.InsertMPObserver` n'a rien apporté de visible : la caméra suffit. Tout est prêt pour que le mort entende les vivants depuis sa caméra, sauf le gain.
+
+#### Les morts n'entendent personne
+
+Dans `SCR_VONController.WriteJSON` (CVON 3.2.4), la première condition du calcul des gains coupe tout le son si le personnage de l'auditeur est mort (« Cuts off all incoming audio, cause we're dead »), avant tout hook. Ce n'est configurable ni côté serveur ni côté joueur. Ce n'est pas une régression de RL : la coupure s'applique aussi sous Community avec le pont.
+
+- Pourquoi elle existe : ajoutée par l'auteur d'origine (« Mega Update », 30/08/2025). Dans Coalition Lobby, un mort reçoit vite un personnage spectateur vivant (`COA_SpectatorCharacter`), et la coupure ne joue que pendant ce court instant ; dans les modes avec réapparition (Conflict), elle évite d'entendre le combat autour de son corps depuis l'écran de mort. Sous RL, le mort garde son cadavre : la coupure devient permanente.
+- CVON prévoit pourtant l'écoute d'un mort depuis sa caméra : position d'écoute, gains directs, pas d'étouffement pour une caméra libre, et le commentaire de `IsCameraDetachedFromBody` cite « a dead player's camera ».
+- Demande d'évolution rédigée le 02/12/2026 pour les auteurs de CVON (issue sur `CoalitionArma/Coalition-VON`, à publier) : un hook `CanHearWhileDead(int playerId, CVON_VONContainer container)`, faux par défaut, testé dans cette seule condition. Aucun effet pour qui ne le surcharge pas ; l'entrée passée en paramètre laisse l'addon choisir voix directe et/ou radio.
+- Ensuite, côté GDC : surcharger le hook dans GDC Core (mort, caméra détachée du corps, voix directe). Repli si la demande traîne : remplacer `WriteJSON` dans un addon GDC (environ 240 lignes de CVON recopiées, fragile).
+- Plus tard (fonctionnalité pour les joueurs) : entendre aussi la radio du vivant que le mort suit avec la caméra de RL (`AttachTo`), par l'écoute radio de CVON (`SetRadioListenTarget` côté client, `CanListenToRadios` surchargé côté serveur : auditeur mort, cible vivante). Code qui utilise une classe de RL : dans un addon qui dépend de RL. Les entrées radio passent par la même coupure : le hook est nécessaire.
+- Leçon : une sonde de la voix doit lire les gains écrits pour le plugin (`VONData.json`), pas seulement les entrées de `m_aLocalEntries`.
 
 ### État des lieux : Reforger Lobby Community
 
@@ -230,6 +242,8 @@ Les écarts constatés viennent des réglages par défaut du prefab `PS_GameMode
 | `m_bRemoveRedundantUnits 1` : slots non pris supprimés à la fin du gel | Davay : le fusilier non joué qui sert de cobaye au test de l'appui feu disparaît |
 | `m_iFreezeTime` 120 s, gel dur 10 s, tir interdit pendant le gel | *Purée de poix* : la partie démarre une minute plus tard sur l'horloge du jeu (brouillard levé à 7:01) |
 | `m_bDisableVanillaGroupMenu 1` | plus de menu de groupe, donc plus de couleurs CSI pour les chefs |
+
+RL 1.6.118 ne définit pas `PS_LOBBY` (seul Community le fait, `PS_Define.c` ; vérifié sur ses 196 scripts le 02/12/2026) : le code `#ifdef PS_LOBBY` de TILW reste inactif sous RL, comme il l'est déjà sous Community (TILW compile avant le lobby). Rien ne change par rapport à aujourd'hui.
 
 Deux propriétés réglées par nos missions n'existent que dans Community et seraient ignorées : `m_bEnableSpectatorLocalVoice` (5 missions, dont le prefab TILW `PS_GameMode_Lobby_GC`) et `m_bDisableNotifications` (1 mission). À changer aussi : les dépendances de GDC RL-CVON, `GDC_MissionTests` et GDC Check Mission Tests, la liste `mods` des configs serveur et les lanceurs de tests. GDC AR Lib ne dépend plus d'aucun lobby depuis sa 1.6.0.
 
