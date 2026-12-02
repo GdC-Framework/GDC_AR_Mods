@@ -161,9 +161,9 @@ Plan :
 1. Rendre le modset indépendant de Community :
    - GDC AR Lib : fait (1.6.0).
    - GDC Core 2.7.0 : fait (02/12/2026). Il inscrit les joueurs dans CVON à la place du pont, et peut tourner avec lui (voir « Étape 2 : voix »).
-   - Outils de test (`GDC_MissionTests`, GDC Check Mission Tests, `run_mission_test.ps1`) : dépendre de RL + PSCore au lieu de Community et du pont, avec l'option `-Lobby`.
+   - Outils de test : faits (02/12/2026). `GDC_MissionTests` ne dépend plus d'aucun lobby ; `run_mission_test.ps1 -Lobby RL|Community` (RL par défaut) ; le scénario `Voice` remplace `RLCVON` (12/12 sous RL et sous Community). GDC Check Mission Tests est passé à RL, mais ses tests restent à relancer.
    - Check Mission : voir « GDC Mission Maker Tools et la migration ».
-2. Voix : ne plus charger le pont CVON sous RL (voir « Étape 2 : voix » ci-dessous). Pour que les morts entendent les vivants : hook demandé aux auteurs de CVON, puis surcharge dans GDC Core (voir « Les morts n'entendent personne »). Le pont reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0). Réglages par défaut du lobby et blocage des moteurs avant la partie : dans un addon qui dépend de RL (GDC Core ne peut pas les porter), si l'étape 3 le justifie.
+2. Voix : ne plus charger le pont CVON sous RL (voir « Étape 2 : voix » ci-dessous). Pour que les morts entendent les vivants : hook `CanHearWhileDead` ajouté à CVON 3.2.6, reste la surcharge dans GDC Core (voir « Les morts n'entendent personne ») ; pas de bascule du serveur sans elle. Le pont reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0). Réglages par défaut du lobby et blocage des moteurs avant la partie : dans un addon qui dépend de RL (GDC Core ne peut pas les porter), si l'étape 3 le justifie.
 3. Inventaire des écarts mission par mission, GDC Missions d'abord.
 4. Corrections dans les missions de ce que l'adaptateur ne règle pas ; dans leur `addons.json`, la paire PSCore + RL remplace le pont.
 5. Tests : MissionTests avec RL, puis session joueurs sur le serveur de test.
@@ -171,7 +171,9 @@ Plan :
 
 Suite immédiate :
 
-- Ajouter à `run_mission_test.ps1` une option `-Lobby` pour lancer les mêmes tests avec Community ou avec RL (utile à l'étape 5).
+- Copier CVON 3.2.6 dans les addons du Workbench (`Tools/ModSync`, avec la supervision).
+- GDC Core 2.8.0 : surcharge de `CanHearWhileDead` (exige CVON 3.2.6 ou plus) ; dans le scénario `Voice`, l'information sur les gains du mort devient une vérification.
+- Relancer les tests de Check Mission sous RL.
 - Vérifier sur le serveur dédié local qu'une dépendance listée avec une version l'emporte sur la dernière version.
 - Les 21 `addons.json` de nos missions gardent le lobby apporté par le pont (GDC AR Lib ne l'apporte plus depuis sa 1.6.0) : ils recevront la paire PSCore + RL, avec leur version, lors de la mise à jour de chaque mission (étape 4). Une config de serveur qui charge GDC AR Lib sans le pont n'a plus de lobby : à vérifier avec les admins.
 
@@ -187,12 +189,12 @@ Les deux systèmes se passent donc le relais :
 |---|---|
 | Lobby, briefing | Voix du jeu (proxy de RL, ses salons) et TeamSpeak dans le salon habituel du joueur : CVON n'a pas encore pris la main sur TeamSpeak |
 | Partie, vivant | CVON (TeamSpeak), qui déplace le joueur dans son salon à l'apparition du personnage ; RL coupe le proxy des vivants, CVON bloque la voix du jeu |
-| Mort | Parle aux autres morts par la voix du jeu (salons spectateurs de RL), inaudible des vivants ; n'entend pas les vivants (coupure de CVON, demande d'évolution en cours) |
+| Mort | Parle aux autres morts par la voix du jeu (salons spectateurs de RL), inaudible des vivants ; n'entend pas les vivants (coupure de CVON, hook dans CVON 3.2.6, surcharge GDC Core à faire) |
 
 Décisions :
 
 - Supprimer le pont GDC RL-CVON au passage à RL : la coupure de la voix de Community et le passage des salons dans CVON n'ont plus d'objet.
-- Fait dans GDC Core 2.7.0 (02/12/2026, `GDC_CVON_VONGameModeComponent_PlayerRegistration.c`) : l'inscription des joueurs dans CVON, reprise du pont. `PS_GameModeCoop.OnPlayerConnected` n'appelle pas `super` (Community comme RL), CVON n'inscrit donc pas les joueurs (`m_aPlayerIds`, numéro TeamSpeak, volume) : le numéro TeamSpeak envoyé par chaque client n'est jamais enregistré, les voix partent avec le client 0 et personne ne serait entendu en partie. Le code n'utilise aucune classe du lobby. Il saute un joueur déjà inscrit : c'est indispensable, car le `OnPlayerConnected` de CVON ne vérifie pas les doublons. GDC Core et le pont tournent donc ensemble sans inscrire deux fois un joueur ; le scénario `RLCVON` le vérifie (10 vérifications réussies sous Community). Le correctif de CSI (même défaut) irait au même endroit.
+- Fait dans GDC Core 2.7.0 (02/12/2026, `GDC_CVON_VONGameModeComponent_PlayerRegistration.c`) : l'inscription des joueurs dans CVON, reprise du pont. `PS_GameModeCoop.OnPlayerConnected` n'appelle pas `super` (Community comme RL), CVON n'inscrit donc pas les joueurs (`m_aPlayerIds`, numéro TeamSpeak, volume) : le numéro TeamSpeak envoyé par chaque client n'est jamais enregistré, les voix partent avec le client 0 et personne ne serait entendu en partie. Le code n'utilise aucune classe du lobby. Il saute un joueur déjà inscrit : c'est indispensable, car le `OnPlayerConnected` de CVON ne vérifie pas les doublons. GDC Core et le pont tournent donc ensemble sans inscrire deux fois un joueur ; le scénario `RLCVON` l'a vérifié (10 vérifications réussies sous Community), `Voice` le vérifie désormais sous les deux lobbies. Le correctif de CSI (même défaut) irait au même endroit.
 - Choix A pour les premiers tests : laisser la voix du jeu de RL. La plupart des joueurs sont en activation vocale sur TeamSpeak : dans le lobby et au briefing, ils se parlent par TeamSpeak dans leur salon habituel, et une double voix n'arrive que si quelqu'un appuie sur la touche de voix du jeu (consigne : ne pas l'utiliser). Repli B si la double voix gêne : empêcher RL d'activer sa voix de menu quand CVON est présent (`PS_MenuVoN.Activate`, quelques lignes dans un addon qui dépend de RL), à condition que les morts puissent encore se parler entre spectateurs.
 - TvT (rare, jamais joué sur Reforger, à prévoir) : avant le choix des slots, chaque camp rejoint son propre salon TeamSpeak (un salon par faction sur le serveur TeamSpeak GDC) ; au début de la partie, CVON déplace tout le monde dans son salon et sépare les camps (proximité, radios chiffrées par faction). À écrire dans la doc des admins et dans le briefing des missions TvT.
 - Conséquence pour les joueurs : la voix du jeu doit rester activée et audible dans les options. À dire dans la doc des joueurs.
@@ -217,12 +219,12 @@ Le moteur transmet donc à chaque client ce qui entoure sa caméra et ce qui ent
 
 #### Les morts n'entendent personne
 
-Dans `SCR_VONController.WriteJSON` (CVON 3.2.4), la première condition du calcul des gains coupe tout le son si le personnage de l'auditeur est mort (« Cuts off all incoming audio, cause we're dead »), avant tout hook. Ce n'est configurable ni côté serveur ni côté joueur. Ce n'est pas une régression de RL : la coupure s'applique aussi sous Community avec le pont.
+Dans `SCR_VONController.WriteJSON` (CVON 3.2.4), la première condition du calcul des gains coupe tout le son si le personnage de l'auditeur est mort (« Cuts off all incoming audio, cause we're dead »), avant tout hook. Ce n'est configurable ni côté serveur ni côté joueur. C'est une régression de RL : sous Community, le mort contrôle un personnage vivant (`Prefabs/InitialPlayer_Version2.et`) placé à sa caméra, la coupure ne joue pas et il entend les vivants (gains d'environ 0,56 mesurés par le scénario `Voice` le 02/12/2026, contre 0 sous RL).
 
 - Pourquoi elle existe : ajoutée par l'auteur d'origine (« Mega Update », 30/08/2025). Dans Coalition Lobby, un mort reçoit vite un personnage spectateur vivant (`COA_SpectatorCharacter`), et la coupure ne joue que pendant ce court instant ; dans les modes avec réapparition (Conflict), elle évite d'entendre le combat autour de son corps depuis l'écran de mort. Sous RL, le mort garde son cadavre : la coupure devient permanente.
 - CVON prévoit pourtant l'écoute d'un mort depuis sa caméra : position d'écoute, gains directs, pas d'étouffement pour une caméra libre, et le commentaire de `IsCameraDetachedFromBody` cite « a dead player's camera ».
-- Demande d'évolution rédigée le 02/12/2026 pour les auteurs de CVON (issue sur `CoalitionArma/Coalition-VON`, à publier) : un hook `CanHearWhileDead(int playerId, CVON_VONContainer container)`, faux par défaut, testé dans cette seule condition. Aucun effet pour qui ne le surcharge pas ; l'entrée passée en paramètre laisse l'addon choisir voix directe et/ou radio.
-- Ensuite, côté GDC : surcharger le hook dans GDC Core (mort, caméra détachée du corps, voix directe). Repli si la demande traîne : remplacer `WriteJSON` dans un addon GDC (environ 240 lignes de CVON recopiées, fragile).
+- Fait dans CVON 3.2.6 (02/12/2026) : le hook `CanHearWhileDead(int playerId, CVON_VONContainer container)`, faux par défaut, testé dans cette seule condition. Aucun effet pour qui ne le surcharge pas ; l'entrée passée en paramètre laisse l'addon choisir voix directe et/ou radio. Proposé par notre PR [CoalitionArma/Coalition-VON#50](https://github.com/CoalitionArma/Coalition-VON/pull/50), acceptée et publiée par tanaaKa le jour même ; testé avant sur une copie patchée de CVON 3.2.4 (gains d'environ 0,55 pour le mort).
+- Reste côté GDC : surcharger le hook dans GDC Core 2.8.0 (mort, caméra détachée du corps, voix directe), qui exigera CVON 3.2.6 ou plus (vérifier qu'aucune config du dépôt ne fixe une version plus ancienne). Avant : copier CVON 3.2.6 dans les addons du Workbench (encore en 3.2.4).
 - Plus tard (fonctionnalité pour les joueurs) : entendre aussi la radio du vivant que le mort suit avec la caméra de RL (`AttachTo`), par l'écoute radio de CVON (`SetRadioListenTarget` côté client, `CanListenToRadios` surchargé côté serveur : auditeur mort, cible vivante). Code qui utilise une classe de RL : dans un addon qui dépend de RL. Les entrées radio passent par la même coupure : le hook est nécessaire.
 - Leçon : une sonde de la voix doit lire les gains écrits pour le plugin (`VONData.json`), pas seulement les entrées de `m_aLocalEntries`.
 
