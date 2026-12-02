@@ -42,4 +42,30 @@ modded class SCR_PlayerController
 		if (access)
 			access.MoveInVehicleAny(rpl.GetEntity());
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Places the current camera of the player owning this controller (a spectator camera, say) a few metres
+	//! south of a position, looking north. Works with any manual camera, whatever the lobby. Server only.
+	void GDC_TestMoveCamera(vector position)
+	{
+		Rpc(GDC_RpcDo_TestMoveCamera, position);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void GDC_RpcDo_TestMoveCamera(vector position)
+	{
+		CameraBase camera = GetGame().GetCameraManager().CurrentCamera();
+		if (!camera)
+			return;
+
+		vector mat[4];
+		Math3D.MatrixIdentity4(mat);
+		mat[3] = position + "0 2 -5";
+		camera.SetTransform(mat);
+
+		SCR_ManualCamera manual = SCR_ManualCamera.Cast(camera);
+		if (manual)
+			manual.SetDirty(true);
+	}
 }

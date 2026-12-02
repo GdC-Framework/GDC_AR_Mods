@@ -21,6 +21,7 @@ powershell -ExecutionPolicy Bypass -File Tools/MissionTests/run_mission_test.ps1
   - les fondus de brouillard GDC.
 
   Le serveur les réduit dès le lobby, et les scénarios comparent leurs mesures aux délais réduits. La marche des IA, elle, garde son rythme réel : un groupe encore en route à la fin, ou un hélicoptère retiré avant son orbite, est signalé à titre d'information, pas en échec. Un groupe bloqué reste un échec. Davay passe ainsi d'environ 40 à 8 minutes.
+- `-Lobby RL` (par défaut) ou `-Lobby Community` : charge le Reforger Lobby d'origine, ou Reforger Lobby Community avec le pont *GDC RL-CVON*. L'addon de test ne dépend d'aucun lobby : le même code tourne avec les deux.
 - `-ExtraAddonsDir` et `-ExtraAddons` : chargent des mods en plus du modset (dossiers et ID ou GUID, séparés par des virgules), par exemple un mod candidat et ses dépendances, avec `-Compile`.
 
 Les logs sont dans `Documents/My Games/GDCAutoServer`, `GDCAutoClient1` et `GDCAutoClient2`.
@@ -30,7 +31,7 @@ Les logs sont dans `Documents/My Games/GDCAutoServer`, `GDCAutoClient1` et `GDCA
 - L'addon `GDC_MissionTests` (ID `GDC Mission Tests`) n'est chargé que par ce script. **Il n'est jamais publié** et ne modifie ni les missions ni GDC AR Lib.
 - Le serveur est lancé avec `-gdcTest <Mission>`. Le mode de jeu crée alors l'entité `GDC_MissionTestRunnerEntity`, qui déroule le scénario de la mission et mesure les FPS du serveur.
 - Le serveur fait tout lui-même :
-  - il attribue les slots du Reforger Lobby aux deux clients et fait avancer le lobby jusqu'à la partie ;
+  - il attribue les slots du lobby aux deux clients et fait avancer le lobby jusqu'à la partie ;
   - il rend les joueurs de test invulnérables ;
   - il les déplace avec la séquence de téléportation de GDC AR Lib ;
   - il appelle directement les modules (téléportation, appui feu) au nom des joueurs.
@@ -50,18 +51,16 @@ Le script règle déjà tout cela. C'est à savoir pour écrire un autre lanceur
 2. Ajouter une ligne dans `GDC_CreateMissionTest()` (`GDC_SCR_BaseGameMode_MissionTest.c`).
 3. Ajouter le monde dans `$worlds` de `run_mission_test.ps1`. Si la mission utilise d'autres mods, compléter `$addons`.
 
-## RLCVON : pont Reforger Lobby – Coalition VON (~6 min)
+## Voice : Coalition VON en partie (~5 min)
 
-Teste le pont *GDC RL-CVON*, de la preview à la mort d'un joueur, sur le monde Arland. TeamSpeak n'est pas nécessaire : chaque client lit ce que CVON enverrait au plugin pour l'autre joueur (entrée vocale, voix de salon ou directe, gains). Le serveur pilote le lobby ; à chaque phase, les clients laissent CVON se mettre à jour, puis vérifient :
+Sur le monde Arland, avec l'un ou l'autre lobby (`-Lobby`). TeamSpeak n'est pas nécessaire : chaque client lit les gains que CVON écrit pour le plugin (`$profile:/VONData.json`).
 
-- **preview**, **choix des slots** sans slot, puis **joueur 1 dans un slot** : les deux s'entendent. Prendre un slot téléporte l'entité de lobby sur le terrain : l'autre joueur n'est plus transmis au client, et l'ancien pont AFI coupait alors sa voix (défaut « on n'entend plus personne dès qu'on prend un slot ») ;
-- **salons du lobby** : joueur 2 seul dans son salon local, non entendu ; les deux dans le salon global, entendus ;
-- **touches de voix de Reforger Lobby** (directe, faction, admin) : elles laissent le VON du jeu tel quel ;
-- **briefing** : entendu si et seulement si les deux joueurs sont dans le même salon de Reforger Lobby ;
-- **partie** : les deux soldats vivants et proches, chacun entend l'autre en voix directe ;
-- **mort** du joueur 2 : le joueur 1 ne l'entend plus.
+- **Inscription :** chaque joueur est inscrit une seule fois dans CVON (GDC Core, et le pont sous Community).
+- **Partie :** les deux soldats vivants et proches, chacun entend l'autre (gains non nuls).
+- **Mort du joueur 2 :** le joueur 1 ne l'entend plus. Le joueur 1 est ensuite envoyé à 2,2 km, et la caméra du mort est placée près de lui : le client du mort reçoit le joueur 1 et CVON écoute depuis la caméra.
+- **Ce qu'entend le mort :** seulement noté dans le log. CVON 3.2.4 coupe tous les gains d'un auditeur mort. Quand CVON aura le hook `CanHearWhileDead` (PR #50 de Coalition-VON) et que GDC Core le surchargera, en faire une vérification.
 
-Non couvert : le son réel, les radios, la radio de véhicule, le combiné, les reconnexions. Voir `GDC_AR_ModPack/GDC_RL_CVON/PLAN_DE_TEST.md`.
+Non couvert : le son réel, les radios, la voix du lobby et du briefing.
 
 ## CSI : couleurs d'équipe de COALITION Squad Interface (~15 min)
 

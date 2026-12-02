@@ -57,8 +57,8 @@ modded class SCR_BaseGameMode
 			case "Uncon":
 				return new GDC_MissionTest_Uncon();
 
-			case "RLCVON":
-				return new GDC_MissionTest_RLCVON();
+			case "Voice":
+				return new GDC_MissionTest_Voice();
 
 			case "PDP":
 				return new GDC_MissionTest_PDP();
@@ -82,8 +82,8 @@ modded class SCR_BaseGameMode
 			case "Uncon":
 				return new GDC_MissionTestClient_Uncon();
 
-			case "RLCVON":
-				return new GDC_MissionTestClient_RLCVON();
+			case "Voice":
+				return new GDC_MissionTestClient_Voice();
 
 			case "PDP":
 				return new GDC_MissionTestClient_PDP();

@@ -18,13 +18,16 @@ param(
     [string]$ExtraAddons = '',
     # Factor applied to the mission's own timers (TILW delays and triggers, Scenario Framework delays), e.g. 0.05.
     # AI movement keeps its real pace. 1 = real time.
-    [double]$TimeScale = 1
+    [double]$TimeScale = 1,
+    # Lobby loaded with the modset: the original Reforger Lobby, or Reforger Lobby Community with the GDC RL-CVON bridge
+    [ValidateSet('RL', 'Community')]
+    [string]$Lobby = 'RL'
 )
 
 $worlds = @{
     'Davay' = 'worlds/tanin69/_En cours/Davai_duy_na_Gruwice/Davay_duy_na_Gruwice.ent'
     'Uncon' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
-    'RLCVON' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
+    'Voice' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
     'PDP' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
     'PDPFallback' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
     'CSI' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
@@ -58,7 +61,9 @@ $dirs = @(
     "$repo/Tools/MissionTests/GDC_MissionTests/",
     ((Join-Path $env:USERPROFILE 'Documents/My Games/ArmaReforgerWorkbench/addons') -replace '\\', '/')
 ) -join ','
-$addons = 'ACE_Core_Dev,ACE_Backblast_Dev,ACE_Carrying_Dev,ACE_Chopping_Dev,ACE_Compass_Dev,ACE_Finger_Dev,ACE_Medical_Core_Dev,ACE_Medical_Hitzones_Dev,ACE_Medical_Circulation_Dev,ACE_Trenches_Dev,ACE_MagRepack_Dev,ACE_Explosives_Dev,ACE_Captives_Dev,ACE_TacticalLadder_Dev,ACE_Radio_Dev,ACE_TacticalPeriscope_Dev,ACE_Overheating_Dev,ACE_CookOff_Dev,ACE_Weather_Dev,ACE_Facepaint_Dev,ACE_Ballistics_Dev,ACE_Medical_Breathing_Dev,ACE_Scopes_Dev,ACE_AllInOne_Dev,CoalitionVON,CoalitionSquadInterface,FixedLoadCasualtyVehicles,Grays_Adjustable_Doors,ImprovedBloodEffect,RealismOverhaulBallistics,WCS_Armbands,Youcansit,GDC AR Core,ChungusLaunchers,MarkerRoundsProject,EchoesOf89UGLTextures,RHS_Content_01,RHS_Content_02,RHS_Core,FPTR,WCS_Armaments,WCS_SpaceCore,WCS_JLTV,WCS_M2A2,BTR70Mountable,RussianMarkerGrenades,LaserRangefinder,M4MAAWS,WCS_Stryker,Wirecutters2,WZLaunchers,ZU23,GDC AR Equipment,TilWMissionFramework,PSCoreDevelopment,ReforgerLobbyCommunity,GDC RL-CVON,GDC AR Lib,MinusBuildingPack,Zimnitrita,GDC Missions,GDC Mission Tests'
+$addons = 'ACE_Core_Dev,ACE_Backblast_Dev,ACE_Carrying_Dev,ACE_Chopping_Dev,ACE_Compass_Dev,ACE_Finger_Dev,ACE_Medical_Core_Dev,ACE_Medical_Hitzones_Dev,ACE_Medical_Circulation_Dev,ACE_Trenches_Dev,ACE_MagRepack_Dev,ACE_Explosives_Dev,ACE_Captives_Dev,ACE_TacticalLadder_Dev,ACE_Radio_Dev,ACE_TacticalPeriscope_Dev,ACE_Overheating_Dev,ACE_CookOff_Dev,ACE_Weather_Dev,ACE_Facepaint_Dev,ACE_Ballistics_Dev,ACE_Medical_Breathing_Dev,ACE_Scopes_Dev,ACE_AllInOne_Dev,CoalitionVON,CoalitionSquadInterface,FixedLoadCasualtyVehicles,Grays_Adjustable_Doors,ImprovedBloodEffect,RealismOverhaulBallistics,WCS_Armbands,Youcansit,GDC AR Core,ChungusLaunchers,MarkerRoundsProject,EchoesOf89UGLTextures,RHS_Content_01,RHS_Content_02,RHS_Core,FPTR,WCS_Armaments,WCS_SpaceCore,WCS_JLTV,WCS_M2A2,BTR70Mountable,RussianMarkerGrenades,LaserRangefinder,M4MAAWS,WCS_Stryker,Wirecutters2,WZLaunchers,ZU23,GDC AR Equipment,TilWMissionFramework,PSCoreDevelopment,LOBBY,GDC AR Lib,MinusBuildingPack,Zimnitrita,GDC Missions,GDC Mission Tests'
+$lobbyAddons = @{ 'RL' = 'ReforgerLobby'; 'Community' = 'ReforgerLobbyCommunity,GDC RL-CVON' }
+$addons = $addons -replace 'LOBBY', $lobbyAddons[$Lobby]
 
 if ($ExtraAddonsDir) { $dirs = "$dirs,$($ExtraAddonsDir -replace '\\', '/')" }
 if ($ExtraAddons) { $addons = "$addons,$ExtraAddons" }
