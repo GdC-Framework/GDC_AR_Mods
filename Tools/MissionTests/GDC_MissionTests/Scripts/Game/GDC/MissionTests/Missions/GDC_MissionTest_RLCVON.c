@@ -145,6 +145,7 @@ class GDC_MissionTest_RLCVON : GDC_MissionTest
 		if (GetPlayerEntity(m_iFirstId) == m_aSoldiers[0] && GetPlayerEntity(m_iSecondId) == m_aSoldiers[1])
 		{
 			Check("Players control their slot", true, string.Format("%1 s", Math.Round(StepElapsed())));
+			CheckCvonRegistration();
 			SetInvulnerable(m_aSoldiers[0]);
 			// The clients check the direct voice meanwhile (their fade to game takes a few seconds)
 			NextStep(45);
@@ -159,6 +160,27 @@ class GDC_MissionTest_RLCVON : GDC_MissionTest
 		}
 
 		RepeatStep(1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Each player registered once in CVON: GDC Core and the GDC RL-CVON bridge both register players, and CVON
+	//! itself doesn't check for duplicates
+	protected void CheckCvonRegistration()
+	{
+		CVON_VONGameModeComponent cvon = CVON_VONGameModeComponent.GetInstance();
+		if (!Check("CVON game mode component found", cvon != null))
+			return;
+
+		int first, second;
+		foreach (int id : cvon.m_aPlayerIds)
+		{
+			if (id == m_iFirstId)
+				first++;
+			else if (id == m_iSecondId)
+				second++;
+		}
+		string detail = string.Format("%1 entries, player %2: %3, player %4: %5", cvon.m_aPlayerIds.Count(), m_iFirstId, first, m_iSecondId, second);
+		Check("Each player registered once in CVON", first == 1 && second == 1 && cvon.m_aPlayerIds.Count() == 2, detail);
 	}
 
 	//------------------------------------------------------------------------------------------------

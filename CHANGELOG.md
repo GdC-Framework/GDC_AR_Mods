@@ -8,6 +8,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663710CD8BEB01D4/changelog)
 
+### 2.7.0 - 2026-12-02
+
+- ADDED: every player is registered in Coalition VON when connecting, whatever the lobby. Reforger Lobby's game mode skips this registration, and without it nobody is heard in game. Taken over from GDC RL-CVON; both together register each player only once.
+
 ### 2.6.0 - 2026-11-29
 
 - ADDED: weather state "Haze" for missions: thick low fog (fog amount 0.72 to 0.87), light wind, no rain, lasting 6 to 10 hours.

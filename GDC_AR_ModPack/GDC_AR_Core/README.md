@@ -35,6 +35,7 @@ The addon supervision checks it (`Tools/ModSync/mod_supervision.py order`).
 - **Weapon kept**: a player who falls unconscious puts his weapon away instead of dropping it. A live grenade in hand is still dropped. Script `GDC_SCR_CharacterControllerComponent_NoWeaponDrop.c`, replaces *No Weapon Drop Unconscious*.
 - **Game Master budgets** raised to 100 000 (entities, AI, vehicles, systems). Override of `Prefabs/Editor/EditorManager.et`, replaces *FNG GM Budgetless*.
 - **No supplies**: resource management is disabled for every game mode, so repairing, healing and rearming cost nothing; the repair kit repairs up to 100 %. Overrides of `Prefabs/MP/Modes/GameMode_Base.et` and `Prefabs/Items/Equipment/Kits/RepairKit_01/RepairKit_01_base.et`, replace *No Supply System*.
+- **Coalition VON registration**: every player is registered in Coalition VON when connecting, whatever the lobby. Reforger Lobby's game mode skips the registration, and without it nobody is heard in game. Script `GDC_CVON_VONGameModeComponent_PlayerRegistration.c`, taken over from *GDC RL-CVON*.
 - **Fuel consumption** at the normal scale (`GDC_FuelConsumption.c`).
 - **Weather**: drying of the ground, cracks and puddles follows game time, with GDC durations (8, 10 and 15). See `Terrains/Common/WeatherPresets/WeatherParameters.conf`; the base game does not set these values.
 - **Loading screens** of the GDC missions (`UI/MissionLoadingScreens`).
