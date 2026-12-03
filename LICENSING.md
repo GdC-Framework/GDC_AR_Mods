@@ -15,7 +15,7 @@ The scripts are free software: you can redistribute and modify them under the te
 
 ## Exceptions
 
-- **CPC badge** (`GDC_AR_ModPack/GDC_AR_Core/UI/Thumbnails/cpc_badge.*`, `_Media/Thumbnails/_Originaux/cpc_badge.png`): derived from the *Canard PC* magazine and used with its permission. Not covered by either licence; do not reuse it without Canard PC's permission.
+- **CPC badge**, the GDC emblem: `cpc_badge.*` (GDC Core, `_Media`) and the `thumbnail.png` of the addons that use it as their Workshop image (GDC Core, Equipment, RL-CVON, RL Fixes, AR Lib, Mission Maker Tools, GDC Missions). Derived from the *Canard PC* magazine and used with its permission. Not covered by either licence; do not reuse it without Canard PC's permission.
 - **Bohemia Interactive content.** Several files modify or build on Arma Reforger files (prefabs and configs at the game's own paths, `modded class` scripts, textures edited from game textures). Our changes are under APL-SA; the original content remains Bohemia Interactive's, under its own terms.
 - **Other mods' content.** Some files replace a file of another mod at the same path (RHS - Status Quo, COALITION Squad Interface, Chungus Launchers, REAPER AI Helicopters) and only work with that mod. They hold only our changes, which are under APL-SA; the mod's content remains its authors'.
 - **Screenshots.** The loading screens and Workshop images are in-game screenshots taken by tanin69. They show Arma Reforger and mod content, which remains its authors'.

@@ -43,4 +43,4 @@ The addon supervision checks it (`Tools/ModSync/mod_supervision.py order`).
 
 ## License
 
-Arma Public License Share Alike (APL-SA), © 2025-2026 tanin69 / Grèce de canards. Except the CPC badge (`UI/Thumbnails/cpc_badge.*`), derived from the *Canard PC* magazine and used with its permission: not covered by this licence. Details and exceptions: [LICENSING.md](../../LICENSING.md).
+Arma Public License Share Alike (APL-SA), © 2025-2026 tanin69 / Grèce de canards. Except the CPC badge (`UI/Thumbnails/cpc_badge.*` and `thumbnail.png`), derived from the *Canard PC* magazine and used with its permission: not covered by this licence. Details and exceptions: [LICENSING.md](../../LICENSING.md).
