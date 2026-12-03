@@ -146,6 +146,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 - ADDED: the MM Markers library includes the GDC AR Lib icon markers.
 - FIXED: the Loadout Editor button now shows an icon (a suitcase) for every user. Its custom icon was not published, so the button only showed its name.
+- REMOVED: Check Mission no longer flags Anarchy Map Markers & Drawings (rule 2.4): GDC no longer uses it.
 
 ### 1.0.0 - 2026-11-21
 

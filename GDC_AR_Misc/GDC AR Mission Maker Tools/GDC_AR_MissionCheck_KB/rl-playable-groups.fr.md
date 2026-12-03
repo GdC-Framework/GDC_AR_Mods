@@ -15,3 +15,4 @@ Si Reforger Lobby prend ses slots ailleurs que dans les groupes jouables.
 
 ## Historique
 - 21/11/2026 : règle écrite (Reforger Lobby 1.8.23).
+- 03/12/2026 : vérifiée avec le Reforger Lobby d'origine 1.6.121. Les personnages rendus jouables un par un (Is Playable sur le personnage) ne sont pas comptés : chez GDC, les joueurs passent toujours par des groupes jouables.

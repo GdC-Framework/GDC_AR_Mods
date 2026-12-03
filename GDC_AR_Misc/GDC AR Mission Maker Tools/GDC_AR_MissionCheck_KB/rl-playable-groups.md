@@ -15,3 +15,4 @@ If Reforger Lobby takes its slots from something else than playable groups.
 
 ## History
 - 2026-11-21: rule written (Reforger Lobby 1.8.23).
+- 2026-12-03: checked with the original Reforger Lobby 1.6.121. Characters made playable one by one (Is Playable on the character) are not counted: at GDC, players always come through playable groups.

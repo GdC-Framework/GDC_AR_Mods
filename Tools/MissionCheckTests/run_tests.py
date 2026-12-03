@@ -244,13 +244,12 @@ def main():
 
     # rule 2.4 is unit tested with made-up addon lists: never load an addon that may be missing, the Workbench then
     # opens a modal "Missing Addon" dialog on the user's screen
-    worlds = [("T_Clean", "en", {}, ""), ("T_Faulty", "en", FAULTY, ""), ("T_Faulty", "fr", FAULTY, ""),
-              ("T_NoPlayable", "en", NO_PLAYABLE, "")]
-    for world, language, expected, extra in worlds:
-        label = f"{world} ({language}{', + Anarchy Map Markers' if extra else ''})"
+    worlds = [("T_Clean", "en", {}), ("T_Faulty", "en", FAULTY), ("T_Faulty", "fr", FAULTY),
+              ("T_NoPlayable", "en", NO_PLAYABLE)]
+    for world, language, expected in worlds:
+        label = f"{world} ({language})"
         print(f"== {label}", flush=True)
-        addons = TEST_ADDON_GUID + ("," + extra if extra else "")
-        text = run_workbench(results, label, gproj, addons, "WorldEditor", "GDC_MMMissionCheckPlugin",
+        text = run_workbench(results, label, gproj, TEST_ADDON_GUID, "WorldEditor", "GDC_MMMissionCheckPlugin",
                              f'-checkWorld="worlds/GDC_CheckTests/{world}/{world}.ent" -checkLanguage={language}', args.keep_logs)
         check_world(results, label, text, expected)
         if text and language == "fr":

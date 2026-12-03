@@ -8,9 +8,7 @@ Règle 2.4 · erreur · convention GDC
 Certains addons cassent les missions GDC. S'il est chargé dans le Workbench, la mission risque d'en dépendre, et le serveur et les joueurs le chargent alors aussi.
 
 ## Addons exclus
-| Addon | Exclu | Pourquoi |
-|---|---|---|
-| Anarchy Map Markers & Drawings (69A510CE600D1126) | des missions Reforger Lobby | conflit avec Reforger Lobby : les deux gèrent l'entrée du menu rapide des marqueurs (`OnInputQuickMarkerMenu`) |
+Aucun pour l'instant.
 
 La liste est dans le catalogue des règles (`GDC_MMCheckCatalog.GetExcludedAddons`) : tenez les deux à jour ensemble.
 
@@ -23,3 +21,4 @@ Quand le conflit est corrigé, par l'addon ou par Reforger Lobby : vérifiez-le 
 ## Historique
 - 18/11/2026 : Anarchy Map Markers & Drawings déjà exclu des configs serveur des missions Reforger Lobby.
 - 21/11/2026 : règle écrite.
+- 03/12/2026 : Anarchy Map Markers & Drawings retiré de la liste : GDC ne l'utilise plus du tout, jusqu'à nouvel ordre.

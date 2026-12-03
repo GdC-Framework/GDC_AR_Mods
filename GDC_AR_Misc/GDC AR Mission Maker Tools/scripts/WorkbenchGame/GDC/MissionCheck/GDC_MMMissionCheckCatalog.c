@@ -122,16 +122,14 @@ class GDC_MMCheckCatalog
 	protected static ref array<ref GDC_MMCheckExcludedAddon> s_aExcludedAddons;
 
 	//------------------------------------------------------------------------------------------------
-	//! \return addons GDC missions must not load (rule 2.4); keep the sheet gdc-excluded-addons in step
+	//! \return addons GDC missions must not load (rule 2.4); keep the sheet gdc-excluded-addons in step. Empty for now:
+	//! add one with s_aExcludedAddons.Insert(new GDC_MMCheckExcludedAddon(guid, name, onlyWithClass, english, french))
 	static array<ref GDC_MMCheckExcludedAddon> GetExcludedAddons()
 	{
 		if (s_aExcludedAddons)
 			return s_aExcludedAddons;
 
 		s_aExcludedAddons = {};
-		s_aExcludedAddons.Insert(new GDC_MMCheckExcludedAddon("69A510CE600D1126", "Anarchy Map Markers & Drawings", "PS_GameModeCoop",
-			"it conflicts with Reforger Lobby (input of the quick marker menu, OnInputQuickMarkerMenu).",
-			"il entre en conflit avec Reforger Lobby (entrée du menu rapide des marqueurs, OnInputQuickMarkerMenu)."));
 		return s_aExcludedAddons;
 	}
 
@@ -327,7 +325,7 @@ class GDC_MMCheckCatalog
 		rule.SetFix(
 			"tick Set Playable (m_bSetPlayable) on the groups of the players.",
 			"cochez Set Playable (m_bSetPlayable) sur les groupes des joueurs.");
-		rule.SetVerified("ReforgerLobbyCommunity", "1.8.23", "2026-11-21");
+		rule.SetVerified("ReforgerLobby", "1.6.121", "2026-12-03");
 		rule.m_sKB = "rl-playable-groups";
 
 		rule = Declare("3.2", GDC_MMCheckOrigin.VANILLA, GDC_EMMCheckSeverity.ERROR, GDC_EMMCheckFamily.ENGINE);

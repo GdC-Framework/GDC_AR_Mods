@@ -161,7 +161,7 @@ Plan :
 1. Rendre le modset indépendant de Community :
    - GDC AR Lib : fait (1.6.0).
    - GDC Core 2.7.0 : fait (02/12/2026). Il inscrit les joueurs dans CVON à la place du pont, et peut tourner avec lui (voir « Étape 2 : voix »).
-   - Outils de test : faits (02/12/2026). `GDC_MissionTests` ne dépend plus d'aucun lobby ; `run_mission_test.ps1 -Lobby RL|Community` (RL par défaut) ; le scénario `Voice` remplace `RLCVON` (12/12 sous RL et sous Community). GDC Check Mission Tests est passé à RL, mais ses tests restent à relancer.
+   - Outils de test : faits (02/12/2026). `GDC_MissionTests` ne dépend plus d'aucun lobby ; `run_mission_test.ps1 -Lobby RL|Community` (RL par défaut) ; le scénario `Voice` remplace `RLCVON` (12/12 sous RL et sous Community). GDC Check Mission Tests est passé à RL (340/340 le 03/12/2026, avec GDC RL Fixes).
    - Check Mission : voir « GDC Mission Maker Tools et la migration ».
 2. Voix : ne plus charger le pont CVON sous RL (voir « Étape 2 : voix » ci-dessous). Pour que les morts entendent les vivants : hook `CanHearWhileDead` ajouté à CVON 3.2.6 et surchargé dans GDC Core 2.8.0 (voir « Les morts n'entendent personne ») ; GDC Core 2.8.0 doit être publié avant la bascule du serveur. Le pont reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0). Réglages par défaut du lobby et blocage des moteurs avant la partie : dans un addon qui dépend de RL (GDC Core ne peut pas les porter), si l'étape 3 le justifie.
 3. Inventaire des écarts mission par mission, GDC Missions d'abord.
@@ -257,7 +257,7 @@ Deux propriétés réglées par nos missions n'existent que dans Community et se
 L'addon ne dépend d'aucun lobby (classes désignées par leur nom). À faire si l'on passe au Reforger Lobby d'origine :
 
 - Squelette de mission (`Configs/GDC MM/MissionSkeleton.conf`) : remplacer le nom affiché `m_sAddon "Reforger Lobby Community"` (mode de jeu et briefing ; les prefabs et leurs GUID sont les mêmes dans les deux lobbies). Selon l'arbitrage des réglages par défaut, ajouter aux valeurs du mode de jeu ceux du lobby d'origine (`m_bStageTimerEnabled`, qui fait passer le briefing à la partie au bout de 10 min, `m_bRemoveRedundantUnits`…) : ne vaut que pour les nouvelles missions.
-- Check Mission : revérifier la règle 3.1 (groupe jouable) avec le lobby d'origine et changer son `SetVerified`. Vérifier si Anarchy Map Markers entre aussi en conflit avec lui (`OnInputQuickMarkerMenu`), sinon revoir son exclusion.
+- Fait (03/12/2026) : règle 3.1 (groupe jouable) vérifiée avec RL 1.6.121 ; elle ne compte pas les personnages rendus jouables un par un, que les MM de GDC n'utilisent pas (un prefab par classe de soldat). Anarchy Map Markers n'est plus utilisé par GDC jusqu'à nouvel ordre : retiré de la règle 2.4 (liste des addons exclus vide) et de la config du serveur dédié local.
 - Check Mission, nouvelles règles possibles, trouvées en vérifiant *ProjectMine3* le 01/12/2026 :
   - véhicule d'IA créé avant la partie avec un équipage (`TILW_PrefabSpawner` avec `m_pregameSpawn`, ou slot du Scenario Framework, actif dès le chargement du monde) : son moteur est refusé jusqu'au début de la partie, l'équipage descend (8 BRDM dans *El Golpe Reforged*) ;
   - groupe jouable d'un seul personnage qui porte l'objectif (le général d'*El Golpe Reforged*) : supprimé au début de la partie si personne ne le prend.

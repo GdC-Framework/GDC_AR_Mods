@@ -92,7 +92,11 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		}
 
 		GDC_MMCheckText.s_eLanguage = GDC_EMMCheckLanguage.ENGLISH;
-		Check("catalogue.excluded_addons", !GDC_MMCheckCatalog.GetExcludedAddons().IsEmpty());
+		// the list may be empty; each entry has a 16-character GUID, a name and a reason
+		foreach (GDC_MMCheckExcludedAddon excluded : GDC_MMCheckCatalog.GetExcludedAddons())
+		{
+			Check("catalogue.excluded_addon " + excluded.m_sName, excluded.m_sGUID.Length() == 16 && !excluded.m_sName.IsEmpty() && !excluded.GetReason().IsEmpty());
+		}
 		Check("catalogue.sheet_url", GDC_MMCheckCatalog.GetSheetUrl("x").StartsWith("https://github.com/") && GDC_MMCheckCatalog.GetSheetUrl("").IsEmpty());
 	}
 
@@ -138,22 +142,25 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Rule 2.4 with made-up lists of loaded addons: loading a missing addon opens a modal dialog, so the real one is not
-	//! loaded here. Anarchy Map Markers is excluded only from Reforger Lobby missions (PS_GameModeCoop).
+	//! Rule 2.4 with made-up lists, of loaded addons and of excluded addons: loading a missing addon opens a modal dialog,
+	//! and the catalog's list may be empty. The made-up addon is excluded only from Reforger Lobby missions (PS_GameModeCoop).
 	protected void TestExcludedAddons()
 	{
-		array<string> withAnarchy = { "58D0FB3206B6F859", "69A510CE600D1126" };
-		array<string> withoutAnarchy = { "58D0FB3206B6F859" };
+		array<ref GDC_MMCheckExcludedAddon> excludedAddons = {};
+		excludedAddons.Insert(new GDC_MMCheckExcludedAddon("0123456789ABCDEF", "Made-up Addon", "PS_GameModeCoop",
+			"made-up reason.", "raison inventée."));
+		array<string> withAddon = { "58D0FB3206B6F859", "0123456789ABCDEF" };
+		array<string> withoutAddon = { "58D0FB3206B6F859" };
 		set<string> lobbyMission = new set<string>();
 		lobbyMission.Insert("PS_GameModeCoop");
 		lobbyMission.Insert("SCR_AIWorld");
 		set<string> otherMission = new set<string>();
 		otherMission.Insert("SCR_AIWorld");
 
-		array<GDC_MMCheckExcludedAddon> found = GDC_MMCheckBlockResources.FindExcludedAddons(withAnarchy, lobbyMission);
-		Check("excluded.anarchy_with_lobby", found.Count() == 1 && found[0].m_sGUID == "69A510CE600D1126", found.Count().ToString());
-		Check("excluded.anarchy_without_lobby", GDC_MMCheckBlockResources.FindExcludedAddons(withAnarchy, otherMission).IsEmpty());
-		Check("excluded.not_loaded", GDC_MMCheckBlockResources.FindExcludedAddons(withoutAnarchy, lobbyMission).IsEmpty());
+		array<GDC_MMCheckExcludedAddon> found = GDC_MMCheckBlockResources.FindExcludedAddons(withAddon, lobbyMission, excludedAddons);
+		Check("excluded.with_lobby", found.Count() == 1 && found[0].m_sGUID == "0123456789ABCDEF", found.Count().ToString());
+		Check("excluded.without_lobby", GDC_MMCheckBlockResources.FindExcludedAddons(withAddon, otherMission, excludedAddons).IsEmpty());
+		Check("excluded.not_loaded", GDC_MMCheckBlockResources.FindExcludedAddons(withoutAddon, lobbyMission, excludedAddons).IsEmpty());
 		Check("excluded.reason_both_languages", found.Count() == 1 && !found[0].GetReason().IsEmpty());
 	}
 

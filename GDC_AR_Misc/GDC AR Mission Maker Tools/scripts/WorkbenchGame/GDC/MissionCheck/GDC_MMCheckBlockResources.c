@@ -70,12 +70,17 @@ class GDC_MMCheckBlockResources : GDC_MMCheckBlock
 	//------------------------------------------------------------------------------------------------
 	//! \param loaded GUIDs of the loaded addons
 	//! \param missionClasses classes of the entities the mission places
+	//! \param excludedAddons the list to look in; null: the catalog's (GDC_MMCheckCatalog.GetExcludedAddons)
 	//! \return the excluded addons among the loaded ones; one excluded only with a class counts when the mission places
 	//! an entity inheriting it (unit tested with made-up lists: loading a missing addon opens a modal dialog)
-	static array<GDC_MMCheckExcludedAddon> FindExcludedAddons(notnull array<string> loaded, notnull set<string> missionClasses)
+	static array<GDC_MMCheckExcludedAddon> FindExcludedAddons(notnull array<string> loaded, notnull set<string> missionClasses,
+		array<ref GDC_MMCheckExcludedAddon> excludedAddons = null)
 	{
+		if (!excludedAddons)
+			excludedAddons = GDC_MMCheckCatalog.GetExcludedAddons();
+
 		array<GDC_MMCheckExcludedAddon> found = {};
-		foreach (GDC_MMCheckExcludedAddon excluded : GDC_MMCheckCatalog.GetExcludedAddons())
+		foreach (GDC_MMCheckExcludedAddon excluded : excludedAddons)
 		{
 			if (!loaded.Contains(excluded.m_sGUID))
 				continue;
