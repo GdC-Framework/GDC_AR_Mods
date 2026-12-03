@@ -27,7 +27,7 @@ Chaque lancement vérifie aussi l'absence d'erreur de script dans le log, donc l
 
 ## Fonctionnement
 
-- **L'addon de test** `GDC Check Mission Tests` (ce dossier, jamais publié) dépend de MM Tools et de GDC AR Lib, qui amène TILW, Reforger Lobby et Coalition VON. Il contient les mondes témoins (sous-scènes d'Arland, le terrain le plus rapide à charger), des prefabs de personnages piégés et le plugin de tests unitaires. Il est **généré** par `make_fixtures.py` : on modifie le générateur, pas les fichiers.
+- **L'addon de test** `GDC Check Mission Tests` (ce dossier, jamais publié) dépend de MM Tools, de GDC AR Lib (qui amène TILW et Coalition VON), de PSCore, de Reforger Lobby et de GDC RL Fixes, sans lequel RL bloque le World Editor sur les groupes jouables ([RL #78](https://github.com/JiraF4/PlayableSelector/issues/78)). Il contient les mondes témoins (sous-scènes d'Arland, le terrain le plus rapide à charger), des prefabs de personnages piégés et le plugin de tests unitaires. Il est **généré** par `make_fixtures.py` : on modifie le générateur, pas les fichiers.
 - **Check Mission en ligne de commande** : `-wbModule=WorldEditor -plugin=GDC_MMMissionCheckPlugin -run -checkWorld="<monde .ent>" [-checkLanguage=fr]`. Le plugin ouvre le monde, lance tous les blocs et écrit chaque constat sur une ligne `[GDC_CHECK_DATA] règle|gravité|où`, que `run_tests.py` compare aux résultats attendus (`FAULTY`, `NO_PLAYABLE`, `SKELETON`).
 - **Ajouter une règle** : piéger son cas dans `T_Faulty` (`make_fixtures.py`) et ajouter la ligne attendue dans `FAULTY` ; si la règle dépend d'un calcul isolable, un test unitaire.
 

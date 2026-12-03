@@ -6,6 +6,8 @@ Des outils pour le Workbench Enfusion ("Arma Reforger Tools") pour faciliter la 
 
 /!\ Inutile d'ajouter cet addon aux dépendances de votre mission. Chargez le avec la fonction "Open With Addons" accessible par le lanceur Enfusion (clic droit sur votre mod de mission).
 
+Avec Reforger Lobby, cochez aussi **GDC RL Fixes** au même endroit : sans lui, ouvrir une mission dont un groupe a « Set all characters playable » coché s'arrête sur une erreur de script, et les soldats de ces groupes n'apparaissent pas dans l'éditeur.
+
 Que propose cet addon ?
 
   * Une bibliothèque d'entités alla 3den

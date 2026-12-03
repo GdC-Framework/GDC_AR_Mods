@@ -22,3 +22,5 @@ Contains various missions (e.g. Zimnitrita MCM Custom) and auto-generated missio
 
 ## GDC_AR_ModPack
 Official mods for the community
+
+- [GDC RL Fixes](GDC_AR_ModPack/GDC_RL_Fixes/README.md): Workbench-only workarounds for Reforger Lobby defects; load it with Reforger Lobby through "Open With Addons", never a mission dependency (French)

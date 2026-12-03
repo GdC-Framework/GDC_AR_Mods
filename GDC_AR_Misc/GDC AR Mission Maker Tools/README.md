@@ -6,6 +6,8 @@ Tools for the Enfusion Workbench ("Arma Reforger Tools") that make life easier f
 
 /!\ No need to add this addon to the dependencies of your mission. Load it with "Open With Addons" in the Enfusion Launcher (right-click on your mission mod).
 
+With Reforger Lobby, also tick **GDC RL Fixes** there: without it, opening a mission whose groups have "Set all characters playable" ticked stops on a script error, and their soldiers do not show in the editor.
+
 What does this addon offer?
 
   * An entity library, 3den style
