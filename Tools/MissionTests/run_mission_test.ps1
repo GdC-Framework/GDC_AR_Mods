@@ -57,6 +57,7 @@ $dirs = @(
     "$repo/GDC_AR_ModPack/GDC_AR_Core/",
     "$repo/GDC_AR_ModPack/GDC_AR_Equipment/",
     "$repo/GDC_AR_ModPack/GDC_RL_CVON/",
+    "$repo/GDC_AR_ModPack/GDC_RL_Fixes/",
     "$repo/GDC_AR_Misc/GDC_AR_Lib/",
     'C:/Dev/Enfusion/Zimnitrita_map/',
     "$repo/GDC_AR_Missions/GDC_Missions/",
@@ -64,7 +65,7 @@ $dirs = @(
     ((Join-Path $env:USERPROFILE 'Documents/My Games/ArmaReforgerWorkbench/addons') -replace '\\', '/')
 ) -join ','
 $addons = 'ACE_Core_Dev,ACE_Backblast_Dev,ACE_Carrying_Dev,ACE_Chopping_Dev,ACE_Compass_Dev,ACE_Finger_Dev,ACE_Medical_Core_Dev,ACE_Medical_Hitzones_Dev,ACE_Medical_Circulation_Dev,ACE_Trenches_Dev,ACE_MagRepack_Dev,ACE_Explosives_Dev,ACE_Captives_Dev,ACE_TacticalLadder_Dev,ACE_Radio_Dev,ACE_TacticalPeriscope_Dev,ACE_Overheating_Dev,ACE_CookOff_Dev,ACE_Weather_Dev,ACE_Facepaint_Dev,ACE_Ballistics_Dev,ACE_Medical_Breathing_Dev,ACE_Scopes_Dev,ACE_AllInOne_Dev,CoalitionVON,CoalitionSquadInterface,FixedLoadCasualtyVehicles,Grays_Adjustable_Doors,ImprovedBloodEffect,RealismOverhaulBallistics,WCS_Armbands,Youcansit,GDC AR Core,ChungusLaunchers,MarkerRoundsProject,EchoesOf89UGLTextures,RHS_Content_01,RHS_Content_02,RHS_Core,FPTR,WCS_Armaments,WCS_SpaceCore,WCS_JLTV,WCS_M2A2,BTR70Mountable,RussianMarkerGrenades,LaserRangefinder,M4MAAWS,WCS_Stryker,Wirecutters2,WZLaunchers,ZU23,GDC AR Equipment,TilWMissionFramework,PSCoreDevelopment,LOBBY,GDC AR Lib,MinusBuildingPack,Zimnitrita,GDC Missions,GDC Mission Tests'
-$lobbyAddons = @{ 'RL' = 'ReforgerLobby'; 'Community' = 'ReforgerLobbyCommunity,GDC RL-CVON' }
+$lobbyAddons = @{ 'RL' = 'ReforgerLobby,GDC RL Fixes'; 'Community' = 'ReforgerLobbyCommunity,GDC RL-CVON' }
 $addons = $addons -replace 'LOBBY', $lobbyAddons[$Lobby]
 
 if ($ExtraAddonsDir) { $dirs = "$dirs,$($ExtraAddonsDir -replace '\\', '/')" }

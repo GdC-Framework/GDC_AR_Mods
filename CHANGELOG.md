@@ -2,11 +2,15 @@
 
 Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la plus ancienne. Le texte de chaque version reprend celui publié sur le Workshop, en anglais : `ADDED`, `FIXED`, `CHANGED`. Les dates sont en UTC.
 
-À compléter à chaque publication. Sont suivis GDC Core, GDC Equipment, GDC AR Lib, GDC Mission Maker Tools et GDC RL-CVON ; un autre mod s'ajoute ici à sa prochaine publication.
+À compléter à chaque publication. Sont suivis GDC Core, GDC Equipment, GDC AR Lib, GDC Mission Maker Tools, GDC RL-CVON et GDC RL Fixes ; un autre mod s'ajoute ici à sa prochaine publication.
 
 ## GDC Core
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663710CD8BEB01D4/changelog)
+
+### 2.8.0 - non publiée
+
+- ADDED: dead players hear the living around their spectator camera. Under Reforger Lobby a dead player keeps his corpse, and Coalition VON cut every voice of a dead listener: he heard nobody until the end of the game. Direct voice only, once the camera has left the body; no radios. Needs Coalition VON 3.2.6 or later.
 
 ### 2.7.0 - 2026-12-02
 
@@ -170,3 +174,9 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 ### 0.0.1 - 2026-11-19
 
 - Première publication, non listée, sans texte de version, pour le test sur le serveur GDC.
+
+## GDC RL Fixes
+
+### 1.0.0 - non publiée
+
+- FIXED: opening a world in the World Editor with Reforger Lobby no longer stops on a NULL pointer for groups with "Set all characters playable" ticked, and their members show again in the editor (Reforger Lobby issue #78). Workbench only: nothing changes in game.

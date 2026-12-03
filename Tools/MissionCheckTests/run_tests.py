@@ -31,6 +31,7 @@ WORK = HERE / "_work"
 PROFILE = "GDCCheckTests"
 LOGS = Path.home() / "Documents" / "My Games" / PROFILE / "logs"
 ADDON_DIRS = [STEAM / "Arma Reforger" / "addons", REPO / "GDC_AR_Misc", REPO / "GDC_AR_Missions", HERE,
+              REPO / "GDC_AR_ModPack" / "GDC_RL_Fixes",
               Path.home() / "Documents" / "My Games" / "ArmaReforgerWorkbench" / "addons"]
 TIMEOUT = 300
 
@@ -261,8 +262,9 @@ def main():
 
     if args.gdc_missions:
         print("== skeleton (GDC Missions)", flush=True)
-        # the lobby (original Reforger Lobby) is declared here: GDC AR Lib no longer brings it
-        addons = "66273C703D4DFCEF,6AC540B09694CF5F,690756F509F253EB,1337133713371337,5EAF2B0473DB5A99"
+        # the lobby (original Reforger Lobby) is declared here: GDC AR Lib no longer brings it;
+        # GDC RL Fixes avoids RL's NULL pointer on playable groups in the World Editor (RL issue #78)
+        addons = "66273C703D4DFCEF,6AC540B09694CF5F,690756F509F253EB,1337133713371337,5EAF2B0473DB5A99,67DDBE71BC69D657"
         text = run_workbench(results, "skeleton", REPO / "GDC_AR_Missions" / "GDC_Missions" / "addon.gproj", addons, "WorldEditor",
                              "GDC_MMMissionCheckPlugin", '-checkWorld="worlds/tanin69/_Tests/skeleton/skeleton.ent"', args.keep_logs)
         check_world(results, "skeleton", text, SKELETON)

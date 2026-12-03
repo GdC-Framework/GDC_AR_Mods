@@ -58,7 +58,7 @@ Sur le monde Arland, avec l'un ou l'autre lobby (`-Lobby`). TeamSpeak n'est pas 
 - **Inscription :** chaque joueur est inscrit une seule fois dans CVON (GDC Core, et le pont sous Community).
 - **Partie :** les deux soldats vivants et proches, chacun entend l'autre (gains non nuls).
 - **Mort du joueur 2 :** le joueur 1 ne l'entend plus. Le joueur 1 est ensuite envoyé à 2,2 km, et la caméra du mort est placée près de lui : le client du mort reçoit le joueur 1 et CVON écoute depuis la caméra.
-- **Ce qu'entend le mort :** seulement noté dans le log. CVON 3.2.4 coupe tous les gains d'un auditeur mort. Quand CVON aura le hook `CanHearWhileDead` (PR #50 de Coalition-VON) et que GDC Core le surchargera, en faire une vérification.
+- **Ce qu'entend le mort :** le joueur 1, près de sa caméra (gains non nuls). CVON coupe tous les gains d'un auditeur mort ; GDC Core 2.8.0 laisse passer la voix directe tant que la caméra a quitté le corps (hook `CanHearWhileDead` de CVON 3.2.6).
 
 Non couvert : le son réel, les radios, la voix du lobby et du briefing.
 

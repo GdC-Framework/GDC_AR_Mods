@@ -7,8 +7,8 @@
 //! - in game, both alive and close: each client hears the other with non-zero gains;
 //! - the second player is killed, the first one sent 2.2 km away and the dead player's camera placed next to him:
 //!   the living player no longer hears the dead one; the dead player's client streams the living one in and listens
-//!   from its camera. Whether the dead player hears him is only logged: CVON 3.2.4 cuts every gain of a dead
-//!   listener; once CVON has CanHearWhileDead (Coalition-VON PR #50) and GDC Core overrides it, make it a check.
+//!   from its camera, and hears him: CVON cuts every gain of a dead listener, GDC Core lets direct voices through
+//!   while the camera is away from the body (CanHearWhileDead, CVON 3.2.6).
 class GDC_MissionTest_Voice : GDC_MissionTest
 {
 	static const float FAR_X = 900;
@@ -362,11 +362,12 @@ class GDC_MissionTestClient_Voice : GDC_MissionTest
 		CVON_VONContainer entry = controller.m_aLocalEntries.Get(m_iOtherId);
 		Check(m_sRole + ", dead: living player in the CVON voices", entry != null);
 
-		// CVON 3.2.4 cuts every gain of a dead listener: logged only, see the class comment
+		// CVON cuts every gain of a dead listener; GDC Core lets direct voices through while the camera is away
+		// from the body (CanHearWhileDead, CVON 3.2.6)
 		float left, right;
 		string detail;
-		ReadGains(left, right, detail);
-		Info(string.Format("%1, dead: gains written for the living player: %2 (0 until CVON has CanHearWhileDead)", m_sRole, detail));
+		bool written = ReadGains(left, right, detail);
+		Check(m_sRole + ", dead: living player near the camera heard (gains written for the plugin)", written && (left > 0 || right > 0), detail);
 	}
 
 	// ----- Helpers --------------------------------------------------------------------------------

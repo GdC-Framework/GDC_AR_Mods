@@ -1,0 +1,22 @@
+GameProject {
+ ID "GDC RL Fixes"
+ GUID "67DDBE71BC69D657"
+ TITLE "GDC RL Fixes"
+ Dependencies {
+  "58D0FB3206B6F859" "5EAF2B0473DB5A99"
+ }
+ Configurations {
+  GameProjectConfig PC {
+  }
+  GameProjectConfig XBOX_ONE {
+  }
+  GameProjectConfig XBOX_SERIES {
+  }
+  GameProjectConfig PS4 {
+  }
+  GameProjectConfig PS5 {
+  }
+  GameProjectConfig HEADLESS {
+  }
+ }
+}

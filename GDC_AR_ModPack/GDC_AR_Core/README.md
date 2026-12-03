@@ -36,6 +36,7 @@ The addon supervision checks it (`Tools/ModSync/mod_supervision.py order`).
 - **Game Master budgets** raised to 100 000 (entities, AI, vehicles, systems). Override of `Prefabs/Editor/EditorManager.et`, replaces *FNG GM Budgetless*.
 - **No supplies**: resource management is disabled for every game mode, so repairing, healing and rearming cost nothing; the repair kit repairs up to 100 %. Overrides of `Prefabs/MP/Modes/GameMode_Base.et` and `Prefabs/Items/Equipment/Kits/RepairKit_01/RepairKit_01_base.et`, replace *No Supply System*.
 - **Coalition VON registration**: every player is registered in Coalition VON when connecting, whatever the lobby. Reforger Lobby's game mode skips the registration, and without it nobody is heard in game. Script `GDC_CVON_VONGameModeComponent_PlayerRegistration.c`, taken over from *GDC RL-CVON*.
+- **Dead players hear the living**: under Reforger Lobby, a dead player keeps his corpse and watches through a spectator camera, but Coalition VON cuts every voice of a dead listener. Once the camera has left the body, he hears the direct voice of the living around it (not radios). Script `GDC_SCR_VONController_DeadHearing.c`, needs Coalition VON 3.2.6 or later.
 - **Fuel consumption** at the normal scale (`GDC_FuelConsumption.c`).
 - **Weather**: drying of the ground, cracks and puddles follows game time, with GDC durations (8, 10 and 15). See `Terrains/Common/WeatherPresets/WeatherParameters.conf`; the base game does not set these values.
 - **Loading screens** of the GDC missions (`UI/MissionLoadingScreens`).
