@@ -1,26 +1,26 @@
 {
  "artifact_url": "https://claude.ai/artifact/4qyWzYTEFXQYg1Wvs7oyah",
- "supervised_at": "2026-11-29",
+ "supervised_at": "2026-12-03",
  "versions": {
+  "5EAF2B0473DB5A99": {
+   "name": "Reforger Lobby",
+   "version": "1.6.121"
+  },
+  "1337133713371337": {
+   "name": "PSCore",
+   "version": "1.6.13"
+  },
   "6AC540B09694CF5F": {
    "name": "GDC Mission Maker Tools",
    "version": "local"
   },
   "690756F509F253EB": {
    "name": "GDC AR Lib",
-   "version": "1.5.0"
+   "version": "1.5.1"
   },
   "6624E618B9058265": {
    "name": "Coalition VON",
-   "version": "3.2.4"
-  },
-  "0315131312150202": {
-   "name": "Reforger Lobby Community",
-   "version": "1.8.23"
-  },
-  "1337133713371337": {
-   "name": "PSCore",
-   "version": "1.6.12"
+   "version": "3.2.6"
   },
   "61F0E6AB2D06B1C6": {
    "name": "TilW Mission Framework",
@@ -40,7 +40,7 @@
   },
   "696AFA6207142000": {
    "name": "TALOS",
-   "version": "1.0.88"
+   "version": "1.0.90"
   },
   "62F364B35E9B51B0": {
    "name": "Wirecutters 2",
@@ -144,7 +144,7 @@
   },
   "5B0D1E4380971EBD": {
    "name": "COALITION Squad Interface",
-   "version": "1.9.11"
+   "version": "1.9.12"
   },
   "65AD7BE594439A52": {
    "name": "ACE All in One Dev",

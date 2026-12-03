@@ -35,7 +35,7 @@ C:/Dev/Enfusion/enfusion-mcp-py/.venv/Scripts/python.exe mod_supervision.py afte
 C:/Dev/Enfusion/enfusion-mcp-py/.venv/Scripts/python.exe mod_supervision.py save     # versions vues, une fois le rapport publié
 ```
 
-- **Périmètre** : les projets GDC listés dans `supervision/config.json` et toutes leurs dépendances.
+- **Périmètre** : les projets GDC listés dans `supervision/config.json` (`roots`) et toutes leurs dépendances, plus les mods listés dans `extra` avec leurs dépendances : des mods qu'aucun projet GDC n'exige mais que nos missions chargent, comme le Reforger Lobby d'origine (PSCore suit comme dépendance).
 - **`before`** garde une copie des scripts, configs, prefabs et layouts des mods que la synchro va remplacer, dans `Documents/My Games/GDC_ModSupervision/snapshots`. Sans elle, on ne peut plus comparer : la synchro remplace tout le dossier.
 - **`after`** compare avec les versions de la dernière supervision (`supervision/state.json`) et écrit `report.json` : fichiers et classes changés, fichiers GDC qui modifient ou héritent d'une classe changée, ressources référencées par GDC et supprimées par le mod, `.pak` obsolètes, versions de dépendances insuffisantes, mods absents de la liste de `Tools/MissionTests`.
 - **`keep <dossier>`** garde comme copie de comparaison un mod téléchargé ailleurs, par exemple une ancienne version récupérée sur le Workshop, qui en garde les 50 dernières. `after` indique aussi, pour chaque mod mis à jour, les classes et ressources dont GDC dépend chez lui : c'est ce qui décide s'il vaut la peine de télécharger l'ancienne version.

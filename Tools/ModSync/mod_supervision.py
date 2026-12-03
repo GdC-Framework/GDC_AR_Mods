@@ -104,6 +104,9 @@ def resolve_scope(config, projects, workbench, game):
             print(f"  ! root project '{root_id}' not found in the repo")
             continue
         pending.append((root["guid"], root["id"]))
+    # Addons no root depends on but GDC missions load (the lobby): supervised with their dependencies
+    for guid, reason in config.get("extra", {}).items():
+        pending.append((guid, reason))
 
     while pending:
         guid, root_id = pending.pop()
@@ -299,8 +302,17 @@ def cross_reference(diff, uses, refs):
 def mission_tests_addons():
     if not MISSION_TESTS_SCRIPT.is_file():
         return None
-    match = re.search(r"^\$addons\s*=\s*'([^']*)'", MISSION_TESTS_SCRIPT.read_text(encoding="utf-8"), re.MULTILINE)
-    return set(match.group(1).split(",")) if match else None
+    text = MISSION_TESTS_SCRIPT.read_text(encoding="utf-8")
+    match = re.search(r"^\$addons\s*=\s*'([^']*)'", text, re.MULTILINE)
+    if not match:
+        return None
+    addons = set(match.group(1).split(","))
+    # The lobby addons the -Lobby switch puts in place of the LOBBY placeholder
+    lobbies = re.search(r"^\$lobbyAddons\s*=\s*@\{([^}]*)\}", text, re.MULTILINE)
+    if lobbies:
+        for value in re.findall(r"=\s*'([^']*)'", lobbies.group(1)):
+            addons.update(value.split(","))
+    return addons
 
 
 def run_checks(scope, workbench, config):
