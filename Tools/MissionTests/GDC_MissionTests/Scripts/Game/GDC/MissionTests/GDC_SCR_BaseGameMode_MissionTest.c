@@ -68,6 +68,12 @@ modded class SCR_BaseGameMode
 
 			case "CSI":
 				return new GDC_MissionTest_CSI();
+
+			case "Support":
+				return new GDC_MissionTest_Support();
+
+			case "Teleport":
+				return new GDC_MissionTest_Teleport();
 		}
 
 		return null;

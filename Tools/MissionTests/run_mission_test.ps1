@@ -31,6 +31,8 @@ $worlds = @{
     'PDP' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
     'PDPFallback' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
     'CSI' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
+    'Support' = 'worlds/tanin69/_Tests/GDC_Support_AutoTest.ent'
+    'Teleport' = 'worlds/tanin69/_Tests/GDC_Teleport_AutoTest.ent'
 }
 # Mods needed by one mission only (IDs), loaded on top of the modset
 $missionAddons = @{
@@ -74,6 +76,9 @@ $gameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger'
 $games = Join-Path $env:USERPROFILE 'Documents\My Games'
 $common = "-addonsDir `"$dirs`" -addons `"$addons`" -rpl-timeout-disable -maxFPS 60"
 $tag = '\[GDC_MissionTest\]'
+# The checks of GDC AR Lib's own test entities (GDC_SupportTestEntity, GDC_TeleportTestEntity), on the clients and the server
+$libTag = '\[GDC_(SupportTest|TeleportTest)\]'
+$clientTag = '\[GDC_(MissionTest|SupportTest|TeleportTest)\]'
 
 if (Get-Process -Name 'ArmaReforgerWorkbench*' -ErrorAction SilentlyContinue) { 'Workbench is running: close it first.'; exit 2 }
 
@@ -185,6 +190,7 @@ $serverLog = LatestLog 'GDCAutoServer' $since
 "GDCAutoServer log: $serverLog"
 if ($serverLog) {
     Select-String -Path $serverLog -Pattern "$tag (PASS|FAIL|WARN|INFO|START|DONE)" | ForEach-Object { $_.Line -replace '^.*\[GDC_MissionTest\] ', '' }
+    Select-String -Path $serverLog -Pattern "$libTag ((WATCHER|SERVER) )?(PASS|FAIL|START|DONE)" | ForEach-Object { $_.Line -replace '^.*\[GDC_SupportTest\] ', 'support: ' -replace '^.*\[GDC_TeleportTest\] ', 'teleport: ' }
 }
 if ($Compile -and $serverLog) {
     "--- script errors:"
@@ -193,7 +199,7 @@ if ($Compile -and $serverLog) {
 # A relaunched client has one log per run
 foreach ($p in 'GDCAutoClient1', 'GDCAutoClient2') {
     foreach ($log in AllLogs $p $since) {
-        $lines = Select-String -Path $log -Pattern "$tag (PASS|FAIL|WARN|INFO|START|DONE)" | ForEach-Object { $_.Line -replace '^.*\[GDC_MissionTest\] ', '' }
+        $lines = Select-String -Path $log -Pattern "$clientTag ((WATCHER|SERVER) )?(PASS|FAIL|WARN|INFO|START|DONE)" | ForEach-Object { $_.Line -replace '^.*\[GDC_MissionTest\] ', '' -replace '^.*\[GDC_SupportTest\] ', 'support: ' -replace '^.*\[GDC_TeleportTest\] ', 'teleport: ' }
         if ($lines) { "--- $p test lines: $log"; $lines }
     }
 }

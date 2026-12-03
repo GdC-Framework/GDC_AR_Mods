@@ -106,7 +106,7 @@ Les TITLE des addons ont perdu « AR » (GDC Core, GDC Equipment, GDC Terrains, 
 
 Changer aussi l'ID d'un mod (par exemple « GDC AR Equipment » → « GDC Equipment ») est possible : le GUID, le Workshop, les dépendances, les listes de mods des serveurs et les références `{GUID}chemin` ne bougent pas. À faire au moment de la publication du mod, avec :
 
-- **Passer les lanceurs aux GUID** dans `-addons`, qui accepte les deux (recommandé par le wiki), pour ne plus dépendre des ID : `Tools/MissionTests/run_mission_test.ps1`, `GDC_AR_Lib/tools/run_support_autotest.ps1` et `run_teleport_autotest.ps1`, `Tools/MMLibrariesTests/run_tests.py`.
+- **Passer les lanceurs aux GUID** dans `-addons`, qui accepte les deux (recommandé par le wiki), pour ne plus dépendre des ID : `Tools/MissionTests/run_mission_test.ps1`, `Tools/MMLibrariesTests/run_tests.py`.
 - **Préfixe `$<ID>:`** : le plugin des écrans de chargement utilise `$GDC AR Core:`, à reprendre si l'ID de GDC Core change. Aucune occurrence trouvée pour Equipment.
 - **Relancer *Update MM Libraries*** : l'index `Configs/MM Libraries/LibraryAddons.conf` de l'addon local des bibliothèques enregistre l'ID de chaque mod.
 - **Resynchroniser le Workbench après publication** (`Tools/ModSync`) : jusque-là, la copie téléchargée garde l'ancien ID avec le même GUID que le projet local, et le Workbench peut charger l'un ou l'autre.
@@ -171,7 +171,9 @@ Plan :
 
 Suite immédiate :
 
-- Copier CVON 3.2.6 dans les addons du Workbench (`Tools/ModSync`, avec la supervision).
+- Fait (03/12/2026) : CVON 3.2.6, RL 1.6.121 et PSCore 1.6.13 copiés dans les addons du Workbench, avec la supervision ; RL et PSCore y entrent (`extra` dans `Tools/ModSync/supervision/config.json`). Sous RL 1.6.121 et CVON 3.2.6, le scénario `Voice` passe (12/12). La paire à fixer dans les missions est désormais RL 1.6.121 + PSCore 1.6.13, sauf version plus récente à l'étape 4.
+- Fait (03/12/2026) : appui feu vérifié sous RL 1.6.121, 78/78, dont les marqueurs réservés à une faction (RL 1.6.120 a réécrit leur envoi). L'ancien lanceur `run_support_autotest.ps1` bloquait sous RL : son monde avait le mode de jeu `GameMode_Plain`, et avec RL chargé le premier client s'y figeait à l'arrivée du second (cause exacte non cherchée : nos missions ont toujours le mode de jeu du lobby). Le monde a désormais le mode de jeu du lobby et deux slots USSR, et le test passe par `run_mission_test.ps1 -Mission Support` (scénario `Support`, l'un ou l'autre lobby) ; l'ancien lanceur est supprimé.
+- Fait (03/12/2026) : téléportation vérifiée de la même façon sous RL 1.6.121 et sous Community (premier joueur 10/10, second 7/7, serveur 1/1). Son monde `GDC_Teleport_AutoTest.ent` a le mode de jeu du lobby, le test passe par `run_mission_test.ps1 -Mission Teleport`, et `run_teleport_autotest.ps1` est supprimé. Les entités de test de GDC AR Lib attendent désormais le début de la partie : Community donne un corps au joueur dès le lobby.
 - GDC Core 2.8.0 : surcharge de `CanHearWhileDead` (exige CVON 3.2.6 ou plus) ; dans le scénario `Voice`, l'information sur les gains du mort devient une vérification.
 - Relancer les tests de Check Mission sous RL.
 - Vérifier sur le serveur dédié local qu'une dépendance listée avec une version l'emporte sur la dernière version.

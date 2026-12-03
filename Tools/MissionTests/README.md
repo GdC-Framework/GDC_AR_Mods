@@ -38,7 +38,7 @@ Les logs sont dans `Documents/My Games/GDCAutoServer`, `GDCAutoClient1` et `GDCA
 
 ## Pièges de lancement
 
-Le script règle déjà tout cela. C'est à savoir pour écrire un autre lanceur, par exemple `GDC_AR_Lib/tools/run_support_autotest.ps1`, qui n'a pas les options du serveur (sa liste d'addons reprend celle de ce script depuis le 18/11/2026).
+Le script règle déjà tout cela. C'est à savoir pour écrire un autre lanceur.
 
 - **Clients : `-noBackend -userName <profil>`.** Sans `-noBackend`, les deux clients prennent l'identité Steam de l'utilisateur. Depuis la version 1.9.0.42 du 26/11/2026, il faut aussi un nom différent par client : sinon les deux arrivent avec le même nom et une identité nulle, et le serveur refuse le second (« Another connected player with the same identity found », expulsion `DUPLICATE_PLAYER_IDENTITY`).
 - **Serveur : `-scrDefine ENABLE_DIAG -scrDefine GAME_MODE_DEBUG -rpl-validation-scr-disable`.** Le client Diag définit `ENABLE_DIAG` et `GAME_MODE_DEBUG`, le serveur Diag seulement `DEBUG`. Sans ces options, la somme de contrôle des scripts diffère et les clients sont expulsés. Avec elles, l'erreur de somme de contrôle s'affiche encore dans le log, mais elle est sans effet.
@@ -61,6 +61,26 @@ Sur le monde Arland, avec l'un ou l'autre lobby (`-Lobby`). TeamSpeak n'est pas 
 - **Ce qu'entend le mort :** seulement noté dans le log. CVON 3.2.4 coupe tous les gains d'un auditeur mort. Quand CVON aura le hook `CanHearWhileDead` (PR #50 de Coalition-VON) et que GDC Core le surchargera, en faire une vérification.
 
 Non couvert : le son réel, les radios, la voix du lobby et du briefing.
+
+## Support : module d'appui feu de GDC AR Lib (~5 min)
+
+Sur son monde de test (`_Tests/GDC_Support_AutoTest.ent`, Arland), avec l'un ou l'autre lobby (`-Lobby`). Le serveur donne les slots et lance la partie. Les vérifications sont celles de GDC AR Lib : son entité `GDC_SupportTestEntity` les fait sur le client du joueur 1, dès qu'il contrôle un soldat. Le bilan les affiche sous `support:`, dans les lignes du premier client.
+
+- grille, limites des réglages, accès (grade, objet), zones autorisées ou interdites, portée et temps de vol ;
+- marqueurs de carte : reçus par le client de la bonne faction, absents pour l'autre faction ;
+- missions : refus du serveur, consommation, mission en cours, délai entre deux missions.
+
+Le serveur attend que le test ait consommé la dernière mission du module `T_Sequence`.
+
+## Teleport : modules de téléportation de GDC AR Lib (~4 min)
+
+Sur leur monde de test (`_Tests/GDC_Teleport_AutoTest.ent`, Arland), avec l'un ou l'autre lobby (`-Lobby`). Le serveur donne les slots et lance la partie. Les vérifications sont celles de l'entité `GDC_TeleportTestEntity` de GDC AR Lib, affichées sous `teleport:` :
+
+- premier joueur : refus du serveur (grade trop bas, module trop loin), téléportation de groupe puis individuelle, saut d'horloge ;
+- second joueur : emmené par la téléportation de groupe, laissé sur place par l'individuelle ;
+- tous : ligne au sol pour le seul module qui la demande, et jamais sur le serveur.
+
+Le serveur attend l'arrivée du premier joueur à `Dest_Ind`, puis 30 s pour le second.
 
 ## CSI : couleurs d'équipe de COALITION Squad Interface (~15 min)
 

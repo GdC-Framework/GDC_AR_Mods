@@ -380,14 +380,17 @@ class GDC_SupportTestEntity : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Waits for the local player and for their character. Only the first player runs the test.
+	//! Waits for the game to run, for the local player and for their character. Only the first player runs the test.
+	//! A lobby may give the player a character before the game starts (Reforger Lobby Community does), and the
+	//! modules refuse every request until then.
 	protected void WaitForPlayer()
 	{
 		m_Controller = SCR_PlayerController.Cast(GetGame().GetPlayerController());
 		if (m_Controller)
 			m_Character = m_Controller.GetControlledEntity();
 
-		if (!m_Controller || !m_Character || m_Controller.GetPlayerId() == 0)
+		SCR_BaseGameMode gameMode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
+		if ((gameMode && !gameMode.IsRunning()) || !m_Controller || !m_Character || m_Controller.GetPlayerId() == 0)
 		{
 			GetGame().GetCallqueue().CallLater(WaitForPlayer, 1000, false);
 			return;
