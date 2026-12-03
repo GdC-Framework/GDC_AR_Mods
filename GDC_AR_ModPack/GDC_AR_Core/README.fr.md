@@ -40,3 +40,7 @@ La supervision des mods le vérifie (`Tools/ModSync/mod_supervision.py order`).
 - **Consommation de carburant** à l'échelle normale (`GDC_FuelConsumption.c`).
 - **Météo** : séchage du sol, des fissures et des flaques réglé sur le temps de jeu, avec des durées propres à GDC (8, 10 et 15). Voir `Terrains/Common/WeatherPresets/WeatherParameters.conf` ; le jeu de base ne fixe pas ces valeurs.
 - **Écrans de chargement** des missions GDC (`UI/MissionLoadingScreens`).
+
+## Licence
+
+Arma Public License Share Alike (APL-SA), © 2025-2026 tanin69 / Grèce de canards. Sauf l'écusson CPC (`UI/Thumbnails/cpc_badge.*`), dérivé du magazine *Canard PC* et utilisé avec son autorisation : il n'est pas couvert par cette licence. Détail et exceptions : [LICENSING.md](../../LICENSING.md).

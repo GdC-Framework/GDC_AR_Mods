@@ -43,3 +43,6 @@ Un plugin du World Editor (Plugins > GDC > Check Mission, Ctrl+Alt+C) qui vérif
 
 Mode d'emploi et liste de tous les contrôles : [docs/GDC_CheckMission.fr.md](docs/GDC_CheckMission.fr.md). Pourquoi une règle existe, la preuve et que faire : [base de connaissance de la vérification de mission](GDC_AR_MissionCheck_KB/README.fr.md).
 
+## Licence
+
+Arma Public License Share Alike (APL-SA), © 2025-2026 tanin69 / Grèce de canards. Détail et exceptions : [LICENSING.md](../../LICENSING.md).

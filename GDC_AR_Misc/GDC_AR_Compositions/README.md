@@ -8,3 +8,7 @@ In the tools directory, there is a python script that convert a compo prefab to 
 ## How to test Darc missions mods with custom compos
 * Use darc mission mod (dev version)
 * TO DO
+
+## License
+
+Arma Public License Share Alike (APL-SA), © 2025-2026 tanin69 / Grèce de canards. The Python script in `tools/` is under the GNU GPL v3 or later. Details and exceptions: [LICENSING.md](../../LICENSING.md).

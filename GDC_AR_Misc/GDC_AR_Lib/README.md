@@ -55,3 +55,7 @@ Short-range and long-range radio frequencies, set per slot on playable groups (`
 - **`GDC_FollowNearestPlayerEntity`:** places an entity on the player closest to a reference, at an adjustable interval.
 - **`GDC_ForceGroupActiveLODComponent`:** keeps an AI group in full simulation, regardless of its distance from players.
 - **GDC Import Loading Screens:** Resource Manager plugin that imports the loading screens prepared in `_Media` into GDC Core.
+
+## License
+
+Arma Public License Share Alike (APL-SA), © 2025-2026 tanin69 / Grèce de canards. Details and exceptions: [LICENSING.md](../../LICENSING.md).
