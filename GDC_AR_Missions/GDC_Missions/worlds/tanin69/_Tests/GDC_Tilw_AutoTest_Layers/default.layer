@@ -1,0 +1,60 @@
+SCR_AIWorld : "{01DC74137CFDDB6A}Prefabs/AI/SCR_AIWorld_Arland.et" {
+ coords 3281.982 2.031 2879.319
+}
+PerceptionManager PerceptionManager1 : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 3279.552 2.031 2877.784
+}
+SCR_FactionManager "6ABCD25B0FC919AB" : "{4A188E44289B9A50}Prefabs/MP/Managers/Factions/FactionManager_Editor.et" {
+ coords 3276 2.031 2876
+}
+PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et" {
+ coords 3282.178 2 2876.974
+ m_iFreezeTime 0
+}
+SCR_AIGroup : "{30ED11AA4F0D41E5}Prefabs/Groups/OPFOR/Group_USSR_FireGroup.et" {
+ coords 3156.106 13.272 2782.342
+ angles 0 34.017 0
+ m_bSetPlayable 1
+}
+TILW_MissionFrameworkEntity T_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
+ coords 3150 13.5 2775
+ m_missionEvents {
+  TILW_MissionEvent "{A0951239C5A07AE2}" {
+   m_name "T_GameStart"
+   m_instructions {
+    TILW_SetFlagInstruction "{FA26DC29669AA0B1}" {
+     m_executionDelay 0
+     m_flagName "T_GAME_START_EVENT"
+    }
+   }
+   m_condition TILW_LiteralTerm "{1872538AC2E7091A}" {
+    m_invertTerm 1
+    m_flagName "T_NEVER_SET"
+   }
+  }
+ }
+}
+Vehicle T_CrewPregame : "{259EE7B78C51B624}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469.et" {
+ components {
+  TILW_VehicleCrewComponent "{CC8D739F214CBDAF}" {
+   m_pregameSpawn 1
+   m_spawnPilot 1
+  }
+ }
+ coords 3180 11.328 2785
+}
+Vehicle T_CrewGame : "{259EE7B78C51B624}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469.et" {
+ components {
+  TILW_VehicleCrewComponent "{D4F4E2504B2921B4}" {
+   m_spawnPilot 1
+  }
+ }
+ coords 3170 12.031 2760
+}
+TILW_PrefabSpawnerEntity T_Spawner : "{7F10372CF1CA1175}Prefabs/Utils/TILW_PrefabSpawner.et" {
+ coords 3180 12.031 2770
+ m_prefab "{62B2ADC4243454F9}Prefabs/Props/Civilian/Jerrycan_01.et"
+ m_setEntityNames {
+  "T_SPAWNED"
+ }
+}

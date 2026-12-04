@@ -13,7 +13,8 @@ param(
     # Server only, on an Arland world (fastest terrain to load): compiles, loads the world and starts a game, no scenario
     [switch]$Smoke,
     # Extra addons to load on top of the modset (a candidate addon and its dependencies, for instance):
-    # folders containing them (comma separated) and their IDs or GUIDs (comma separated)
+    # folders containing them (comma separated) and their IDs or GUIDs (comma separated).
+    # These folders come first: an addon found there replaces the copy with the same GUID downloaded from the Workshop.
     [string]$ExtraAddonsDir = '',
     [string]$ExtraAddons = '',
     # Factor applied to the mission's own timers (TILW delays and triggers, Scenario Framework delays), e.g. 0.05.
@@ -33,6 +34,7 @@ $worlds = @{
     'CSI' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
     'Support' = 'worlds/tanin69/_Tests/GDC_Support_AutoTest.ent'
     'Teleport' = 'worlds/tanin69/_Tests/GDC_Teleport_AutoTest.ent'
+    'Tilw' = 'worlds/tanin69/_Tests/GDC_Tilw_AutoTest.ent'
 }
 # Mods needed by one mission only (IDs), loaded on top of the modset
 $missionAddons = @{
@@ -68,7 +70,8 @@ $addons = 'ACE_Core_Dev,ACE_Backblast_Dev,ACE_Carrying_Dev,ACE_Chopping_Dev,ACE_
 $lobbyAddons = @{ 'RL' = 'ReforgerLobby,GDC RL Fixes'; 'Community' = 'ReforgerLobbyCommunity,GDC RL-CVON' }
 $addons = $addons -replace 'LOBBY', $lobbyAddons[$Lobby]
 
-if ($ExtraAddonsDir) { $dirs = "$dirs,$($ExtraAddonsDir -replace '\\', '/')" }
+# The engine keeps the first addon found for a GUID: extra folders first, so a local copy wins over the Workshop one
+if ($ExtraAddonsDir) { $dirs = "$($ExtraAddonsDir -replace '\\', '/'),$dirs" }
 if ($ExtraAddons) { $addons = "$addons,$ExtraAddons" }
 if (-not ($Compile -or $Smoke) -and $missionAddons.ContainsKey($Mission)) { $addons = "$addons,$($missionAddons[$Mission])" }
 

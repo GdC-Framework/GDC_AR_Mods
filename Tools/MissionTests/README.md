@@ -22,7 +22,7 @@ powershell -ExecutionPolicy Bypass -File Tools/MissionTests/run_mission_test.ps1
 
   Le serveur les réduit dès le lobby, et les scénarios comparent leurs mesures aux délais réduits. La marche des IA, elle, garde son rythme réel : un groupe encore en route à la fin, ou un hélicoptère retiré avant son orbite, est signalé à titre d'information, pas en échec. Un groupe bloqué reste un échec. Davay passe ainsi d'environ 40 à 8 minutes.
 - `-Lobby RL` (par défaut) ou `-Lobby Community` : charge le Reforger Lobby d'origine, ou Reforger Lobby Community avec le pont *GDC RL-CVON*. L'addon de test ne dépend d'aucun lobby : le même code tourne avec les deux.
-- `-ExtraAddonsDir` et `-ExtraAddons` : chargent des mods en plus du modset (dossiers et ID ou GUID, séparés par des virgules), par exemple un mod candidat et ses dépendances, avec `-Compile`.
+- `-ExtraAddonsDir` et `-ExtraAddons` : chargent des mods en plus du modset (dossiers et ID ou GUID, séparés par des virgules), par exemple un mod candidat et ses dépendances, avec `-Compile`. Ces dossiers passent en premier : un mod qui s'y trouve remplace la copie de même GUID téléchargée du Workshop. C'est ainsi qu'on teste une version modifiée d'un mod du modset, depuis ses sources (y mettre son `resourceDatabase.rdb`).
 
 Les logs sont dans `Documents/My Games/GDCAutoServer`, `GDCAutoClient1` et `GDCAutoClient2`.
 
@@ -81,6 +81,15 @@ Sur leur monde de test (`_Tests/GDC_Teleport_AutoTest.ent`, Arland), avec l'un o
 - tous : ligne au sol pour le seul module qui la demande, et jamais sur le serveur.
 
 Le serveur attend l'arrivée du premier joueur à `Dest_Ind`, puis 30 s pour le second.
+
+## Tilw : ce que TILW attend du début de la partie (~2 min)
+
+Sur son monde de test (`_Tests/GDC_Tilw_AutoTest.ent`, Arland), avec l'un ou l'autre lobby (`-Lobby`). Il vérifie les fonctions de TILW qui suivent le passage du lobby à la partie (`TILW_Lobby.GetOnGameStateChange()`) :
+
+- avant la partie : l'équipage pregame est dans son véhicule ; l'autre équipage, l'objet du générateur sans pregame et l'événement de début de partie attendent. Le serveur avance ensuite l'horloge de 3 h, comme un long briefing ;
+- au début de la partie : les deux équipages sont à bord, l'objet est apparu, l'événement a eu lieu, et l'horloge est revenue à l'heure de départ.
+
+La relance des conditions de GDC AR Lib est coupée pour ce scénario : on voit ce que TILW fait seul. Avec TILW 1.0.128 du Workshop, 6 échecs sont attendus, car son code de lobby n'est pas compilé. Pour tester une copie corrigée de TILW, la charger avec `-ExtraAddonsDir`.
 
 ## CSI : couleurs d'équipe de COALITION Squad Interface (~15 min)
 

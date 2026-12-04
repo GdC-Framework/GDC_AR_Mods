@@ -74,6 +74,9 @@ modded class SCR_BaseGameMode
 
 			case "Teleport":
 				return new GDC_MissionTest_Teleport();
+
+			case "Tilw":
+				return new GDC_MissionTest_Tilw();
 		}
 
 		return null;
