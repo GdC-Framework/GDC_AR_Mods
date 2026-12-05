@@ -1,0 +1,163 @@
+{
+    "bindAddress": "0.0.0.0",
+    "bindPort": 2010,
+    "publicAddress": "62.210.94.143",
+    "publicPort": 2010,
+    "a2s": {
+        "address": "62.210.94.143",
+        "port": 2011
+    },
+    "rcon": {
+        "address": "127.0.0.1",
+        "blacklist": [],
+        "password": "<RCON_PASSWORD>",
+        "permission": "monitor",
+        "port": 2012,
+        "whitelist": []
+    },
+    "game": {
+        "name": "[CPC] Grece de canards",
+        "password": "<GAME_PASSWORD>",
+        "passwordAdmin": "<ADMIN_PASSWORD>",
+        "admins": [],
+        "scenarioId": "{C64AC6B50E5E1750}Missions/Liberate_ZPR_2_Papers_Please.conf",
+        "maxPlayers": 30,
+        "visible": true,
+        "crossPlatform": true,
+        "supportedPlatforms": [
+            "PLATFORM_PC",
+            "PLATFORM_XBL"
+        ],
+        "gameProperties": {
+            "serverMaxViewDistance": 2500,
+            "serverMinGrassDistance": 50,
+            "fastValidation": true,
+            "networkViewDistance": 1600,
+            "battlEye": false,
+            "disableThirdPerson": true,
+            "VONDisableUI": false,
+            "VONDisableDirectSpeechUI": false,
+            "VONCanTransmitCrossFaction": false,
+            "missionHeader": {
+                "m_iPlayerCount": 30,
+                "m_ACE_Settings": {
+                    "m_ACE_Finger_Settings": {
+                        "m_fMaxPointingDistanceM": 1000.0,
+                        "m_bCanPingAttach": 1,
+                        "m_fPingRangeM": 3.0,
+                        "m_fMapPointingRangeM": 3.0
+                    },
+                    "m_ACE_Medical_Core": {
+                        "m_fDefaultResilienceRegenScale": 0.3,
+                        "m_fResilienceDamageScale": 1.0,
+                        "m_fMinHealthScaledForEpinephrine": 0.33,
+                        "m_bPlayerCannotDie": 0,
+                        "m_bLitterEnabled": true,
+                        "m_fLitterCleanUpTime": 600.0,
+                        "m_bBleedOutForPlayersEnabled": 1,
+                        "m_fBleedingRateScale": 1.0,
+                        "m_fMaxTotalBleedingRate": -1.0,
+                        "m_fBloodRegenScale": 1.0,
+                        "m_fMedicalKitMaxHealScaled": 1.0,
+                        "m_fMedicalKitHealingPerExecution": 8.0,
+                        "m_ePainScreenEffectType": 4,
+                        "m_fSecondChanceResilienceRegenScale": 0.0,
+                        "m_fDefaultSecondChance": 1.0,
+                        "m_fSecondChanceOnHead": 1.0,
+                        "m_fSecondChanceOnChest": 1.0,
+                        "m_fSecondChanceOnAbdomen": 1.0,
+                        "m_bSecondChanceForFallDamageEnabled": 0,
+                        "m_bSecondChanceForAIEnabled": 0
+                    },
+                    "m_ACE_Medical_Breathing": {
+                        "m_fAirwayObstructionChance": 0.0,
+                        "m_fVomitChancePerMinute": 0.0,
+                        "m_fVomitCooldown": 6.0,
+                        "m_fPneumothoraxChance": 0.0,
+                        "m_fPneumothoraxDeteriorationChancePerMinute": 0.0,
+                        "m_fMaxPneumothoraxScale": 0.75,
+                        "m_fPneumothoraxScaleDeteriorationStep": 0.18,
+                        "m_fPneumothoraxArrestEnabled": 0,
+                        "m_fTensionPneumothoraxChance": 0.0,
+                        "m_fDeteriorateToTensionPneumothoraxChancePerMinute": 0.05,
+                        "m_fTensionPneumothoraxStrokeVolumeScale": 0.455,
+                        "m_fDefaultRespiratoryRateBPM": 14.573,
+                        "m_fMaxRespiratoryRateBPM": 40.0,
+                        "m_fCPRPassiveVentilationRateBPM": 0.3,
+                        "m_fDefaultOxygenConsumptionMMOLPS": 0.208,
+                        "m_fHypoxicOxygenConsumptionMMOLPS": 0.013,
+                        "m_fDefaultRER": 0.8,
+                        "m_fHypoxicRER": 1.2,
+                        "m_fDefaultSpO2": 97.149,
+                        "m_fHypoxicMetabolismSpO2": 75.0,
+                        "m_fDefaultPalvCO2KPA": 5.21,
+                        "m_bPaCO2Enabled": 0
+                    }
+                },
+                "m_CVON_Settings": {
+                    "m_eRadioGameAudio": 1,
+                    "m_bRadioVoicePickup": true,
+                    "m_bTerrainInterference": true,
+                    "m_fTerrainInterferenceStrength": 0.5,
+                    "m_eRadioDuplex": 0,
+                    "m_bSquelchTones": true,
+                    "m_bTransmissionCutOff": true,
+                    "m_bHandheldSpeakers": true,
+                    "m_bDroppedRadiosTransmit": true,
+                    "m_fAIHearing": 0.3
+                }
+            }
+        },
+        "mods": [
+            {
+                "modId": "672166DE5926F11F",
+                "name": "MinusBuildingPack",
+                "version": "1.0.68"
+            },
+            {
+                "modId": "597697D81A1EA202",
+                "name": "Zimnitrita",
+                "version": "1.2.3"
+            },
+            {
+                "modId": "663710CD8BEB01D4",
+                "name": "GDC Core"
+            },
+            {
+                "modId": "1337133713371337",
+                "name": "PSCore",
+                "version": "1.6.13"
+            },
+            {
+                "modId": "5EAF2B0473DB5A99",
+                "name": "Reforger Lobby",
+                "version": "1.6.121"
+            },
+            {
+                "modId": "67DDBE71BC69D657",
+                "name": "GDC RL Fixes"
+            },
+            {
+                "modId": "690756F509F253EB",
+                "name": "GDC AR Lib"
+            },
+            {
+                "modId": "663E97A021C36ABF",
+                "name": "GDC Equipment"
+            },
+            {
+                "modId": "66273C703D4DFCEF",
+                "name": "GDC Missions"
+            }
+        ]
+    },
+    "operating": {
+        "lobbyPlayerSynchronise": true,
+        "playerSaveTime": 120,
+        "aiLimit": -1,
+        "slotReservationTimeout": 60,
+        "disableServerShutdown": false,
+        "disableCrashReporter": false,
+        "disableAI": false
+    }
+}

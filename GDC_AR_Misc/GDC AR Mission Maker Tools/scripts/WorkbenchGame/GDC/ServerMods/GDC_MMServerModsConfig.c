@@ -1,5 +1,5 @@
 #ifdef WORKBENCH
-//! Rule of the server mod lists written by GDC_MMServerModsPlugin (Server Mods List), also read by GDC's supervision
+//! Rule of the server configs written by GDC_MMServerModsPlugin (Server Config), also read by GDC's supervision
 //! script (Tools/ModSync/mod_supervision.py order).
 //! GDC's own is Configs/GDC MM/ServerMods.conf; a group wanting another one creates a config inheriting it in their
 //! GDC Mission Maker Local addon and selects it in the plugin settings.
@@ -8,6 +8,9 @@
 [BaseContainerProps(configRoot: true)]
 class GDC_MMServerModsConfig
 {
+	[Attribute("Configs/GDC MM/ServerTemplate.json", desc: "Server config template, path in any loaded addon. The plugin fills its \"scenarioId\" and \"mods\" and keeps everything else (settings of ACE, Coalition VON..., passwords to replace on the server)")]
+	string m_sServerTemplate;
+
 	[Attribute(desc: "Base mods: always listed, in this order, after the mission's own mods, without a version (the group keeps them up to date). What they bring (ACE, Coalition VON...) is never listed")]
 	ref array<ref GDC_MMServerMod> m_aBase;
 

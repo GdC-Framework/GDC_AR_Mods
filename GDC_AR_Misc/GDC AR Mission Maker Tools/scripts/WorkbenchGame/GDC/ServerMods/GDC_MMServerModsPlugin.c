@@ -1,33 +1,32 @@
 #ifdef WORKBENCH
-//! Mission maker plugin writing the mod list of the open mission for the server config ({"mods": [...]}), following
-//! the rule of a GDC_MMServerModsConfig:
+//! Mission maker plugin writing the server config of the open mission: the group's template (GDC_MMServerModsConfig
+//! m_sServerTemplate) with its "scenarioId" (the mission header pointing to the world) and its "mods" list filled, the
+//! rest kept (settings of ACE, Coalition VON...). The list follows the rule of the GDC_MMServerModsConfig:
 //! - the mission's own mods are the addons providing the resources it uses: its entities' prefabs and properties,
 //!   followed through the files of the mission addon itself; the terrain is the addon of the parent world;
 //! - a mod brought by another listed mod is not listed, except the dependencies of the mission's own mods, listed and
 //!   pinned so that the server does not give them their latest version;
 //! - versions are the ones loaded in the Workbench, read in each downloaded addon's ServerData.json. Reading the
 //!   addons folder outside the Workbench file systems makes the Workbench ask for script authorization.
-//! File name: [<lobby tag>-]<terrain>-<short mission name>.json.
+//! File name: [<lobby tag>-]<terrain>-<short mission name>.json, in _ServerConfigs next to the mission addon's folder,
+//! under the world's path (GetMissionFolder).
 //! Command line (tests): -wbModule=WorldEditor -plugin=GDC_MMServerModsPlugin -run -serverModsWorld="<world .ent>"
 //! [-serverModsOutput=<folder>] [-serverModsAddonsDir=<downloaded addons folder>] [-serverModsShortName=<name>].
 //! Each entry and warning is also written as a "[GDC_SERVERMODS]" log line.
 [WorkbenchPluginAttribute(
-	name: "Server Mods List",
-	description: "Write the mod list of the open mission for the server config (rule in Plugins > Settings)",
+	name: "Server Config",
+	description: "Write the server config of the open mission: its mods and scenario in the group's template (rule in Plugins > Settings)",
 	wbModules: { "WorldEditor" },
 	category: "GDC",
 	awesomeFontCode: 0xF03A)]
 class GDC_MMServerModsPlugin : WorkbenchPlugin
 {
-	[Attribute("{3AA7B09B57BDBBDB}Configs/GDC MM/ServerMods.conf", desc: "Rule of the lists. To change it, create a config inheriting GDC's in your GDC Mission Maker Local addon (Resource Browser > Create Inherited File), change what you need and select it here", params: "conf class=GDC_MMServerModsConfig")]
+	[Attribute("{3AA7B09B57BDBBDB}Configs/GDC MM/ServerMods.conf", desc: "Rule of the server configs. To change it, create a config inheriting GDC's in your GDC Mission Maker Local addon (Resource Browser > Create Inherited File), change what you need and select it here", params: "conf class=GDC_MMServerModsConfig")]
 	protected ResourceName m_Config;
 
-	[Attribute("$profile:GDC_ServerMods", desc: "Folder receiving the lists: absolute path, or $profile:<folder>")]
-	protected string m_sOutputFolder;
-
 	protected static const string DEFAULT_CONFIG = "{3AA7B09B57BDBBDB}Configs/GDC MM/ServerMods.conf";
-	protected static const string CAPTION = "Server Mods List";
-	protected static const string LOG_PREFIX = "[Server Mods] ";
+	protected static const string CAPTION = "Server Config";
+	protected static const string LOG_PREFIX = "[Server Config] ";
 	protected static const string DATA_PREFIX = "[GDC_SERVERMODS]";
 	protected static const string MISSING = "?";
 	protected static const ref array<string> EXPANDED_EXTENSIONS = { "et", "conf" };
@@ -48,7 +47,7 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 	//------------------------------------------------------------------------------------------------
 	override void Configure()
 	{
-		Workbench.ScriptDialog(CAPTION + " - settings", "Rule of the lists and folder receiving them.", this);
+		Workbench.ScriptDialog(CAPTION + " - settings", "Rule of the server configs.", this);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -76,7 +75,7 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 		if (!Workbench.ScriptDialog(CAPTION, "Short mission name, used in the file name:\n[lobby]-<terrain>-<short name>.json", dialog))
 			return;
 
-		string summary = Generate(api, dialog.m_sShortName, m_sOutputFolder);
+		string summary = Generate(api, dialog.m_sShortName, string.Empty);
 		if (!summary.IsEmpty())
 			Workbench.Dialog(CAPTION, summary);
 	}
@@ -105,9 +104,6 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 		if (shortName.IsEmpty())
 			shortName = FilePath.StripExtension(FilePath.StripPath(world));
 
-		if (output.IsEmpty())
-			output = m_sOutputFolder;
-
 		string summary = Generate(worldEditor.GetApi(), shortName, output);
 		Print(DATA_PREFIX + " DONE", LogLevel.NORMAL);
 		if (summary.IsEmpty())
@@ -117,7 +113,8 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Builds and writes the list.
+	//! Builds and writes the server config.
+	//! \param outputFolder folder receiving it, empty: the mission's own (GetMissionFolder); only tests give one
 	//! \return summary shown to the mission maker, empty on failure (error already shown)
 	protected string Generate(WorldEditorAPI api, string shortName, string outputFolder)
 	{
@@ -186,18 +183,45 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 		if (lobby)
 			fileName = lobby.m_sTag + "-" + fileName;
 
-		string folder = ResolveFolder(outputFolder);
+		string folder = outputFolder;
+		if (folder.IsEmpty())
+			folder = GetMissionFolder(worldPath, missionAddon);
+
 		if (folder.IsEmpty())
 		{
-			ShowError("the output folder cannot be created: " + outputFolder + ".\n\nChange it in Plugins > Settings > " + CAPTION + ".");
+			ShowError("the mission addon is not a project on this computer: open the mission from its project to write its server config.");
+			return string.Empty;
+		}
+
+		if (!CreateFolder(folder))
+		{
+			ShowError("the folder of the server config cannot be created: " + folder);
+			return string.Empty;
+		}
+
+		folder.Replace("\\", "/");
+		if (!folder.EndsWith("/"))
+			folder += "/";
+
+		string template = ReadText(m_Rule.m_sServerTemplate);
+		if (template.IsEmpty())
+		{
+			ShowError("the server config template cannot be read: " + m_Rule.m_sServerTemplate + ".");
+			return string.Empty;
+		}
+
+		string content = FillTemplate(template, FindScenario(worldPath, missionAddon), entries);
+		if (content.IsEmpty())
+		{
+			ShowError("the server config template has no \"scenarioId\" or no \"mods\" list: " + m_Rule.m_sServerTemplate + ".");
 			return string.Empty;
 		}
 
 		string file = folder + fileName;
 		array<string> changes = CompareWithExisting(file, entries);
-		if (!WriteList(file, entries))
+		if (!WriteText(file, content))
 		{
-			ShowError("the list cannot be written: " + file);
+			ShowError("the file cannot be written: " + file);
 			return string.Empty;
 		}
 
@@ -854,6 +878,7 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 		string text, line;
 		while (file.ReadLine(line) >= 0)
 		{
+			line.Replace("\r", string.Empty);
 			text += line + "\n";
 		}
 
@@ -894,33 +919,49 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \return absolute folder with a trailing slash, created when missing; empty when it cannot be
-	protected static string ResolveFolder(string folder)
+	//! \return folder of the mission's server config: _ServerConfigs next to the mission addon's folder (outside it, so
+	//! never published with it), then the world's path under worlds/. Empty when the addon is not a local project
+	//! e.g. <repo>/GDC_AR_Missions/_ServerConfigs/tanin69/Ca Flume/ for GDC_Missions/worlds/tanin69/Ca Flume/Ca_Flume.ent
+	protected static string GetMissionFolder(string worldPath, string missionAddon)
 	{
-		if (folder.IsEmpty())
-			folder = "$profile:GDC_ServerMods";
-
-		if (folder.StartsWith("$"))
-		{
-			int colon = folder.IndexOf(":");
-			string root;
-			if (!Workbench.GetAbsolutePath(folder.Substring(0, colon + 1), root, true))
-				return string.Empty;
-
-			folder = root + folder.Substring(colon + 1, folder.Length() - colon - 1);
-		}
-
-		folder.Replace("\\", "/");
-		if (!folder.EndsWith("/"))
-			folder += "/";
-
-		if (!FileIO.FileExists(folder))
-			FileIO.MakeDirectory(folder);
-
-		if (!FileIO.FileExists(folder))
+		string addonRoot = "$" + GameProject.GetAddonID(missionAddon) + ":";
+		string addonFolder;
+		if (!Workbench.GetAbsolutePath(addonRoot, addonFolder, true))
 			return string.Empty;
 
-		return folder;
+		addonFolder.Replace("\\", "/");
+		string worldFolder = FilePath.StripFileName(worldPath.Substring(addonRoot.Length(), worldPath.Length() - addonRoot.Length()));
+		worldFolder.Replace("\\", "/");
+		string lower = worldFolder;
+		lower.ToLower();
+		if (lower.StartsWith("worlds/"))
+			worldFolder = worldFolder.Substring(7, worldFolder.Length() - 7);
+
+		return GetParentFolder(addonFolder) + "/_ServerConfigs/" + worldFolder;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Creates the folder and its missing parents.
+	//! \return whether the folder exists
+	protected static bool CreateFolder(string folder)
+	{
+		folder.Replace("\\", "/");
+		array<string> parts = {};
+		folder.Split("/", parts, false);
+		string path;
+		foreach (int i, string part : parts)
+		{
+			if (i > 0)
+				path += "/";
+
+			path += part;
+			if (part.IsEmpty() || part.EndsWith(":") || FileIO.FileExists(path))
+				continue;
+
+			FileIO.MakeDirectory(path);
+		}
+
+		return FileIO.FileExists(folder);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1000,34 +1041,135 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static bool WriteList(string path, notnull array<ref GDC_MMServerModsEntry> entries)
+	//! \return the template with its "scenarioId" value and its "mods" list replaced, the rest kept as written; empty
+	//! when the template has either missing
+	protected string FillTemplate(string template, string scenario, notnull array<ref GDC_MMServerModsEntry> entries)
+	{
+		// "scenarioId": "<value>"
+		int key = template.IndexOf("\"scenarioId\"");
+		if (key < 0)
+			return string.Empty;
+
+		int colon = template.IndexOfFrom(key + 12, ":");
+		int open = template.IndexOfFrom(colon, "\"");
+		int close = template.IndexOfFrom(open + 1, "\"");
+		if (colon < 0 || open < 0 || close < 0)
+			return string.Empty;
+
+		if (scenario.IsEmpty())
+			scenario = template.Substring(open + 1, close - open - 1);
+
+		template = template.Substring(0, open + 1) + scenario + template.Substring(close, template.Length() - close);
+
+		// "mods": [ ... ], replaced whole, indented like its key
+		key = template.IndexOf("\"mods\"");
+		if (key < 0)
+			return string.Empty;
+
+		open = template.IndexOfFrom(key, "[");
+		if (open < 0)
+			return string.Empty;
+
+		int depth;
+		close = -1;
+		for (int i = open, length = template.Length(); i < length; i++)
+		{
+			string character = template.Get(i);
+			if (character == "[")
+				depth++;
+			else if (character == "]")
+				depth--;
+
+			if (depth == 0)
+			{
+				close = i;
+				break;
+			}
+		}
+
+		if (close < 0)
+			return string.Empty;
+
+		int lineStart = template.Substring(0, key).LastIndexOf("\n") + 1;
+		string indent = template.Substring(lineStart, key - lineStart);
+		string mods = "[";
+		foreach (int e, GDC_MMServerModsEntry entry : entries)
+		{
+			mods += "\n" + indent + "    {";
+			mods += "\n" + indent + "        \"modId\": \"" + entry.m_sModId + "\",";
+			mods += "\n" + indent + "        \"name\": \"" + EscapeJson(entry.m_sName) + "\"";
+			if (!entry.m_sVersion.IsEmpty())
+				mods += ",\n" + indent + "        \"version\": \"" + EscapeJson(entry.m_sVersion) + "\"";
+
+			mods += "\n" + indent + "    }";
+			if (e < entries.Count() - 1)
+				mods += ",";
+		}
+
+		mods += "\n" + indent + "]";
+		return template.Substring(0, open) + mods + template.Substring(close + 1, template.Length() - close - 1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return the mission header of the world (a .conf of the mission addon whose World is the world), its
+	//! resource name; empty when none, with a warning
+	protected string FindScenario(string worldPath, string missionAddon)
+	{
+		string addonRoot = "$" + GameProject.GetAddonID(missionAddon) + ":";
+		string worldFile = worldPath.Substring(addonRoot.Length(), worldPath.Length() - addonRoot.Length());
+
+		// a header keeps the world's GUID with the path it had then: a moved world is matched by its GUID
+		string worldKey = worldFile;
+		string worldResource = Workbench.GetResourceName(worldFile);
+		int guidEnd = worldResource.IndexOf("}");
+		if (worldResource.StartsWith("{") && guidEnd > 0)
+			worldKey = worldResource.Substring(0, guidEnd + 1);
+
+		array<string> found = {};
+		foreach (ResourceName conf : SCR_WorkbenchHelper.SearchWorkbenchResources({ "conf" }, null, addonRoot))
+		{
+			string text = ReadText(addonRoot + conf.GetPath());
+			int world = text.IndexOf("World \"");
+			if (world < 0)
+				continue;
+
+			int lineEnd = text.IndexOfFrom(world, "\n");
+			if (lineEnd < 0)
+				lineEnd = text.Length();
+
+			if (text.Substring(world, lineEnd - world).Contains(worldKey))
+				found.Insert(conf);
+		}
+
+		if (found.IsEmpty())
+		{
+			m_aWarnings.Insert("no mission header (.conf) points to this world: \"scenarioId\" left as in the template");
+			return string.Empty;
+		}
+
+		if (found.Count() > 1)
+			m_aWarnings.Insert(found.Count().ToString() + " mission headers point to this world, the first one is used: " + found[0]);
+
+		return found[0];
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static bool WriteText(string path, string text)
 	{
 		FileHandle file = FileIO.OpenFile(path, FileMode.WRITE);
 		if (!file)
 			return false;
 
-		file.WriteLine("{");
-		file.WriteLine("    \"mods\": [");
-		foreach (int i, GDC_MMServerModsEntry entry : entries)
+		array<string> lines = {};
+		text.Split("\n", lines, false);
+		if (!lines.IsEmpty() && lines[lines.Count() - 1].IsEmpty())
+			lines.Remove(lines.Count() - 1);
+
+		foreach (string line : lines)
 		{
-			file.WriteLine("        {");
-			string last = ",";
-			if (entry.m_sVersion.IsEmpty())
-				last = string.Empty;
-
-			file.WriteLine("            \"modId\": \"" + entry.m_sModId + "\",");
-			file.WriteLine("            \"name\": \"" + EscapeJson(entry.m_sName) + "\"" + last);
-			if (!entry.m_sVersion.IsEmpty())
-				file.WriteLine("            \"version\": \"" + EscapeJson(entry.m_sVersion) + "\"");
-
-			if (i < entries.Count() - 1)
-				file.WriteLine("        },");
-			else
-				file.WriteLine("        }");
+			file.WriteLine(line);
 		}
 
-		file.WriteLine("    ]");
-		file.WriteLine("}");
 		file.Close();
 		return true;
 	}
@@ -1058,8 +1200,8 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 			m_aWarnings.Insert(m_aMissingResources.Count().ToString() + " resource(s) found in no loaded addon (run Check Mission):" + examples);
 		}
 
-		string summary = "List written: " + file + "\n";
-		Print(LOG_PREFIX + "list written: " + file, LogLevel.NORMAL);
+		string summary = "Server config written: " + file + "\n";
+		Print(LOG_PREFIX + "server config written: " + file, LogLevel.NORMAL);
 		Print(DATA_PREFIX + " FILE|" + file, LogLevel.NORMAL);
 		foreach (GDC_MMServerModsEntry entry : entries)
 		{
@@ -1099,7 +1241,7 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 		Print(LOG_PREFIX + message, LogLevel.ERROR);
 		Print(DATA_PREFIX + " ERROR|" + message, LogLevel.NORMAL);
 		if (!m_bCommandLine)
-			Workbench.Dialog(CAPTION, "Cannot write the list: " + message);
+			Workbench.Dialog(CAPTION, "Cannot write the server config: " + message);
 	}
 }
 
@@ -1120,7 +1262,7 @@ class GDC_MMServerModsDialog
 	string m_sShortName;
 
 	//------------------------------------------------------------------------------------------------
-	[ButtonAttribute("Write the list", true)]
+	[ButtonAttribute("Write", true)]
 	protected int ButtonWrite()
 	{
 		return 1;

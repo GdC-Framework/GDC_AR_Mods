@@ -91,7 +91,7 @@ def load_config():
         return json.load(file)
 
 
-# Rule of the server mod lists, shared with the MM Tools plugin "Server Mods List" (GDC_MMServerModsConfig)
+# Rule of the server mod lists, shared with the MM Tools plugin "Server Config" (GDC_MMServerModsConfig)
 LIST_RULE_FILE = REPO / "GDC_AR_Misc" / "GDC AR Mission Maker Tools" / "Configs" / "GDC MM" / "ServerMods.conf"
 CONF_TOKEN_RE = re.compile(r'"(?:[^"\\]|\\.)*"|[{}]|[^\s{}"]+')
 
@@ -640,7 +640,7 @@ class OrderRule:
                   and g not in self.after_pinned]
         if not full_list:
             # Drop entries another entry already brings (TilW comes with GDC AR Lib, for instance), except pinned ones:
-            # a pinned dependency of a mission mod is listed on purpose (Server Mods List plugin)
+            # a pinned dependency of a mission mod is listed on purpose (Server Config plugin)
             others = [g for g in others if by_id.get(g, {}).get("version")
                       or not any(g in self.closure([o]) - {o} for o in others if o != g)]
         top = others + [g for g in self.expected_sequence(ids) if g in ids] + [g for g in ids if g in self.missions]
@@ -699,7 +699,8 @@ def order_checks(projects, workbench, game):
     rule = OrderRule(projects, workbench, game)
     issues = [{"addon": "GDC Core", "check": "load order rule", "detail": p} for p in rule.check_core_dependencies()]
     for path in server_lists():
-        entries = json.loads(path.read_text(encoding="utf-8-sig"))["mods"]
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        entries = data["mods"] if "mods" in data else data.get("game", {}).get("mods", [])
         issues += [{"addon": str(path.relative_to(REPO)), "check": "load order rule", "detail": p}
                    for p in rule.check_list(entries, path == SERVER_CONFIG)]
     return issues
@@ -707,8 +708,9 @@ def order_checks(projects, workbench, game):
 
 def server_lists():
     root = REPO / "GDC_AR_Missions" / "_ServerConfigs"
-    # Mission lists mirror the world path, at any depth (<author>/<mission>/, <author>/_En cours/<mission>/...)
-    return [root / "addons.json"] + sorted(p for p in root.rglob("addons.json") if p.parent != root)
+    # Mission server configs (MM Tools Server Config plugin) mirror the world path, at any depth (<author>/<mission>/,
+    # <author>/_En cours/<mission>/...); the global list addons.json stays at the root
+    return [root / "addons.json"] + sorted(p for p in root.rglob("*.json") if p.parent != root)
 
 
 def cmd_order(args):
@@ -726,14 +728,14 @@ def cmd_order(args):
         label = path.relative_to(REPO) if REPO in path.parents else path
         full = path == SERVER_CONFIG
         if args.apply:
-            if "mods" not in data:
-                print(f"  skip {label}: only the repo's mod lists are rewritten")
-                continue
             new = rule.reorder(entries, full)
             if [e["modId"] for e in new] != [e["modId"] for e in entries]:
                 added = [e["name"] for e in new if e["modId"] not in {x["modId"] for x in entries}]
                 dropped = [e["name"] for e in entries if e["modId"] not in {x["modId"] for x in new}]
-                data["mods"] = new
+                if "mods" in data:
+                    data["mods"] = new
+                else:
+                    data["game"]["mods"] = new
                 path.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
                 print(f"  rewritten {label}" + (f" (added: {', '.join(added)})" if added else "")
                       + (f" (dropped: {', '.join(dropped)})" if dropped else ""))
@@ -955,7 +957,7 @@ def main():
     after.set_defaults(func=cmd_after)
     conflicts = sub.add_parser("conflicts")
     conflicts.add_argument("--server-config", help="server mod list giving the load order (default: the global "
-                           "GDC_AR_Missions/_ServerConfigs/addons.json; a mission's addons.json for that mission)")
+                           "GDC_AR_Missions/_ServerConfigs/addons.json; a mission's server config for that mission)")
     conflicts.set_defaults(func=cmd_conflicts)
     order = sub.add_parser("order")
     order.add_argument("files", nargs="*", help="server mod lists or server configs (default: the repo's _ServerConfigs lists)")

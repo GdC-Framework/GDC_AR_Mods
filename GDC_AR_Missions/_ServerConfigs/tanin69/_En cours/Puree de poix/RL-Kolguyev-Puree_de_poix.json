@@ -21,7 +21,7 @@
         "passwordAdmin": "<ADMIN_PASSWORD>",
         "admins": [],
         "scenarioId": "{7644C3561DB426CD}Missions/Puree_de_poix.conf",
-        "maxPlayers": 32,
+        "maxPlayers": 30,
         "visible": true,
         "crossPlatform": true,
         "supportedPlatforms": [
@@ -39,7 +39,7 @@
             "VONDisableDirectSpeechUI": false,
             "VONCanTransmitCrossFaction": false,
             "missionHeader": {
-                "m_iPlayerCount": 14,
+                "m_iPlayerCount": 30,
                 "m_ACE_Settings": {
                     "m_ACE_Finger_Settings": {
                         "m_fMaxPointingDistanceM": 1000.0,
@@ -111,11 +111,26 @@
         "mods": [
             {
                 "modId": "69A4D664A6284E06",
-                "name": "REAPER_AiHelicopters - WCS"
+                "name": "REAPER_AiHelicopters",
+                "version": "1.0.11"
             },
             {
                 "modId": "663710CD8BEB01D4",
                 "name": "GDC Core"
+            },
+            {
+                "modId": "1337133713371337",
+                "name": "PSCore",
+                "version": "1.6.13"
+            },
+            {
+                "modId": "5EAF2B0473DB5A99",
+                "name": "Reforger Lobby",
+                "version": "1.6.121"
+            },
+            {
+                "modId": "67DDBE71BC69D657",
+                "name": "GDC RL Fixes"
             },
             {
                 "modId": "690756F509F253EB",
@@ -124,10 +139,6 @@
             {
                 "modId": "663E97A021C36ABF",
                 "name": "GDC Equipment"
-            },
-            {
-                "modId": "BCA23F9DDF701E02",
-                "name": "GDC RL-CVON"
             },
             {
                 "modId": "66273C703D4DFCEF",
