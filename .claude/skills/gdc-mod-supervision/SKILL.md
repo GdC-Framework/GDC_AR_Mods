@@ -1,8 +1,9 @@
 ---
 name: gdc-mod-supervision
-description: Supervise the addons GDC depends on around the game -> Workbench sync - keep the old versions, sync, summarise what changed in every updated addon (GitHub, Workshop changelog, file comparison), check that GDC code still fits (modded classes, prefab references), run the checks and the compile test, and publish a French report page for the GDC admins. Use it whenever the user asks to sync the addons/mods between the game and the Workbench ("synchro des mods", "mets à jour les mods du WB"), asks what changed in the mods after a game or Workshop update, asks for a "supervision des mods", or wants to know whether a mod update broke something for GDC - even if they only ask for the sync. Also use it
-before adding an addon to the GDC modset ("ce mod est-il compatible avec notre modset", "on pourrait ajouter X") to
-check its dependencies, footprint and conflicts.
+description: >-
+  Supervise the addons GDC depends on around the game -> Workbench sync - keep the old versions, sync, summarise what changed in every updated addon (GitHub, Workshop changelog, file comparison), check that GDC code still fits (modded classes, prefab references), run the checks and the compile test, and publish a French report page for the GDC admins. Use it whenever the user asks to sync the addons/mods between the game and the Workbench ("synchro des mods", "mets à jour les mods du WB"), asks what changed in the mods after a game or Workshop update, asks for a "supervision des mods", or wants to know whether a mod update broke something for GDC - even if they only ask for the sync. Also use it
+  before adding an addon to the GDC modset ("ce mod est-il compatible avec notre modset", "on pourrait ajouter X") to
+  check its dependencies, footprint and conflicts.
 ---
 
 # GDC addon supervision
