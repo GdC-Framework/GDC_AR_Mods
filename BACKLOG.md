@@ -76,8 +76,10 @@ Vérifié dans le code le 04/12/2026 :
 
 Sous les deux lobbies, `TILW_SetFactionTicketCount` (TILW 1.0.128, `TILW_PS_GameModeCoop_M.c`) range le compteur d'une faction absente de *Faction Respawn Count* du mode de jeu dans `m_mFactionRespawnCount` seulement. Cette table ne tient pas ses valeurs (`map<FactionKey, PS_FactionRespawnCount>` sans `ref`) : le compteur est détruit aussitôt, l'instruction *Edit Respawn Tickets* ne fait rien et la réapparition échoue. Une faction déclarée (0 ticket) marche (scénario `Tilw`, 05/12/2026).
 
-- Signaler à Til, avec le correctif minimal (ranger aussi le nouveau compteur dans `m_aFactionRespawnCount`) et la preuve. Texte à faire relire avant envoi.
-- En attendant : dire aux Mission Makers de déclarer chaque faction dont TILW change les tickets, et en faire une règle de Check Mission.
+Pas signalé à Til (décision du 05/12/2026 : défaut mineur, facile à contourner). Contournement :
+
+- dire aux Mission Makers de déclarer chaque faction dont TILW change les tickets ;
+- en faire une règle de Check Mission.
 
 ## GDC Mission Maker Tools
 
