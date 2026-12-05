@@ -13,32 +13,8 @@
   "PS (Reforger Lobby)": ["PSCore", "Reforger Lobby"],
   "GDC": ["GDC "]
  },
- "_comment_load_order": "Load order rule of the server mod lists: terrain, then the mission's own mods, then this GDC sequence, then the mission addon (a GDC_AR_Missions project) last. The game loads the list in order, each mod preceded by its dependencies not loaded yet.",
+ "_comment_load_order": "The load order rule of the server mod lists is the MM Tools config Configs/GDC MM/ServerMods.conf, shared with the Server Mods List plugin. Only the check of GDC Core's own dependency order stays here.",
  "load_order": {
-  "sequence": [
-   {"modId": "663710CD8BEB01D4", "name": "GDC Core"},
-   {"modId": "690756F509F253EB", "name": "GDC AR Lib"},
-   {"modId": "663E97A021C36ABF", "name": "GDC Equipment"},
-   {"modId": "BCA23F9DDF701E02", "name": "GDC RL-CVON"}
-  ],
-  "_comment_after_ace": "In the resolved load order these must come after ACE All in One and all its modules: then ACE Radio's ActivateVON never bypasses Coalition VON's, and Reforger Lobby's UpdateConsciousness is the one kept. A mission mod listed before GDC Core that brings one of them breaks it.",
-  "ace": "65AD7BE594439A52",
-  "after_ace": {
-   "6624E618B9058265": "Coalition VON",
-   "0315131312150202": "Reforger Lobby Community",
-   "5EAF2B0473DB5A99": "Reforger Lobby",
-   "1337133713371337": "PSCore"
-  },
-  "_comment_pinned_after_core": "The lobby is a per-mission choice (COE2 missions do not load it): in a Reforger Lobby mission list, PSCore and the lobby are listed explicitly, each with a fixed \"version\" (PSCore ships with each lobby version), right after GDC Core, in this order. A lobby only brought by a dependency (GDC RL-CVON) is not checked.",
-  "pinned_after_core": {
-   "1337133713371337": "PSCore",
-   "0315131312150202": "Reforger Lobby Community",
-   "5EAF2B0473DB5A99": "Reforger Lobby"
-  },
-  "_comment_after_pinned": "Listed without a fixed version right after the pinned mods, in every mission list that lists the lobby given in \"with\": GDC RL Fixes defines PS_LOBBY for TILW, which GDC AR Lib brings after it.",
-  "after_pinned": {
-   "67DDBE71BC69D657": {"name": "GDC RL Fixes", "with": "5EAF2B0473DB5A99"}
-  },
   "_comment_core_dependency_order": "Pairs [first, second]: in GDC Core's addon.gproj, the first dependency must be listed before the second.",
   "core_dependency_order": [["65AD7BE594439A52", "6624E618B9058265"]]
  }

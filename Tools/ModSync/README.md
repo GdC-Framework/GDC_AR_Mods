@@ -45,13 +45,12 @@ C:/Dev/Enfusion/enfusion-mcp-py/.venv/Scripts/python.exe mod_supervision.py save
 
   Les mods d'une même famille (ACE, RHS, WCS, PSCore et Reforger Lobby, GDC : `families` dans `supervision/config.json`) se coordonnent entre eux : leurs conflits internes ne sont pas signalés. La détection de l'appel à la version précédente est textuelle : un appel sous condition compte comme un appel.
 - **`candidate <dossier>`** : supervision préventive d'un mod qui n'est pas encore dans le modset (dossier téléchargé, ses dépendances à côté). Elle liste ses dépendances (déjà dans le modset, nouvelles, manquantes), ce qu'il modifie dans le jeu (scripts, classes modifiées, fichiers du jeu de base) et les conflits qu'il créerait avec le modset. Elle affiche ensuite la commande du test de compilation avec le candidat (`-ExtraAddonsDir`, `-ExtraAddons` de `run_mission_test.ps1`) ; relancée après ce test, elle dit qui l'emporte dans chaque conflit. Usage local, rien n'est publié.
-- **`order [listes]`** vérifie des listes de mods de serveur par rapport à la règle d'ordre de chargement (`load_order` dans `supervision/config.json`). Sans argument, elle vérifie les listes `_ServerConfigs` du dépôt ; avec `--apply`, elle les réécrit d'abord selon la règle. La règle :
+- **`order [listes]`** vérifie des listes de mods de serveur par rapport à la règle des listes. Cette règle est la config de MM Tools `Configs/GDC MM/ServerMods.conf`, la même que celle du plugin *Server Mods List* qui écrit les listes ; seul l'ordre des dépendances de GDC Core reste dans `supervision/config.json`. Sans argument, `order` vérifie les listes `_ServerConfigs` du dépôt ; avec `--apply`, elle les réécrit d'abord selon la règle. La règle :
   1. le terrain ;
-  2. les mods propres à la mission ;
+  2. les mods propres à la mission, chacun précédé de ses dépendances figées ;
   3. GDC Core, puis PSCore et le lobby (missions Reforger Lobby seulement), puis GDC AR Lib, GDC Equipment ;
-  4. le pont GDC RL-CVON (Reforger Lobby – Coalition VON) ;
-  5. le mod de la mission en dernier.
+  4. le mod de la mission en dernier.
 
-  Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : dans la liste d'une mission Reforger Lobby, PSCore et le lobby sont écrits à la main, chacun avec sa `version` fixée, et `--apply` les garde. Un lobby écrit sans version est signalé ; un lobby apporté seulement par le pont n'est pas vérifié. GDC RL Fixes suit la paire, sans version, dans toute liste qui charge le Reforger Lobby d'origine (`after_pinned`) : s'il manque, c'est signalé.
+  Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : dans la liste d'une mission Reforger Lobby, PSCore et le lobby sont écrits avec leur `version` fixée, et `--apply` les garde. Un lobby écrit sans version est signalé. GDC RL Fixes suit la paire, sans version : s'il manque, c'est signalé. Une entrée avec une `version` est gardée même quand un autre mod de la liste l'apporte : c'est une dépendance figée exprès.
 
   Coalition VON, Reforger Lobby et PSCore doivent se charger après ACE, et GDC Core doit garder ACE avant Coalition VON dans ses dépendances. `after` fait aussi ces vérifications. `conflicts` prend l'ordre de la liste globale du dépôt, rangée selon cette règle, ou celui d'une liste donnée avec `--server-config`.

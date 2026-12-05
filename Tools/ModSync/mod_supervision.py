@@ -12,7 +12,7 @@ Commands:
           who wins. Writes conflicts.json and adds it to report.json.
   candidate  preventive supervision of an addon not in the modset yet (downloaded folder): its dependencies, what it
           changes in the game, the conflicts it would create. Local only; writes candidate_<GUID>.json.
-  order   checks server mod lists against the load order rule (config.json "load_order"); --apply rewrites the
+  order   checks server mod lists against the load order rule (MM Tools ServerMods.conf); --apply rewrites the
           repo's _ServerConfigs lists by the rule first
   keep    keeps a downloaded addon folder (an old version fetched from the Workshop) as the copy to compare with
   save    records the current versions as supervised (state.json), once the report is published
@@ -89,6 +89,74 @@ def local_projects():
 def load_config():
     with open(CONFIG_FILE, encoding="utf-8") as file:
         return json.load(file)
+
+
+# Rule of the server mod lists, shared with the MM Tools plugin "Server Mods List" (GDC_MMServerModsConfig)
+LIST_RULE_FILE = REPO / "GDC_AR_Misc" / "GDC AR Mission Maker Tools" / "Configs" / "GDC MM" / "ServerMods.conf"
+CONF_TOKEN_RE = re.compile(r'"(?:[^"\\]|\\.)*"|[{}]|[^\s{}"]+')
+
+
+def parse_conf(text):
+    """Enfusion .conf text as nested dicts: an object's properties by name, a "key { ... }" block holding items as a
+    list (quoted strings, or objects written 'Class "{GUID}" { ... }', their class under "_class")."""
+    tokens = CONF_TOKEN_RE.findall(text)
+
+    def unquote(token):
+        return token[1:-1] if token.startswith('"') else token
+
+    def body(i):
+        props, items = {}, []
+        while i < len(tokens) and tokens[i] != "}":
+            token = tokens[i]
+            nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+            after = tokens[i + 2] if i + 2 < len(tokens) else ""
+            if token.startswith('"'):                           # string item of a list
+                items.append(unquote(token))
+                i += 1
+            elif nxt.startswith('"') and after == "{":            # Class "{GUID}" { ... }: object item of a list
+                value, i = body(i + 3)
+                value["_class"] = token
+                items.append(value)
+            elif nxt == "{":                                     # key { ... }
+                value, i = body(i + 2)
+                props[token] = value
+            elif after.startswith('"') and i + 3 < len(tokens) and tokens[i + 3] == "{":  # key Class "{GUID}" { ... }
+                value, i = body(i + 4)
+                value["_class"] = nxt
+                props[token] = value
+            else:                                                # key value
+                props[token] = unquote(nxt)
+                i += 2
+        result = items if items and not props else props
+        return result, i + 1
+
+    root, _ = body(2 if len(tokens) > 1 and tokens[1] == "{" else 0)
+    return root
+
+
+def load_list_rule():
+    """The list rule of the MM Tools config, in the shape OrderRule uses."""
+    conf = parse_conf(LIST_RULE_FILE.read_text(encoding="utf-8-sig"))
+
+    def mods(value):
+        return [{"modId": m["m_sModId"], "name": m.get("m_sName", m["m_sModId"])} for m in (value or [])
+                if isinstance(m, dict)]
+
+    pinned, after_pinned = {}, {}
+    for lobby in conf.get("m_aLobbies") or []:
+        lobby_pinned = mods(lobby.get("m_aPinned"))
+        pinned.update({m["modId"]: m["name"] for m in lobby_pinned})
+        for m in mods(lobby.get("m_aUnpinned")):
+            after_pinned[m["modId"]] = {"name": m["name"], "with": lobby_pinned[-1]["modId"] if lobby_pinned else ""}
+    load_before = conf.get("m_LoadBefore") or {}
+    return {
+        "sequence": mods(conf.get("m_aBase")),
+        "lobby_after": int(conf.get("m_iLobbyAfterBase", 1)),
+        "pinned_after_core": pinned,
+        "after_pinned": after_pinned,
+        "ace": load_before.get("m_sModId", ""),
+        "after_ace": {m["modId"]: m["name"] for m in mods(conf.get("m_aLoadAfter"))},
+    }
 
 
 def resolve_scope(config, projects, workbench, game):
@@ -514,13 +582,14 @@ def server_order(config_file, projects, workbench, game, extra=()):
     return order, brought_by, str(Path(config_file).relative_to(REPO)) if REPO in Path(config_file).parents else str(config_file)
 
 
-# --- Load order rule (config.json "load_order") ---------------------------------------------------------------
+# --- Load order rule (MM Tools ServerMods.conf) ---------------------------------------------------------------
 
 class OrderRule:
     """The load order rule of the server mod lists and the checks that go with it."""
 
     def __init__(self, projects, workbench, game):
-        self.rule = load_config()["load_order"]
+        self.rule = load_list_rule()
+        self.core_dependency_order = load_config()["load_order"]["core_dependency_order"]
         self.projects, self.workbench, self.game = projects, workbench, game
         self.sequence = [e["modId"] for e in self.rule["sequence"]]
         self.core = self.sequence[0]
@@ -553,7 +622,8 @@ class OrderRule:
         """GDC sequence with the pinned mods listed in ids inserted right after GDC Core, then the addons that
         follow them."""
         pinned = [g for g in self.pinned if g in ids] + [g for g in self.after_pinned if g in ids]
-        return self.sequence[:1] + pinned + self.sequence[1:]
+        cut = self.rule["lobby_after"]
+        return self.sequence[:cut] + pinned + self.sequence[cut:]
 
     def reorder(self, entries, full_list):
         """Entries ({modId, name[, version]}) rearranged by the rule, each kept whole. A mission list keeps top-level
@@ -569,8 +639,10 @@ class OrderRule:
         others = [g for g in ids if g not in gdc and g not in brought_by_gdc and g not in self.pinned
                   and g not in self.after_pinned]
         if not full_list:
-            # Drop entries another entry already brings (TilW comes with GDC AR Lib, for instance)
-            others = [g for g in others if not any(g in self.closure([o]) - {o} for o in others if o != g)]
+            # Drop entries another entry already brings (TilW comes with GDC AR Lib, for instance), except pinned ones:
+            # a pinned dependency of a mission mod is listed on purpose (Server Mods List plugin)
+            others = [g for g in others if by_id.get(g, {}).get("version")
+                      or not any(g in self.closure([o]) - {o} for o in others if o != g)]
         top = others + [g for g in self.expected_sequence(ids) if g in ids] + [g for g in ids if g in self.missions]
         if full_list:
             top = mod_conflicts.resolve_order(top, self.dependencies, ignored=sync.VANILLA_IDS)[0]
@@ -616,7 +688,7 @@ class OrderRule:
     def check_core_dependencies(self):
         deps = self.projects[self.core]["dependencies"] if self.core in self.projects else []
         problems = []
-        for first, second in self.rule["core_dependency_order"]:
+        for first, second in self.core_dependency_order:
             if first in deps and second in deps and deps.index(first) > deps.index(second):
                 problems.append(f"GDC Core addon.gproj lists {self.name(second)} before {self.name(first)}")
         return problems
