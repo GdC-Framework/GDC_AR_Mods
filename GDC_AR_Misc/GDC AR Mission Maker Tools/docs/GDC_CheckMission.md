@@ -80,7 +80,6 @@ The knowledge base explains the rules whose reason is not obvious: evidence, wor
 | # | Check | What is checked | Severity | Origin |
 |---|---|---|---|---|
 | 4.1 | [TILW entity deleter without a filter](../GDC_AR_MissionCheck_KB/tilw-entity-deleter.md) | Every TILW entity deleter has a prefab filter. | warning | TILW |
-| 4.2 | [TILW vehicle crew that never spawns](../GDC_AR_MissionCheck_KB/tilw-vehicle-crew.md) | No vehicle relies on TILW_VehicleCrewComponent for its crew. | error | TILW |
 | 4.3 | Settings different from the skeleton | The values the mission skeleton sets on its entities (game mode, AI world) are kept. | warning | GDC |
 | 4.4 | Unknown faction key | Every faction key typed in the mission exists among the factions of the world. | error | vanilla |
 | 4.5 | GDC teleport without a destination | Every teleport module has a destination that exists. | error | GDC |
@@ -89,6 +88,8 @@ The knowledge base explains the rules whose reason is not obvious: evidence, wor
 | 4.8 | GDC fire support areas not found | The areas of a support module exist. | error | GDC |
 | 4.9 | GDC fire support ammunition badly set | A fire support module has ammunition and a consistent dispersion. | error | GDC |
 | 4.10 | GDC AI artillery badly set | An AI artillery component has a mortar that exists and consistent fire orders. | error | GDC |
+| 4.11 | [Moving TILW vehicle spawned before the game](../GDC_AR_MissionCheck_KB/rl-pregame-vehicle-crew.md) | Under Reforger Lobby, a TILW spawner whose vehicle crew has waypoints does not spawn it before the game. | warning | TILW |
+| 4.12 | [TILW tickets of an undeclared faction](../GDC_AR_MissionCheck_KB/tilw-undeclared-tickets.md) | Every faction whose respawn tickets a TILW instruction changes is declared in the Faction Respawn Count of the game mode. | error | TILW |
 
 ### 5. Mission logic
 

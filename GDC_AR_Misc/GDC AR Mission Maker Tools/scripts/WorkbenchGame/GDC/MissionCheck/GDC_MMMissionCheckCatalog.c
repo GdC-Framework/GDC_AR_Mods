@@ -440,20 +440,6 @@ class GDC_MMCheckCatalog
 		rule.SetVerified("TilWMissionFramework", "1.0.128", "2026-11-20");
 		rule.m_sKB = "tilw-entity-deleter";
 
-		rule = Declare("4.2", GDC_MMCheckOrigin.TILW, GDC_EMMCheckSeverity.ERROR, GDC_EMMCheckFamily.MODSET);
-		rule.SetTitle("TILW vehicle crew that never spawns", "Équipage TILW de véhicule qui n'apparaît jamais");
-		rule.SetDescription(
-			"No vehicle relies on TILW_VehicleCrewComponent for its crew.",
-			"Aucun véhicule ne compte sur TILW_VehicleCrewComponent pour son équipage.");
-		rule.SetProblem(
-			"TILW_VehicleCrewComponent does nothing with Reforger Lobby: TILW's lobby code is compiled out, so the vehicle stays empty.",
-			"TILW_VehicleCrewComponent ne fait rien avec Reforger Lobby : le code lobby de TILW n'est pas compilé, le véhicule reste vide.");
-		rule.SetFix(
-			"spawn the vehicle and its crew with a TILW_PrefabSpawner (crew config, pregame spawn ticked).",
-			"faites apparaître le véhicule et son équipage avec un TILW_PrefabSpawner (config d'équipage, apparition en pregame cochée).");
-		rule.SetVerified("TilWMissionFramework", "1.0.128", "2026-11-10");
-		rule.m_sKB = "tilw-vehicle-crew";
-
 		rule = Declare("4.3", GDC_MMCheckOrigin.GDC, GDC_EMMCheckSeverity.WARNING, GDC_EMMCheckFamily.GDC);
 		rule.SetTitle("Settings different from the skeleton", "Réglages différents du squelette");
 		rule.SetDescription(
@@ -549,6 +535,34 @@ class GDC_MMCheckCatalog
 		rule.SetFix(
 			"name the mortar (or its group) as in its Name field, add fire orders, and keep each inner radius below the outer one.",
 			"nommez le mortier (ou son groupe) comme dans son champ Name, ajoutez des ordres de tir, et gardez chaque rayon intérieur sous l'extérieur.");
+
+		rule = Declare("4.11", GDC_MMCheckOrigin.TILW, GDC_EMMCheckSeverity.WARNING, GDC_EMMCheckFamily.MODSET);
+		rule.SetTitle("Moving TILW vehicle spawned before the game", "Véhicule TILW mobile apparu avant la partie");
+		rule.SetDescription(
+			"Under Reforger Lobby, a TILW spawner whose vehicle crew has waypoints does not spawn it before the game.",
+			"Sous Reforger Lobby, un spawner TILW dont l'équipage de véhicule a des points de passage ne le fait pas apparaître avant la partie.");
+		rule.SetProblem(
+			"Reforger Lobby refuses every engine before the game: this crew, spawned before the game with waypoints (%1), gets out after about 20 s and never gets back in.",
+			"Reforger Lobby refuse tout moteur avant la partie : cet équipage, apparu avant la partie avec des points de passage (%1), descend au bout d'environ 20 s et ne remonte jamais.");
+		rule.SetFix(
+			"untick m_pregameSpawn: the vehicle and its crew then spawn at the game start.",
+			"décochez m_pregameSpawn : le véhicule et son équipage apparaissent alors au début de la partie.");
+		rule.SetVerified("ReforgerLobby", "1.6.121", "2026-12-05");
+		rule.m_sKB = "rl-pregame-vehicle-crew";
+
+		rule = Declare("4.12", GDC_MMCheckOrigin.TILW, GDC_EMMCheckSeverity.ERROR, GDC_EMMCheckFamily.MODSET);
+		rule.SetTitle("TILW tickets of an undeclared faction", "Tickets TILW d'une faction non déclarée");
+		rule.SetDescription(
+			"Every faction whose respawn tickets a TILW instruction changes is declared in the Faction Respawn Count of the game mode.",
+			"Chaque faction dont une instruction TILW change les tickets de réapparition est déclarée dans le Faction Respawn Count du mode de jeu.");
+		rule.SetProblem(
+			"TILW cannot keep the tickets of the faction %1, missing from the Faction Respawn Count of the game mode: the instruction does nothing and nobody respawns.",
+			"TILW ne peut pas garder les tickets de la faction %1, absente du Faction Respawn Count du mode de jeu : l'instruction ne fait rien et personne ne réapparaît.");
+		rule.SetFix(
+			"add the faction to Faction Respawn Count (m_aFactionRespawnCount) of the game mode, with 0 tickets.",
+			"ajoutez la faction au Faction Respawn Count (m_aFactionRespawnCount) du mode de jeu, avec 0 ticket.");
+		rule.SetVerified("TilWMissionFramework", "1.0.128", "2026-12-05");
+		rule.m_sKB = "tilw-undeclared-tickets";
 
 		// ---- 5. Mission logic ----------------------------------------------------------------------------
 		rule = Declare("5.1", GDC_MMCheckOrigin.TILW, GDC_EMMCheckSeverity.WARNING, GDC_EMMCheckFamily.MODSET);

@@ -150,8 +150,11 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 ### 1.0.1 - à publier
 
 - ADDED: the MM Markers library includes the GDC AR Lib icon markers.
+- ADDED: Check Mission rule 4.11 (warning): under Reforger Lobby, a TILW spawner whose vehicle crew has waypoints spawns it before the game. Reforger Lobby refuses engines before the game: the crew gets out after about 20 s and never gets back in.
+- ADDED: Check Mission rule 4.12 (error): a TILW Edit Respawn Tickets instruction aims at a faction the game mode does not declare in Faction Respawn Count. TILW loses its tickets and nobody respawns.
 - CHANGED: the mission skeleton targets the original Reforger Lobby and writes the GDC game mode settings: no hard freeze, no automatic switch from briefing to game, unclaimed slots kept, base game group menu kept, chat open. Check Mission (rule 4.3) reports a mission whose game mode differs.
 - FIXED: the Loadout Editor button now shows an icon (a suitcase) for every user. Its custom icon was not published, so the button only showed its name.
+- REMOVED: Check Mission rule 4.2 (TILW vehicle crew that never spawns): with GDC AR Lib 1.7.0 and GDC RL Fixes, TILW_VehicleCrewComponent works again under Reforger Lobby. Rule numbers are kept.
 - REMOVED: Check Mission no longer flags Anarchy Map Markers & Drawings (rule 2.4): GDC no longer uses it.
 
 ### 1.0.0 - 2026-11-21

@@ -2,18 +2,18 @@
 //! Block 4, system settings: a setting that breaks or degrades a system on its own (what feeds the mission logic, the
 //! flags, belongs to block 5). Classes of addons are looked up by name: no compile dependency on TILW or GDC AR Lib.
 //! - 4.1 [TILW] (warning) a PK_EntityDeleter without a prefab filter deletes every root entity in its sphere;
-//! - 4.2 [TILW] no TILW_VehicleCrewComponent (dead code with Reforger Lobby since TILW dropped its RL dependency);
 //! - 4.3 [GDC] (warning) the values the mission skeleton sets on its entities (game mode, AI world) are kept;
 //! - 4.4 a faction key typed in the mission (groups, TILW triggers, fire support marker) exists among the factions of
 //!   the world (skipped without faction manager);
 //! - 4.5 to 4.10 [GDC] GDC AR Lib systems: teleport destination and rank, fire support usable, areas, ammunition, AI
-//!   artillery.
+//!   artillery;
+//! - 4.11 and 4.12 [TILW] under Reforger Lobby (game mode PS_GameModeCoop): (warning) a vehicle crew with waypoints
+//!   spawned before the game (RL refuses engines before it), tickets of a faction the game mode does not declare.
 //! "A name nobody holds": no entity of the world has it and no spawner or instruction gives it (GDC_MMCheckWorld).
 class GDC_MMCheckBlockSettings : GDC_MMCheckBlock
 {
 	protected static const string ENTITY_DELETER = "PK_EntityDeleter";
 	protected static const string GROUP = "SCR_AIGroup";
-	protected static const string VEHICLE_CREW = "TILW_VehicleCrewComponent";
 	protected static const string TRIGGER = "TILW_BaseTriggerEntity";
 	protected static const string FACTION_TRIGGER = "TILW_FactionTriggerEntity";
 	protected static const string TELEPORT = "GDC_TeleportModuleComponent";
@@ -23,6 +23,10 @@ class GDC_MMCheckBlockSettings : GDC_MMCheckBlock
 	protected static const int TELEPORT_ALL_PLAYERS = 2; //!< GDC_ETeleportMode: INDIVIDUAL, GROUP, ALL_PLAYERS
 	protected static const int AREAS_NONE = 0; //!< GDC_ESupportAreaMode: NONE, WHITELIST, BLACKLIST
 	protected static const int AREAS_WHITELIST = 1;
+	protected static const string RL_GAME_MODE = "PS_GameModeCoop";
+	protected static const string SPAWNER = "TILW_PrefabSpawnerEntity";
+	protected static const string CREW_GROUP = "TILW_CrewGroup";
+	protected static const string EDIT_TICKETS = "TILW_EditRespawnTicketsInstruction";
 
 	protected GDC_MMCheckContext m_Context;
 	protected GDC_MMCheckReport m_Report;
@@ -62,9 +66,6 @@ class GDC_MMCheckBlockSettings : GDC_MMCheckBlock
 			{
 				IEntityComponentSource component = entity.GetComponent(i);
 				string componentClass = component.GetClassName();
-				if (tilw && GDC_MMCheckContext.Inherits(componentClass, VEHICLE_CREW))
-					m_Report.Add("4.2", entity);
-
 				if (!gdc)
 					continue;
 
@@ -78,6 +79,139 @@ class GDC_MMCheckBlockSettings : GDC_MMCheckBlock
 					CheckArtillery(entity, component);
 			}
 		}
+
+		if (tilw)
+			CheckTilwUnderLobby();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! 4.11 and 4.12: TILW features that depend on the Reforger Lobby game mode
+	protected void CheckTilwUnderLobby()
+	{
+		array<IEntitySource> gameModes = {};
+		foreach (IEntitySource entity : m_Context.m_aEntities)
+		{
+			if (GDC_MMCheckContext.Inherits(entity.GetClassName(), RL_GAME_MODE))
+				gameModes.Insert(entity);
+		}
+
+		if (gameModes.IsEmpty())
+			return;
+
+		// factions the game modes declare in Faction Respawn Count
+		set<string> declared = new set<string>();
+		foreach (IEntitySource gameMode : gameModes)
+		{
+			BaseContainerList counts = gameMode.GetObjectArray("m_aFactionRespawnCount");
+			for (int i = 0, count = CountOf(counts); i < count; i++)
+			{
+				BaseContainer entry = counts.Get(i);
+				string key;
+				if (entry && entry.Get("m_sFactionKey", key) && !key.IsEmpty())
+					declared.Insert(key);
+			}
+		}
+
+		foreach (IEntitySource entity : m_Context.m_aEntities)
+		{
+			string className = entity.GetClassName();
+			if (GDC_MMCheckContext.Inherits(className, SPAWNER))
+				CheckPregameCrew(entity);
+
+			array<BaseContainer> found = {};
+			FindObjects(entity, EDIT_TICKETS, found);
+			set<string> reported = new set<string>();
+			foreach (BaseContainer instruction : found)
+			{
+				string faction;
+				instruction.Get("m_factionKey", faction);
+				if (!faction.IsEmpty() && !declared.Contains(faction) && !reported.Contains(faction))
+				{
+					reported.Insert(faction);
+					m_Report.Add("4.12", entity, "m_factionKey", faction);
+				}
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! 4.11: a pregame spawner whose vehicle crew has waypoints
+	protected void CheckPregameCrew(IEntitySource spawner)
+	{
+		bool pregame;
+		spawner.Get("m_pregameSpawn", pregame);
+		if (!pregame)
+			return;
+
+		array<BaseContainer> groups = {};
+		FindObjects(spawner, CREW_GROUP, groups);
+		array<string> waypoints = {};
+		foreach (BaseContainer group : groups)
+		{
+			array<string> names = {};
+			group.Get("m_waypointNames", names);
+			foreach (string name : names)
+			{
+				waypoints.Insert(name);
+			}
+		}
+
+		if (!waypoints.IsEmpty())
+			m_Report.Add("4.11", spawner, "m_pregameSpawn", string.Join(", ", waypoints, true));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Objects of a class (or inheriting) held by a container, at any depth (objects, object arrays, components)
+	protected static void FindObjects(BaseContainer container, string className, notnull array<BaseContainer> found)
+	{
+		for (int i = 0, count = container.GetNumVars(); i < count; i++)
+		{
+			string name = container.GetVarName(i);
+			DataVarType type = container.GetDataVarType(i);
+			if (type == DataVarType.OBJECT)
+			{
+				BaseContainer child = container.GetObject(name);
+				if (child)
+					AddObjects(child, className, found);
+			}
+			else if (type == DataVarType.OBJECT_ARRAY && name != "components")
+			{
+				BaseContainerList children = container.GetObjectArray(name);
+				for (int c = 0, childCount = CountOf(children); c < childCount; c++)
+				{
+					BaseContainer element = children.Get(c);
+					if (element)
+						AddObjects(element, className, found);
+				}
+			}
+		}
+
+		IEntitySource entity = container.ToEntitySource();
+		if (!entity)
+			return;
+
+		for (int i = 0, count = entity.GetComponentCount(); i < count; i++)
+		{
+			AddObjects(entity.GetComponent(i), className, found);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void AddObjects(BaseContainer container, string className, notnull array<BaseContainer> found)
+	{
+		if (GDC_MMCheckContext.Inherits(container.GetClassName(), className))
+			found.Insert(container);
+
+		FindObjects(container, className, found);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static int CountOf(BaseContainerList list)
+	{
+		if (!list)
+			return 0;
+
+		return list.Count();
 	}
 
 	//------------------------------------------------------------------------------------------------

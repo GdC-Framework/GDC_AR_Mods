@@ -22,13 +22,6 @@ PK_EntityDeleter D_WrongGuid {
 SCR_AIGroup {
  coords 2108 56.375 2100
 }
-Vehicle V_Crew : "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et" {
- components {
-  TILW_VehicleCrewComponent "{6C0A11E0C4EC5401}" {
-  }
- }
- coords 2110 39 2110
-}
 SCR_DestructibleEntity : "{E9146AD559A299BB}Prefabs/Structures/Forest/BarkBeetleTrap_E_01.et" {
  coords 2120 39 2120
  {
@@ -89,15 +82,15 @@ GenericEntity T_Artillery {
 TILW_MissionFrameworkEntity TILW_MF_A : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
  coords 2180 39.438 2180
  m_missionEvents {
-  TILW_MissionEvent "{6C0A11E0C4EC570B}" {
+  TILW_MissionEvent "{6C0A11E0C4EC570D}" {
    m_name "E_NoCondition"
   }
-  TILW_MissionEvent "{6C0A11E0C4EC570D}" {
+  TILW_MissionEvent "{6C0A11E0C4EC570F}" {
    m_name "E_EmptyAnd"
-   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC570C}" {
+   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC570E}" {
    }
   }
-  TILW_MissionEvent "{6C0A11E0C4EC5713}" {
+  TILW_MissionEvent "{6C0A11E0C4EC5715}" {
    m_name "E_Flags"
    m_instructions {
     TILW_RunEventsInstruction "{6C0A11E0C4EC5701}" {
@@ -142,62 +135,68 @@ TILW_MissionFrameworkEntity TILW_MF_A : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Missi
     }
     TILW_EndGameInstruction "{6C0A11E0C4EC570A}" {
     }
+    TILW_EditRespawnTicketsInstruction "{6C0A11E0C4EC570B}" {
+     m_factionKey "USSR"
+    }
+    TILW_EditRespawnTicketsInstruction "{6C0A11E0C4EC570C}" {
+     m_factionKey "US"
+    }
    }
-   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC5712}" {
+   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC5714}" {
     m_operands {
-     TILW_LiteralTerm "{6C0A11E0C4EC570E}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC5710}" {
       m_flagName "Never_GDCTest"
      }
-     TILW_LiteralTerm "{6C0A11E0C4EC570F}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC5711}" {
       m_flagName "F_GDCTest"
      }
-     TILW_LiteralTerm "{6C0A11E0C4EC5710}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC5712}" {
       m_flagName "Dmg_GDCTest"
      }
-     TILW_LiteralTerm "{6C0A11E0C4EC5711}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC5713}" {
       m_flagName "M_Meta_GDCTest"
      }
     }
    }
   }
-  TILW_MissionEvent "{6C0A11E0C4EC5716}" {
+  TILW_MissionEvent "{6C0A11E0C4EC5718}" {
    m_name "E_RunOnly"
-   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC5715}" {
+   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC5717}" {
     m_operands {
-     TILW_LiteralTerm "{6C0A11E0C4EC5714}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC5716}" {
       m_flagName "NoFlag_GDCTest"
      }
     }
    }
   }
-  TILW_MissionEvent "{6C0A11E0C4EC5719}" {
+  TILW_MissionEvent "{6C0A11E0C4EC571B}" {
    m_name "E_Dup"
-   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC5718}" {
+   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC571A}" {
     m_operands {
-     TILW_LiteralTerm "{6C0A11E0C4EC5717}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC5719}" {
       m_flagName "F_GDCTest"
      }
     }
    }
   }
-  TILW_MissionEvent "{6C0A11E0C4EC571C}" {
+  TILW_MissionEvent "{6C0A11E0C4EC571E}" {
    m_name "E_Dup"
-   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC571B}" {
+   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC571D}" {
     m_operands {
-     TILW_LiteralTerm "{6C0A11E0C4EC571A}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC571C}" {
       m_flagName "F_GDCTest"
      }
     }
    }
   }
-  TILW_MissionEvent "{6C0A11E0C4EC5720}" {
+  TILW_MissionEvent "{6C0A11E0C4EC5722}" {
    m_name "E_Pregame"
-   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC571F}" {
+   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC5721}" {
     m_operands {
-     TILW_LiteralTerm "{6C0A11E0C4EC571D}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC571F}" {
       m_flagName "F_GDCTest"
      }
-     TILW_LiteralTerm "{6C0A11E0C4EC571E}" {
+     TILW_LiteralTerm "{6C0A11E0C4EC5720}" {
       m_flagName "R_GDCTest"
      }
     }
@@ -206,18 +205,18 @@ TILW_MissionFrameworkEntity TILW_MF_A : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Missi
   }
  }
  m_metaFlags {
-  TILW_MetaFlag "{6C0A11E0C4EC5721}" {
+  TILW_MetaFlag "{6C0A11E0C4EC5723}" {
    m_flagName "M_NoDef_GDCTest"
   }
-  TILW_MetaFlag "{6C0A11E0C4EC5723}" {
+  TILW_MetaFlag "{6C0A11E0C4EC5725}" {
    m_flagName "M_Meta_GDCTest"
-   m_definition TILW_LiteralTerm "{6C0A11E0C4EC5722}" {
+   m_definition TILW_LiteralTerm "{6C0A11E0C4EC5724}" {
     m_flagName "F_GDCTest"
    }
   }
  }
  m_randomFlags {
-  TILW_RandomFlag "{6C0A11E0C4EC5724}" {
+  TILW_RandomFlag "{6C0A11E0C4EC5726}" {
    m_flagName "R_GDCTest"
   }
  }
@@ -231,5 +230,32 @@ TILW_PrefabSpawnerEntity P_Spawner {
  m_conditionFlag "Never2_GDCTest"
  m_waypointNames {
   "NoWp_GDCTest"
+ }
+}
+TILW_PrefabSpawnerEntity P_PregameCrew {
+ coords 2194 39.438 2190
+ m_prefab "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et"
+ m_pregameSpawn 1
+ m_crewConfig TILW_CrewConfig "{6C0A11E0C4EC5728}" {
+  m_crewGroups {
+   TILW_CrewGroup "{6C0A11E0C4EC5727}" {
+    m_entityName "P_PregameCrew_Crew"
+    m_waypointNames {
+     "WP_Used_GDCTest"
+    }
+   }
+  }
+ }
+}
+TILW_PrefabSpawnerEntity P_PregameStatic {
+ coords 2198 39.438 2190
+ m_prefab "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et"
+ m_pregameSpawn 1
+ m_crewConfig TILW_CrewConfig "{6C0A11E0C4EC572A}" {
+  m_crewGroups {
+   TILW_CrewGroup "{6C0A11E0C4EC5729}" {
+    m_entityName "P_PregameStatic_Crew"
+   }
+  }
  }
 }

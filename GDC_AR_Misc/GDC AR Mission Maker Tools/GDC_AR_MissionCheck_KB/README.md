@@ -13,7 +13,8 @@ The report of Check Mission, in the Log Console, gives the address of the sheet 
 | 3.1 | [No playable group](rl-playable-groups.md) | addon behaviour (RL) |
 | 3.4 | [Radio that is not a Coalition VON radio](gdc-cvon-radios.md) | GDC convention |
 | 4.1 | [TILW entity deleter without a filter](tilw-entity-deleter.md) | addon behaviour (TILW) |
-| 4.2 | [TILW vehicle crew that never spawns](tilw-vehicle-crew.md) | addon behaviour (TILW) |
+| 4.11 | [Moving TILW vehicle spawned before the game](rl-pregame-vehicle-crew.md) | addon behaviour (RL) |
+| 4.12 | [TILW tickets of an undeclared faction](tilw-undeclared-tickets.md) | addon behaviour (TILW) |
 | 5.1 | [TILW interaction placed as a child](tilw-interaction-child.md) | addon behaviour (TILW) |
 | 5.2 to 5.5 | [TILW triggers badly set](tilw-triggers.md) | addon behaviour (TILW) |
 | 5.6 to 5.14 | [TILW mission events badly set](tilw-mission-events.md) | addon behaviour (TILW) |

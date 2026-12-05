@@ -70,7 +70,7 @@ Vérifié dans le code le 04/12/2026 :
 
 ### Équipages TILW des véhicules posés dans l'éditeur (après la partie du 29/11)
 
-`TILW_VehicleCrewComponent` remarche avec GDC AR Lib 1.7.0 (`GDC_TILW_Lobby.c`, repli de `TILW_Lobby` sur le mode de jeu de base). Piège restant : loin des joueurs, l'équipage ne monte pas (IA en LOD max). Tester d'abord sur Arland si `GDC_ForceGroupActiveLODComponent` sur un groupe nommé (`m_entityName` du groupe d'équipage) suffit ; sinon, une relance de la montée. Les tireurs en `m_useIdleGroups` ont leur propre groupe.
+`TILW_VehicleCrewComponent` remarche avec GDC AR Lib 1.7.0 (`GDC_TILW_Lobby.c`, repli de `TILW_Lobby` sur le mode de jeu de base) ; la règle 4.2 de Check Mission qui l'interdisait est retirée (05/12/2026). Piège restant : loin des joueurs, l'équipage ne monte pas (IA en LOD max). Tester d'abord sur Arland si `GDC_ForceGroupActiveLODComponent` sur un groupe nommé (`m_entityName` du groupe d'équipage) suffit ; sinon, une relance de la montée. Les tireurs en `m_useIdleGroups` ont leur propre groupe.
 
 ### Tickets TILW d'une faction non déclarée
 
@@ -79,7 +79,7 @@ Sous les deux lobbies, `TILW_SetFactionTicketCount` (TILW 1.0.128, `TILW_PS_Game
 Pas signalé à Til (décision du 05/12/2026 : défaut mineur, facile à contourner). Contournement :
 
 - dire aux Mission Makers de déclarer chaque faction dont TILW change les tickets ;
-- en faire une règle de Check Mission.
+- règle 4.12 de Check Mission : faite le 05/12/2026.
 
 ## GDC Mission Maker Tools
 
@@ -105,7 +105,7 @@ Pas signalé à Til (décision du 05/12/2026 : défaut mineur, facile à contour
   - 6.11 (info) : waypoint Animation SF donné à un SlotAI de plus d'un soldat ; seul le premier est animé.
   - Écartés : l'effet de `m_bSpawnAIOnWPPos` sur les Cycles (non démontré), la lampe des IA (fiche de connaissance plutôt que règle), le facteur de perception (choix de réglage).
   - Tests : fixture `T_SF` sur Arland dans `Tools/MissionCheckTests` qui reproduit chaque piège, plus les tests unitaires en français et en anglais.
-- Règle à ajouter (demandée le 29/11/2026) : mode de jeu Reforger Lobby (`PS_GameModeCoop`) sans `SCR_HintManagerComponent`, alors que la mission envoie des messages à l'écran (`TILW_SendMessageInstruction`). Reforger Lobby et PSCore remplacent `Prefabs/MP/Modes/GameMode_Base.et` par une version sans ce composant : les messages TILW ne s'affichent alors pas, sans aucune erreur. Correctif à proposer : ajouter `SCR_HintManagerComponent "{5702B54C6CBC9D7F}" { }` à l'instance du mode de jeu (fait dans *Purée de poix*). Cas : message de repli invisible au test sur dédié du 29/11/2026.
+- Règle « mode de jeu Reforger Lobby sans `SCR_HintManagerComponent` » (demandée le 29/11/2026) : écartée le 05/12/2026, son diagnostic était faux. Reforger Lobby et PSCore ne remplacent pas `Prefabs/MP/Modes/GameMode_Base.et` : leur fichier de 9 lignes le complète (un composant ajouté), et le `SCR_HintManagerComponent` du jeu de base reste hérité (liste des composants du mode de jeu RL lue dans le Workbench). Le message de repli invisible de *Purée de poix* (29/11) venait plus probablement de son filtre de faction, retiré par le même correctif : sous RL, le code lobby de TILW, qui donne la faction des joueurs, n'était pas compilé (corrigé par GDC RL Fixes). À vérifier sur dédié avec un message filtré par faction.
 - Fausses alertes et rapports trop vagues relevés sur *Purée de poix* (29/11/2026) :
   - 5.8 et 5.13 : reconnaître les entités GDC qui lèvent un flag TILW (`GDC_FirstShotFlagEntity`, `GDC_PlayersLostFlagEntity`, `m_sFlagName`). Leurs flags sont signalés à tort comme levés par rien.
   - 5.8 et 5.13 : ignorer un flag lu avec inversion (`m_invertTerm 1`). « NON flag jamais levé » est toujours vrai : c'est une façon voulue de déclencher un événement au départ (`PDP_NEVER_SET`).
@@ -285,9 +285,9 @@ Plus tard :
 
 L'addon ne dépend d'aucun lobby (classes désignées par leur nom). À faire si l'on passe au Reforger Lobby d'origine :
 
-- Check Mission, nouvelles règles possibles, trouvées en vérifiant *ProjectMine3* le 01/12/2026 :
-  - véhicule d'IA créé avant la partie avec un équipage (`TILW_PrefabSpawner` avec `m_pregameSpawn`, ou slot du Scenario Framework, actif dès le chargement du monde) : son moteur est refusé jusqu'au début de la partie, l'équipage descend (8 BRDM dans *El Golpe Reforged*) ;
-  - groupe jouable d'un seul personnage qui porte l'objectif (le général d'*El Golpe Reforged*) : supprimé au début de la partie si personne ne le prend.
+- Check Mission, règles trouvées en vérifiant *ProjectMine3* le 01/12/2026 :
+  - véhicule d'IA créé avant la partie avec un équipage : fait le 05/12/2026, règle 4.11, pour un spawner TILW (`m_pregameSpawn`) dont l'équipage a des points de passage, le cas vérifié sur Davay (un équipage sans points de passage reste en place). Les slots du Scenario Framework actifs dès le chargement ne sont pas couverts (8 BRDM d'*El Golpe Reforged*, non vérifié) ;
+  - groupe jouable d'un seul personnage qui porte l'objectif (le général d'*El Golpe Reforged*) : supprimé au début de la partie si personne ne le prend. Non écrite : avec la valeur GDC `m_bRemoveRedundantUnits 0` (contrôlée par la règle 4.3), les places non prises restent ; ne vaut que pour une mission qui garde la valeur de RL. Abandonnée (tanin69, 05/12/2026).
 
 ### Coalition Lobby
 

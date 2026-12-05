@@ -80,7 +80,6 @@ La base de connaissance explique les règles dont la raison n'est pas évidente 
 | # | Contrôle | Ce qui est vérifié | Gravité | Origine |
 |---|---|---|---|---|
 | 4.1 | [Deleter TILW sans filtre](../GDC_AR_MissionCheck_KB/tilw-entity-deleter.fr.md) | Chaque deleter TILW a un filtre de prefabs. | avertissement | TILW |
-| 4.2 | [Équipage TILW de véhicule qui n'apparaît jamais](../GDC_AR_MissionCheck_KB/tilw-vehicle-crew.fr.md) | Aucun véhicule ne compte sur TILW_VehicleCrewComponent pour son équipage. | erreur | TILW |
 | 4.3 | Réglages différents du squelette | Les valeurs que le squelette de mission pose sur ses entités (mode de jeu, AI world) sont conservées. | avertissement | GDC |
 | 4.4 | Clé de faction inconnue | Chaque clé de faction saisie dans la mission existe parmi les factions du monde. | erreur | vanilla |
 | 4.5 | Téléportation GDC sans destination | Chaque module de téléportation a une destination qui existe. | erreur | GDC |
@@ -89,6 +88,8 @@ La base de connaissance explique les règles dont la raison n'est pas évidente 
 | 4.8 | Zones d'appui feu GDC introuvables | Les zones d'un module d'appui existent. | erreur | GDC |
 | 4.9 | Munitions d'appui feu GDC mal réglées | Un module d'appui feu a des munitions et une dispersion cohérente. | erreur | GDC |
 | 4.10 | Artillerie IA GDC mal réglée | Un composant d'artillerie IA a un mortier qui existe et des ordres de tir cohérents. | erreur | GDC |
+| 4.11 | [Véhicule TILW mobile apparu avant la partie](../GDC_AR_MissionCheck_KB/rl-pregame-vehicle-crew.fr.md) | Sous Reforger Lobby, un spawner TILW dont l'équipage de véhicule a des points de passage ne le fait pas apparaître avant la partie. | avertissement | TILW |
+| 4.12 | [Tickets TILW d'une faction non déclarée](../GDC_AR_MissionCheck_KB/tilw-undeclared-tickets.fr.md) | Chaque faction dont une instruction TILW change les tickets de réapparition est déclarée dans le Faction Respawn Count du mode de jeu. | erreur | TILW |
 
 ### 5. Logique de mission
 

@@ -46,10 +46,10 @@ FAULTY = {
     "3.2": (1, "ERROR", "G_NoFaction"), "3.3": (1, "ERROR", "G_Freq"), "3.4": (1, "ERROR", "G_NoFaction"),
     "3.5": (1, "WARNING", "G_NoFaction"), "3.6": (1, "WARNING", "G_NoFaction"), "3.7": (1, "ERROR", "G_NoFaction"),
     "3.8": (1, "WARNING", "G_NoFaction"), "3.9": (1, "WARNING", "G_NoFaction"),
-    "4.1": (1, "WARNING", "D_NoFilter"), "4.2": (1, "ERROR", "V_Crew"), "4.3": (2, "WARNING", "SCR_AIWorld"),
+    "4.1": (1, "WARNING", "D_NoFilter"), "4.3": (2, "WARNING", "SCR_AIWorld"),
     "4.4": (3, "ERROR", "G_BadFaction"), "4.5": (1, "ERROR", "T_Teleport"), "4.6": (1, "ERROR", "T_Teleport"),
     "4.7": (1, "ERROR", "T_Support"), "4.8": (1, "ERROR", "T_Support"), "4.9": (1, "ERROR", "T_Support"),
-    "4.10": (1, "ERROR", "T_Artillery"),
+    "4.10": (1, "ERROR", "T_Artillery"), "4.11": (1, "WARNING", "P_PregameCrew"), "4.12": (1, "ERROR", "TILW_MF_A"),
     "5.1": (1, "WARNING", "TILW_SetFlagInteraction"), "5.2": (1, "WARNING", "Trg_Presence"), "5.3": (1, "ERROR", "Trg_Faction"),
     "5.4": (1, "WARNING", "Trg_Faction"), "5.5": (1, "ERROR", "Trg_Presence"),
     # mission events of TILW_MF_A (event and meta flag without condition...), TILW_MF_B (second framework entity), P_Spawner
@@ -71,8 +71,7 @@ PROBES = {
 # Reforger Lobby without playable group, no TILW entity: the TILW rules must not run
 NO_PLAYABLE = {"1.3": (1, "WARNING", None), "3.1": (1, "ERROR", None)}
 # skeleton of GDC Missions, RHS not loaded (its group then has no prefab: 2.3)
-SKELETON = {"1.7": (5, "INFO", "a_Contexte"), "2.3": (1, "ERROR", None), "3.1": (1, "ERROR", None), "4.1": (1, "WARNING", None),
-            "4.2": (1, "ERROR", "Vehicle_1"), "5.1": (1, "WARNING", None)}
+SKELETON = {"1.7": (5, "INFO", "a_Contexte"), "2.3": (1, "ERROR", None), "3.1": (1, "ERROR", None), "4.1": (1, "WARNING", None), "5.1": (1, "WARNING", None)}
 # French second person singular, forbidden in texts for mission makers (vouvoiement)
 TUTOIEMENT = re.compile(r"\b(tu|toi|ton|ta|tes|te)\b|\b\w+-(toi|le|la|les)\b(?<!-la)", re.IGNORECASE)
 

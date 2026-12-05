@@ -164,6 +164,8 @@ def faulty_framework():
             "m_crewGroups", [obj(ids, "TILW_CrewGroup", ['m_entityName "Crew_GDCTest"'])]), key="m_crewConfig")]),
         obj(ids, "TILW_DeleteEntitiesInstruction", strings("m_entityNames", ["Spawned_GDCTest"])),  # named at spawn: no finding
         obj(ids, "TILW_EndGameInstruction"),  # with m_suppressGameEnd: 5.14
+        obj(ids, "TILW_EditRespawnTicketsInstruction", ['m_factionKey "USSR"']),  # not declared by the game mode: 4.12
+        obj(ids, "TILW_EditRespawnTicketsInstruction", ['m_factionKey "US"']),  # declared by PS_GameMode_Lobby1: no finding
     ]
     events = [
         event(ids, "E_NoCondition"),  # 5.6
@@ -186,7 +188,20 @@ def faulty_framework():
     second = f'TILW_MissionFrameworkEntity TILW_MF_B : "{TILW_MF}" {{\n coords 2184 39.438 2180\n}}'
     # a spawner waiting for a flag nothing sets (5.8) and aimed at a waypoint nobody holds (5.11)
     spawner = 'TILW_PrefabSpawnerEntity P_Spawner {\n coords 2190 39.438 2190\n m_conditionFlag "Never2_GDCTest"\n m_waypointNames {\n  "NoWp_GDCTest"\n }\n}'
-    return [first, second, spawner]
+    # vehicles spawned before the game: a crew with waypoints (4.11), a crew without (no finding)
+    crews = [pregame_crew(ids, name, x, waypoints) for name, x, waypoints in
+             (("P_PregameCrew", 2194, ["WP_Used_GDCTest"]), ("P_PregameStatic", 2198, []))]
+    return [first, second, spawner, *crews]
+
+
+def pregame_crew(ids, name, x, waypoints):
+    """A TILW spawner of a vehicle with its crew, spawned before the game"""
+    group = [f'm_entityName "{name}_Crew"']
+    if waypoints:
+        group += strings("m_waypointNames", waypoints)
+    crew = obj(ids, "TILW_CrewConfig", objects("m_crewGroups", [obj(ids, "TILW_CrewGroup", group)]), key="m_crewConfig")
+    body = [f"coords {x} 39.438 2190", f'm_prefab "{S105}"', "m_pregameSpawn 1", *crew]
+    return "\n".join([f"TILW_PrefabSpawnerEntity {name} {{", *[" " + line for line in body], "}"])
 
 
 def prefab_ref(name):
@@ -247,7 +262,7 @@ AI_WORLD_WITH_NAVMESHES = f'''SCR_AIWorld : "{AI_WORLD_ARLAND}" {{
 }}
 '''
 
-# game mode with the values of the mission skeleton (rule 4.2)
+# game mode with the values of the mission skeleton (rule 4.3)
 GAME_MODE_SKELETON = (f'PS_GameModeCoop PS_GameMode_Lobby1 : "{GAME_MODE_RL}" {{\n coords 2052 39.438 2048\n m_bTeamSwitch 1\n'
                       " m_bPublicCommandBriefing 1\n m_bRemoveSquadMarkers 1\n m_iFreezeTime 0\n m_bDisableGarbageSystem 1\n"
                       " m_bDisableArmaVision 0\n m_iHardFreezeTime 0\n m_bStageTimerEnabled 0\n m_bRemoveRedundantUnits 0\n"
@@ -331,10 +346,12 @@ def main():
 
     # ---- T_Faulty: one planted case per rule
     world("T_Faulty", {
-        # 1.4 x3 (base AI world: no navmesh file), 4.2 (AI limit 30 instead of 128, and the game mode values),
+        # 1.4 x3 (base AI world: no navmesh file), 4.3 (AI limit 30 instead of 128, and the game mode values),
         # 1.2 x2 (two game modes), 1.3 (no PerceptionManager)
         "default": f'SCR_AIWorld : "{AI_WORLD}" {{\n coords 2048 39.438 2048\n "Active AI limit" 30\n}}\n'
-        + f'PS_GameModeCoop PS_GameMode_Lobby1 : "{GAME_MODE_RL}" {{\n coords 2052 39.438 2048\n}}\n'
+        # Lobby1 declares US only: 4.12 for USSR
+        + f'PS_GameModeCoop PS_GameMode_Lobby1 : "{GAME_MODE_RL}" {{\n coords 2052 39.438 2048\n'
+        ' m_aFactionRespawnCount {\n  PS_FactionRespawnCount "{6C0A11E0C4EC5405}" {\n   m_sFactionKey "US"\n  }\n }\n}\n'
         + f'PS_GameModeCoop PS_GameMode_Lobby2 : "{GAME_MODE_RL}" {{\n coords 2056 39.438 2048\n}}\n',
         # no "systems" layer: 1.1 (the TILW framework entities are in build/decor, with the mission event traps)
         # 1.7 (skeleton hint kept), 1.6 (empty), 1.5 (the three other sections)
@@ -350,7 +367,6 @@ def main():
             'PK_EntityDeleter D_Proxy {\n coords 2104 39.438 2100\n m_prefabFilterList {\n  "{6C0A11E0C4EC59F3}PrefabLibrary/MM Forces/GDC_CheckTests/Proxy.et"\n }\n}',
             f'PK_EntityDeleter D_WrongGuid {{\n coords 2106 39.438 2100\n m_prefabFilterList {{\n  "{{6C0A11E0C4EC59F4}}{AI_WORLD.split("}")[1]}"\n }}\n}}',
             "SCR_AIGroup {\n coords 2108 56.375 2100\n}",
-            f'Vehicle V_Crew : "{S105}" {{\n components {{\n  TILW_VehicleCrewComponent "{{6C0A11E0C4EC5401}}" {{\n  }}\n }}\n coords 2110 39 2110\n}}',
             f'SCR_DestructibleEntity : "{BEETLE_TRAP}" {{\n coords 2120 39 2120\n {{\n  GenericEntity : "{TILW_INTERACTION}" {{\n   coords 0 0 0\n  }}\n }}\n}}',
             'GenericEntity T_Teleport {\n components {\n  GDC_TeleportModuleComponent "{6C0A11E0C4EC5402}" {\n   m_eMode ALL_PLAYERS\n   m_eMinRankRequired CAPTAIN\n  }\n }\n coords 2130 39.438 2130\n}',
             'TILW_PresenceTriggerEntity Trg_Presence {\n coords 2140 39.438 2140\n m_entityNames {\n  "Nobody_GDCTest"\n }\n}',
