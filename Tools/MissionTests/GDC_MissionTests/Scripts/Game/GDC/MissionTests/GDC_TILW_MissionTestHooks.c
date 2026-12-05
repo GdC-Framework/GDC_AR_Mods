@@ -16,22 +16,3 @@ modded class TILW_BaseTriggerEntity
 		return true;
 	}
 }
-
-//! The Tilw scenario checks what TILW does by itself at the game start: GDC AR Lib's own recheck
-//! (GDC_TILW_MissionFrameworkEntity_GameStart.c) is switched off for it.
-modded class TILW_MissionFrameworkEntity
-{
-	//------------------------------------------------------------------------------------------------
-	override protected void GDC_WaitForGameStart()
-	{
-		string missionName;
-		if (System.GetCLIParam("gdcTest", missionName) && missionName == "Tilw")
-		{
-			GetGame().GetCallqueue().Remove(GDC_WaitForGameStart);
-			Print("[GDC_MissionTest] INFO GDC AR Lib game start recheck switched off for the Tilw scenario");
-			return;
-		}
-
-		super.GDC_WaitForGameStart();
-	}
-}

@@ -56,6 +56,11 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
+### 1.7.0 - non publiée
+
+- FIXED: TILW features that wait for the lobby work again under Reforger Lobby: vehicle crews (TILW_VehicleCrewComponent), prefab spawners without pregame spawn at the game start, mission events are rechecked at the game start, and the clock goes back to the mission start time. TILW's lobby code was compiled out (original Reforger Lobby, or TILW loaded before Reforger Lobby Community); the library now gives TILW the base game mode instead, whatever the lobby. Lobby tickets stay unavailable.
+- REMOVED: the 1.5.1 game start recheck, now done by TILW itself.
+
 ### 1.6.0 - 2026-12-01
 
 - REMOVED: dependencies on Reforger Lobby Community and PSCore. The library does not use them and now works with any lobby. Nothing changes for GDC missions: the lobby is part of the modset.
