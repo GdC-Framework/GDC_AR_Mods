@@ -11,11 +11,11 @@ Travaux à faire sur les mods et les missions, sans ordre de priorité imposé. 
 
 ### Réduire les dépendances de l'addon
 
-`addon.gproj` déclare TILW et Coalition VON : toute mission qui charge GDC AR Lib entraîne ces mods, même si elle n'utilise pas les fonctions concernées. Reforger Lobby Community et PSCore ont été retirés le 01/12/2026 : aucune référence `PS_` ni ressource de ces mods dans la bibliothèque. GDC Check Mission Tests, dont les mondes de test utilisent `PS_GameModeCoop`, les déclare maintenant lui-même. Publié en 1.6.0.
+`addon.gproj` déclare TILW et Coalition VON : toute mission qui charge GDC AR Lib entraîne ces mods, même si elle n'utilise pas les fonctions concernées. Plus aucun lobby depuis la 1.6.0.
 
 | Mod | Origine relevée dans le code |
 |---|---|
-| TILW | `GDC_ArtilleryFireSupportComponent` (module d'artillerie IA) : déclenchement par flag de mission ; `GDC_TILW_MissionFrameworkEntity_GameStart` (relance des conditions au début de la partie) |
+| TILW | `GDC_ArtilleryFireSupportComponent` (module d'artillerie IA) : déclenchement par flag de mission ; `GDC_TILW_Lobby` (repli de `TILW_Lobby` sur le mode de jeu de base) |
 | Coalition VON | `GDC_SCR_GroupsManagerComponent_SlotRadios` (radios par slot) |
 
 ### Appui feu
@@ -53,17 +53,28 @@ Repli sans prefab : `m_bManpackNeedsRadioBackpack` à 0 sur `CVON_VONGameModeCom
 
 Remplacer `m_bDisableNotifications` de Reforger Lobby, qui bloque toutes les notifications des joueurs vivants sauf les pings GM (400-499), dont les constantes ACE. Cette cause reste à confirmer en jeu : passer le réglage à 0 et faire prendre le pouls par un joueur non admin.
 
+Vérifié dans le code le 04/12/2026 :
+
+- Le filtre (`PS_M_SCR_NotificationsComponent.c`) est le même dans les deux lobbies. Seul le réglage qui l'active change : `m_bDisableNotifications` dans Community, séparé de `m_bDisableChat` ; dans le Reforger Lobby d'origine, `m_bDisableChat` seul coupe à la fois le chat et les notifications.
+- ACE Medical ajoute ses résultats d'examen (`ACE_MEDICAL_PULSE_RESULT`, `ACE_MEDICAL_BLOOD_PRESSURE_RESULT`, `ACE_MEDICAL_BREATHING_RESULT`, `ACE_MEDICAL_SPO2_RESULT`) à `ENotification` sans numéro fixé. Ils tombent donc après les valeurs vanilla, hors de 400-499, et le filtre les bloque. Un admin les voit quand même : faire le test avec un joueur non admin.
+- Sous le Reforger Lobby d'origine, on ne peut donc pas couper le chat sans couper les résultats ACE. Ne pas régler `m_bDisableChat` à 1, ni dans les missions ni dans un prefab GDC. Un filtre GDC qui ne masque qu'une liste est la seule façon de couper le chat (ou certaines notifications) sans casser ACE.
+- Missions concernées aujourd'hui : *La course à la potion magique* (Mine) et *Olives & Dates* (Skip) règlent `m_bDisableNotifications 1`. Sous Community, leurs médecins ne verraient pas le pouls ; sous le Reforger Lobby d'origine, le réglage est ignoré (ACE fonctionne, chat ouvert). Aucune mission du dépôt ne règle l'un ou l'autre.
+
 - D'abord, regarder en jeu ce qui s'affiche avec ce réglage à 0. `PS_GameMode_Lobby.et` règle déjà `m_iKillFeedType` à `DISABLED`, et `SCR_NotificationSenderComponent` peut couper les départs (`m_bShowPlayerLeftNotification`) : le filtre n'est peut-être plus nécessaire, ou seulement pour le reste (arrivées, factions, messages du GM).
 - Si le filtre reste utile, ajouter un prefab à poser dans la mission : présent, il active le filtre ; absent, rien ne change.
 - Lister les notifications masquées dans un fichier de configuration (`.conf`) : un fichier par défaut dans GDC AR Lib, remplaçable par mission. Le filtre ne bloque que ce qui est listé, donc les notifications des mods passent par défaut. `Configs/Notifications/Notifications.conf` ne convient pas : il ne décrit que l'affichage et n'a pas de champ pour masquer.
-- Ne pas dépendre de Reforger Lobby. Toute mission qui utilise le filtre doit garder `m_bDisableNotifications` à 0, à indiquer dans la documentation.
+- Ne pas dépendre de Reforger Lobby. Toute mission qui utilise le filtre doit garder `m_bDisableNotifications` (Community) ou `m_bDisableChat` (Reforger Lobby d'origine) à 0, à indiquer dans la documentation.
 - Laisser tout voir aux admins et aux joueurs morts ou spectateurs, avec une détection vanilla à vérifier au lobby, au briefing et en spectateur.
 - Décider du sort des messages du GM (700 et plus) et de `PLAYER_TELEPORTED_SELF` (117) avec le module `GDC_Teleport`.
 - Tester sur serveur dédié avec un client non admin.
 
 ### Équipages TILW des véhicules posés dans l'éditeur (après la partie du 29/11)
 
-`TILW_VehicleCrewComponent` ne fait rien sous Reforger Lobby : son `Init()` s'arrête sur `TILW_Lobby.GetGameMode()` null (code de lobby de TILW désactivé, cf. Murabat et son contournement `TILW_PrefabSpawner`). Piste : `modded class` dans GDC AR Lib qui lit l'état du jeu vanilla et appelle `GameStateChange` (tout de suite si `m_pregameSpawn`, sinon au passage en GAME). Piège : loin des joueurs, l'équipage ne monte pas (IA en LOD max). Tester d'abord sur Arland si `GDC_ForceGroupActiveLODComponent` sur un groupe nommé (`m_entityName` du groupe d'équipage) suffit ; sinon, une relance de la montée. Les tireurs en `m_useIdleGroups` ont leur propre groupe.
+`TILW_VehicleCrewComponent` remarche avec GDC AR Lib 1.7.0 (`GDC_TILW_Lobby.c`, repli de `TILW_Lobby` sur le mode de jeu de base). Piège restant : loin des joueurs, l'équipage ne monte pas (IA en LOD max). Tester d'abord sur Arland si `GDC_ForceGroupActiveLODComponent` sur un groupe nommé (`m_entityName` du groupe d'équipage) suffit ; sinon, une relance de la montée. Les tireurs en `m_useIdleGroups` ont leur propre groupe.
+
+### Fonctions de lobby de TILW encore indisponibles
+
+GDC AR Lib 1.7.0 ne remplace que `TILW_Lobby.GetGameMode()` et `GetOnGameStateChange()`. Les autres fonctions de `TILW_Lobby` restent vides sous le RL d'origine : faction d'un joueur, places non jouées, `RemoveOpenSlots`, `RespawnDeadPlayers`, marqueurs par faction, tickets (l'instruction lit 0 et n'écrit rien). Non nécessaires chez GDC pour l'instant ; si un jour il en faut une, la remplacer de la même façon, en lisant les slots du RL. Le correctif équivalent pour Til reste dans le clone `C:\Dev\Enfusion\tilw-mission-framework` (non commité), s'il le demande un jour (échange du 05/12/2026 : il ne vise pas le RL d'origine).
 
 ## GDC Mission Maker Tools
 
@@ -149,44 +160,78 @@ Suite :
 
 ## Migration vers le Reforger Lobby d'origine
 
+Pourquoi : Reforger Lobby Community (Wayward_S0n) est figé depuis sa 1.8.23 du 29/08/2026, sans code publié, avec deux failles (tout client peut obtenir l'identifiant d'un autre joueur ; tout joueur ayant un rôle peut en expulser un autre). Le Reforger Lobby d'origine (Seskel) est actif, a corrigé ces failles, et publie son code avec un peu de retard sur la branche `RamboKZ` de [JiraF4/PlayableSelector](https://github.com/JiraF4/PlayableSelector). Les deux dépendent de PSCore, dont `PS_Notify.c` couvre l'écran de 11 joueurs écrits en dur.
+
 ### Décisions (01/12/2026)
 
 - Cible : le Reforger Lobby d'origine (5EAF2B0473DB5A99). Coalition Lobby est remis à plus tard : il demande une étude plus approfondie.
-- Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : ni GDC Core ni GDC AR Lib ne l'apportent. Il est listé à la main dans la config de serveur de chaque mission Reforger Lobby, avec **PSCore, les deux avec une version fixée**, comme une paire : PSCore sort avec chaque version de RL (PSCore 1.6.13 une minute après RL 1.6.119, le 30/11). Place : juste après GDC Core (GDC Core → PSCore → lobby → GDC AR Lib → GDC Equipment → GDC RL-CVON).
+- Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : ni GDC Core ni GDC AR Lib ne l'apportent. Il est listé à la main dans la config de serveur de chaque mission Reforger Lobby, avec **PSCore, les deux avec une version fixée**, comme une paire : PSCore sort avec chaque version de RL. Place : juste après GDC Core (GDC Core → PSCore → lobby → GDC AR Lib → GDC Equipment).
 - Montée de version : validée lors de la supervision des mods.
 
-Plan :
+### Plan
 
-0. Cadrage : fait (décisions ci-dessus).
-1. Rendre le modset indépendant de Community :
-   - GDC AR Lib : fait (1.6.0).
-   - GDC Core 2.7.0 : fait (02/12/2026). Il inscrit les joueurs dans CVON à la place du pont, et peut tourner avec lui (voir « Étape 2 : voix »).
-   - Outils de test : faits (02/12/2026). `GDC_MissionTests` ne dépend plus d'aucun lobby ; `run_mission_test.ps1 -Lobby RL|Community` (RL par défaut) ; le scénario `Voice` remplace `RLCVON` (12/12 sous RL et sous Community). GDC Check Mission Tests est passé à RL (340/340 le 03/12/2026, avec GDC RL Fixes).
-   - Check Mission : voir « GDC Mission Maker Tools et la migration ».
-2. Voix : ne plus charger le pont CVON sous RL (voir « Étape 2 : voix » ci-dessous). Pour que les morts entendent les vivants : hook `CanHearWhileDead` ajouté à CVON 3.2.6 et surchargé dans GDC Core 2.8.0 (voir « Les morts n'entendent personne ») ; GDC Core 2.8.0 doit être publié avant la bascule du serveur. Le pont reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0). Réglages par défaut du lobby et blocage des moteurs avant la partie : dans un addon qui dépend de RL (GDC Core ne peut pas les porter), si l'étape 3 le justifie.
-3. Inventaire des écarts mission par mission, GDC Missions d'abord.
-4. Corrections dans les missions de ce que l'adaptateur ne règle pas ; dans leur `addons.json`, la paire PSCore + RL remplace le pont.
+1. Modset indépendant de Community : fait (GDC AR Lib 1.6.0 et 1.7.0, GDC Core 2.7.0 et 2.8.0, outils de test). Reste Check Mission : voir « GDC Mission Maker Tools et la migration ».
+2. Voix : fait dans le dépôt, à vérifier avec des joueurs (voir « Voix » ci-dessous). Le pont GDC RL-CVON n'est plus chargé sous RL ; il reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0).
+3. Inventaire des écarts mission par mission : fait, décisions en attente (voir « Étape 3 »).
+4. Corrections dans les missions ; dans leur `addons.json`, la paire PSCore + RL remplace le pont.
 5. Tests : MissionTests avec RL, puis session joueurs sur le serveur de test.
 6. Bascule du serveur (admins), message aux Mission Makers hors dépôt qui déclarent RLC (et, pour tous, charger GDC RL Fixes avec RL dans le Workbench), config Community gardée pour revenir en arrière.
 
-Suite immédiate :
+Déjà vérifié sous RL 1.6.121 (`Tools/MissionTests`, `-Lobby RL`) : `Voice` 13/13, `Support` 78/78, `Teleport`, `Tilw` 14/14, Check Mission Tests 340/340.
 
-- Fait (03/12/2026) : CVON 3.2.6, RL 1.6.121 et PSCore 1.6.13 copiés dans les addons du Workbench, avec la supervision ; RL et PSCore y entrent (`extra` dans `Tools/ModSync/supervision/config.json`). Sous RL 1.6.121 et CVON 3.2.6, le scénario `Voice` passe (12/12). La paire à fixer dans les missions est désormais RL 1.6.121 + PSCore 1.6.13, sauf version plus récente à l'étape 4.
-- Fait (03/12/2026) : appui feu vérifié sous RL 1.6.121, 78/78, dont les marqueurs réservés à une faction (RL 1.6.120 a réécrit leur envoi). L'ancien lanceur `run_support_autotest.ps1` bloquait sous RL : son monde avait le mode de jeu `GameMode_Plain`, et avec RL chargé le premier client s'y figeait à l'arrivée du second (cause exacte non cherchée : nos missions ont toujours le mode de jeu du lobby). Le monde a désormais le mode de jeu du lobby et deux slots USSR, et le test passe par `run_mission_test.ps1 -Mission Support` (scénario `Support`, l'un ou l'autre lobby) ; l'ancien lanceur est supprimé.
-- Fait (03/12/2026) : téléportation vérifiée de la même façon sous RL 1.6.121 et sous Community (premier joueur 10/10, second 7/7, serveur 1/1). Son monde `GDC_Teleport_AutoTest.ent` a le mode de jeu du lobby, le test passe par `run_mission_test.ps1 -Mission Teleport`, et `run_teleport_autotest.ps1` est supprimé. Les entités de test de GDC AR Lib attendent désormais le début de la partie : Community donne un corps au joueur dès le lobby.
-- GDC Core 2.8.0 : fait dans le dépôt (03/12/2026), à publier. Surcharge de `CanHearWhileDead` (exige CVON 3.2.6 ou plus, aucune config du dépôt ne fixe de version de CVON). Le scénario `Voice` le vérifie : 13/13 sous RL (gains du mort d'environ 0,61) et sous Community.
-- Fait (03/12/2026) : tests de Check Mission sous RL, 340/340. Ils butaient sur un défaut de RL dans le World Editor : tout groupe avec « Set all characters playable » coché (nos prefabs `Group_*_P.et`, 53 fichiers de missions) provoque un « NULL pointer » dans `PS_M_SCR_AIGroup.c:22` à l'ouverture du monde, et ses soldats n'apparaissent pas dans l'éditeur. En jeu, rien. Défaut ancien (code de RL inchangé depuis 2024), corrigé dans Community seulement. Signalé : [RL #78](https://github.com/JiraF4/PlayableSelector/issues/78). Contournement : nouvel addon GDC RL Fixes (`GDC_AR_ModPack/GDC_RL_Fixes`, dépend de RL), chargé par les deux outils de test.
-- GDC RL Fixes : à publier, puis dire aux Mission Makers de le cocher avec RL dans « Open with Addons » (les missions ne déclarent pas leurs mods). Inutile dans les listes des serveurs. Le retirer quand RL #78 sera corrigé.
+### À faire avant la bascule
+
+- Publier GDC Core 2.8.0 (exige CVON 3.2.6 ou plus ; aucune config du dépôt ne fixe de version de CVON) et GDC AR Lib 1.7.0 (repli TILW).
+- Publier GDC RL Fixes (`GDC_AR_ModPack/GDC_RL_Fixes`, contourne [RL #78](https://github.com/JiraF4/PlayableSelector/issues/78) : « NULL pointer » dans le World Editor pour les groupes « Set all characters playable »), puis dire aux Mission Makers de le cocher avec RL dans « Open with Addons ». Inutile dans les listes des serveurs. Le retirer quand RL #78 sera corrigé.
+- Paire à fixer dans les missions : RL 1.6.121 + PSCore 1.6.13, sauf version plus récente à l'étape 4.
 - Vérifier sur le serveur dédié local qu'une dépendance listée avec une version l'emporte sur la dernière version.
-- Les 21 `addons.json` de nos missions gardent le lobby apporté par le pont (GDC AR Lib ne l'apporte plus depuis sa 1.6.0) : ils recevront la paire PSCore + RL, avec leur version, lors de la mise à jour de chaque mission (étape 4). Une config de serveur qui charge GDC AR Lib sans le pont n'a plus de lobby : à vérifier avec les admins.
+- Les 21 `addons.json` de nos missions gardent le lobby apporté par le pont : ils recevront la paire PSCore + RL lors de la mise à jour de chaque mission (étape 4). Une config de serveur qui charge GDC AR Lib sans le pont n'a plus de lobby : à vérifier avec les admins.
+- Changer les dépendances de GDC RL-CVON si on le garde, et la liste `mods` des configs serveur.
 
-### Étape 2 : voix (analyse du 01/12/2026)
+### Étape 3 : écarts entre les deux lobbies (inventaire du 04/12/2026)
 
-Avec Community, chaque joueur gardait un corps pendant le lobby et le briefing : CVON portait toute la voix, et le pont faisait passer les salons de Community dans CVON. Le lobby d'origine a supprimé ces corps (1.6.105) : sans personnage vivant (lobby, briefing, mort), un joueur parle par un proxy, avec la voix du jeu (`PS_MenuVoN`, `PS_VoNRoomsManager`). CVON ne transmet que pour un personnage vivant (`ActivateCVON`), et ne fait rien sans personnage : il ne peut pas porter la voix du lobby, quel que soit le pont. Avant la partie, le joueur ne contrôle rien : il ne prend son personnage qu'au passage en GAME (`ApplyPlayable`), et le proxy de voix est une entité à part qu'il ne contrôle pas. La sonde du 02/12 sur les morts (plus bas) ne change donc rien au lobby ni au briefing.
+Fait par lecture des calques, sans Workbench : pour chaque mission, valeurs effectives du mode de jeu sous RL 1.6.121 et sous Community 1.8.23 (mission, puis prefab, puis script du lobby), groupes jouables, apparitions TILW, équipages TILW, composants du mode de jeu. Script : `scan_missions.py`, laissé dans le scratchpad de la session (temporaire) ; à reprendre dans `Tools/` s'il faut le relancer.
 
-Un mort, lui, garde un personnage. RL ne supprime pas son cadavre : sans réapparition, `SwitchToInitialEntity` libère son slot et ouvre la caméra spectateur, mais le joueur contrôle toujours son cadavre (le moteur ne sait pas mettre le contrôle à nul). Seuls les personnages des slots non pris ou fermés par un admin sont supprimés (`RemoveRedundantUnits`). Pour CVON, le mort reste donc dans le salon CVON, et CVON place son écoute à la caméra dès qu'elle quitte le corps (`IsCameraDetachedFromBody`). Mais CVON coupe tout le son d'un auditeur dont le personnage est mort (voir « Les morts n'entendent personne » plus bas) : le mort n'entend pas les vivants, et ne peut pas leur parler.
+Périmètre (toutes les missions qui chargent Community) :
 
-Les deux systèmes se passent donc le relais :
+- Les nôtres, 24 : elles chargent Community par GDC RL-CVON (aucune liste ne le nomme), Davay et *Purée de poix* compris.
+  - Avec fiche de mission (21) : Easy Csorgy, Entre Deux, Baie des pochons I à VI, ZFR 1 et 2, ZPR 1, 2, 3, 3b et 4, Marsoc 01, Murabat, RTB, *Purée de poix*, et deux missions rangées dans `_Tests` : *C'est plus grave* et *Simply City*.
+  - Sans fiche, donc non lançables telles quelles (3) : Ca Flume, Gulf Coast 06b, Davay.
+  - Hors périmètre : les fiches de test `Mission_01` et `tmp_01` ; *Appuie sur échap* (liste serveur restée, monde supprimé de la copie de travail) ; Pizza Regina et les deux addons Zimnitrita (pas de mode de jeu du lobby).
+- Mine, 4 : *El Golpe Reforged* et *La Vallée Du Blanchir* (ProjectMine3), *La course à la potion magique* (ProjectMineWTF), *Operation Stoverloard* (ProjectMineWW2).
+- Skip, 1 : *Olives & Dates* (SKM_MissionMaking).
+
+Résultats :
+
+- Les 29 missions ont le même profil : aucune ne règle un paramètre propre à RL, aucune ne modifie un composant propre au prefab Community. Les écarts viennent tous des valeurs par défaut du prefab `PS_GameMode_Lobby.et` de RL et de son script :
+
+  | Comportement | Community | RL |
+  |---|---|---|
+  | Gel dur au départ (`m_iHardFreezeTime`) : joueurs immobiles, véhicules figés, dégâts et horloge suspendus | aucun | 10 s |
+  | Passage automatique du briefing au jeu (`m_bStageTimerEnabled`, `m_iStageBriefingTime`) | jamais | après 10 min |
+  | Places non prises à la fin du gel (`m_bRemoveRedundantUnits`) | laissées | supprimées |
+  | Menu de groupe vanilla (`m_bDisableVanillaGroupMenu`) | disponible | désactivé (plus de couleurs CSI pour les chefs) |
+  | Tir interdit pendant le gel (`m_bFreezeTimeShootingForbiden`) | non | oui |
+
+- Propriétés propres à Community, ignorées par RL : `m_bEnableSpectatorLocalVoice` (ZPR 1, 2, 3 et les 8 missions au prefab TILW `PS_GameMode_Lobby_GC`), sans effet chez GDC (voix des morts par CVON et GDC Core 2.8.0) ; `m_bDisableNotifications` (Mine et Skip, voir « Filtre de notifications »).
+- Les addons de Mine et de Skip **déclarent Community en dépendance** : ils l'ajoutent à toute liste de mods, donc les deux lobbies seraient chargés ensemble. Leurs missions ne passeront sous RL que s'ils republient sans cette dépendance : à leur dire, avec la règle sur `m_bDisableChat`.
+- Véhicules d'IA : RL refuse le démarrage d'un moteur tant que le gel n'est pas fini (`OnBeforeEngineStart`, `PS_M_VehicleControllerComponent.c`), y compris pendant le lobby et le briefing (phase `NOT_STARTED`), sauf véhicule avec `m_bEnableMoveOnFreeze` (vérifié : vaut aussi pour un pilote IA, sauf pendant le gel dur). Le gel dur fige en plus la physique de tous les véhicules (`PS_VehicleHold.PinAll_S`). Un véhicule d'IA apparu avant la partie ne peut donc pas partir, son équipage descend (Davay : 18 s). Missions concernées : Davay (M1025 et Ural ZU-23), peut-être *Purée de poix* (UAZ PKM), *El Golpe Reforged* et *La Vallée Du Blanchir*.
+
+Orientation donnée par tanin69 le 04/12/2026 : pas de contournement de RL dans GDC RL Fixes (un démarrage de moteur autorisé aux pilotes IA serait un pis-aller). Se conformer au fonctionnement de RL : véhicule d'IA qui roule dès le début de la partie → il apparaît au passage en GAME (repli TILW de GDC AR Lib 1.7.0) ; véhicule qui doit rouler pendant le gel → `m_bEnableMoveOnFreeze` ; caisses, objets et infanterie → pregame possible. GDC RL Fixes ne garde que la correction de RL #78.
+
+Proposé, non décidé : écrire les réglages du mode de jeu dans chaque mission (squelette MM Tools pour les nouvelles, script revu une fois pour les 24 nôtres, règle Check Mission), plutôt que remplacer le prefab de RL.
+
+Décisions à prendre sur les valeurs GDC :
+
+1. Gel dur : 10 s ou 0 ? Avec 10 s, un véhicule d'IA apparu au passage en GAME risque encore de voir son équipage descendre.
+2. Passage automatique du briefing après 10 min : proposition, le couper (c'est le CdO qui lance la partie).
+3. Places non prises : supprimées à la fin du gel (RL) ou laissées (Community) ?
+4. Menu de groupe vanilla : proposition, le garder (couleurs CSI des chefs).
+5. `m_bDisableChat` à 0 : sous RL, il active aussi le filtre de notifications et bloquerait les résultats ACE.
+
+### Voix
+
+Sous RL, un joueur sans personnage vivant (lobby, briefing) parle par un proxy, avec la voix du jeu (`PS_MenuVoN`, `PS_VoNRoomsManager`) ; CVON ne transmet que pour un personnage vivant. Un mort garde son cadavre et CVON l'écoute depuis sa caméra ; GDC Core 2.8.0 surcharge le hook `CanHearWhileDead` de CVON 3.2.6 pour qu'il entende les vivants en voix directe.
 
 | État | Voix |
 |---|---|
@@ -196,68 +241,29 @@ Les deux systèmes se passent donc le relais :
 
 Décisions :
 
-- Supprimer le pont GDC RL-CVON au passage à RL : la coupure de la voix de Community et le passage des salons dans CVON n'ont plus d'objet.
-- Fait dans GDC Core 2.7.0 (02/12/2026, `GDC_CVON_VONGameModeComponent_PlayerRegistration.c`) : l'inscription des joueurs dans CVON, reprise du pont. `PS_GameModeCoop.OnPlayerConnected` n'appelle pas `super` (Community comme RL), CVON n'inscrit donc pas les joueurs (`m_aPlayerIds`, numéro TeamSpeak, volume) : le numéro TeamSpeak envoyé par chaque client n'est jamais enregistré, les voix partent avec le client 0 et personne ne serait entendu en partie. Le code n'utilise aucune classe du lobby. Il saute un joueur déjà inscrit : c'est indispensable, car le `OnPlayerConnected` de CVON ne vérifie pas les doublons. GDC Core et le pont tournent donc ensemble sans inscrire deux fois un joueur ; le scénario `RLCVON` l'a vérifié (10 vérifications réussies sous Community), `Voice` le vérifie désormais sous les deux lobbies. Le correctif de CSI (même défaut) irait au même endroit.
-- Choix A pour les premiers tests : laisser la voix du jeu de RL. La plupart des joueurs sont en activation vocale sur TeamSpeak : dans le lobby et au briefing, ils se parlent par TeamSpeak dans leur salon habituel, et une double voix n'arrive que si quelqu'un appuie sur la touche de voix du jeu (consigne : ne pas l'utiliser). Repli B si la double voix gêne : empêcher RL d'activer sa voix de menu quand CVON est présent (`PS_MenuVoN.Activate`, quelques lignes dans un addon qui dépend de RL), à condition que les morts puissent encore se parler entre spectateurs.
-- TvT (rare, jamais joué sur Reforger, à prévoir) : avant le choix des slots, chaque camp rejoint son propre salon TeamSpeak (un salon par faction sur le serveur TeamSpeak GDC) ; au début de la partie, CVON déplace tout le monde dans son salon et sépare les camps (proximité, radios chiffrées par faction). À écrire dans la doc des admins et dans le briefing des missions TvT.
-- Conséquence pour les joueurs : la voix du jeu doit rester activée et audible dans les options. À dire dans la doc des joueurs.
+- Supprimer le pont GDC RL-CVON au passage à RL. L'inscription des joueurs dans CVON est dans GDC Core 2.7.0 (`PS_GameModeCoop.OnPlayerConnected` n'appelle pas `super`).
+- Choix A pour les premiers tests : laisser la voix du jeu de RL. La plupart des joueurs sont en activation vocale sur TeamSpeak ; une double voix n'arrive que si quelqu'un appuie sur la touche de voix du jeu (consigne : ne pas l'utiliser). Repli B si la double voix gêne : empêcher RL d'activer sa voix de menu quand CVON est présent (`PS_MenuVoN.Activate`, dans un addon qui dépend de RL), à condition que les morts puissent encore se parler entre spectateurs.
+- TvT (rare, à prévoir) : avant le choix des slots, chaque camp rejoint son propre salon TeamSpeak ; au début de la partie, CVON déplace tout le monde et sépare les camps. À écrire dans la doc des admins et dans le briefing des missions TvT.
+- La voix du jeu doit rester activée et audible dans les options : à dire dans la doc des joueurs.
 
 À vérifier en séance avec joueurs :
 
 - bascule briefing → partie : pas de moment sans voix, pas de double voix ; CVON déplace bien chaque joueur de son salon TeamSpeak habituel vers le salon CVON ;
 - quelqu'un parle avec la touche de voix du jeu dans le lobby, les autres en TeamSpeak ouvert : gêne de la double voix ;
-- un mort : entend-il les autres spectateurs, est-il bien inaudible des vivants ;
-- un spectateur sans cadavre (arrivé en cours de partie sans prendre de slot, ou dont le slot a été supprimé) : au passage en GAME, RL lui ouvre la caméra spectateur sans personnage (`ApplyPlayable` → `SwitchToObserver`). Il ne contrôle rien, donc CVON ne lui fait entendre personne, comme à un mort, et le hook demandé ne le couvrirait pas ; il ne parle et n'écoute que les autres spectateurs, par la voix du jeu. Déduit du code, non testé. Si ça gêne : lui donner un personnage spectateur (comme Coalition Lobby), sinon l'accepter ;
-- pistes pour garder tout sur TeamSpeak plus tard : comment Coalition Lobby fait passer sa voix de lobby par CVON (même équipe, crochets prévus dans CVON), ou demande à l'auteur de CVON.
+- un mort : entend-il les vivants autour de sa caméra et les autres spectateurs, est-il bien inaudible des vivants ;
+- un spectateur sans cadavre (arrivé en cours de partie sans slot, ou slot supprimé) : RL lui ouvre la caméra sans personnage (`SwitchToObserver`), CVON ne lui fait entendre personne. Déduit du code, non testé. Si ça gêne : lui donner un personnage spectateur (comme Coalition Lobby), sinon l'accepter ;
+- non testé : une mission sans lobby avec réapparition, où un mort qui regarde la carte de réapparition entendrait peut-être les voix autour de la caméra.
 
-Sonde du 02/12/2026 (serveur dédié local et 2 clients sur Arland, RL 1.6.118, CVON 3.2.4, réglages de serveur par défaut ; scénario temporaire, non versé au dépôt) : le joueur 2 meurt à la base, le joueur 1 est envoyé à 2264 m de son cadavre. Résultats :
+Plus tard :
 
-- le mort contrôle bien son cadavre (mort), et CVON l'écoute depuis la caméra ;
-- caméra du mort près du joueur 1, sans rien ajouter : le joueur 1 est transmis au client du mort, et CVON a pour lui une entrée de voix directe ; une UAZ témoin à 1945 m du cadavre, loin de la caméra, n'est pas transmise ;
-- caméra déplacée vers l'UAZ témoin : l'UAZ est transmise, le joueur 1 ne l'est plus ;
-- une UAZ près du cadavre reste transmise tout du long ;
-- mais dans `VONData.json` (ce que CVON écrit pour le plugin TeamSpeak), l'entrée du joueur 1 a des gains de 0,0 sur le client du mort, contre 0,3 à 0,7 quand les deux joueurs étaient vivants côte à côte.
-
-Le moteur transmet donc à chaque client ce qui entoure sa caméra et ce qui entoure l'entité qu'il contrôle. Le commentaire de RL selon lequel les spectateurs ne voient que ce qui entoure leur cadavre est faux. `RplComponent.InsertMPObserver` n'a rien apporté de visible : la caméra suffit. Tout est prêt pour que le mort entende les vivants depuis sa caméra, sauf le gain.
-
-#### Les morts n'entendent personne
-
-Dans `SCR_VONController.WriteJSON` (CVON 3.2.4), la première condition du calcul des gains coupe tout le son si le personnage de l'auditeur est mort (« Cuts off all incoming audio, cause we're dead »), avant tout hook. Ce n'est configurable ni côté serveur ni côté joueur. C'est une régression de RL : sous Community, le mort contrôle un personnage vivant (`Prefabs/InitialPlayer_Version2.et`) placé à sa caméra, la coupure ne joue pas et il entend les vivants (gains d'environ 0,56 mesurés par le scénario `Voice` le 02/12/2026, contre 0 sous RL).
-
-- Pourquoi elle existe : ajoutée par l'auteur d'origine (« Mega Update », 30/08/2025). Dans Coalition Lobby, un mort reçoit vite un personnage spectateur vivant (`COA_SpectatorCharacter`), et la coupure ne joue que pendant ce court instant ; dans les modes avec réapparition (Conflict), elle évite d'entendre le combat autour de son corps depuis l'écran de mort. Sous RL, le mort garde son cadavre : la coupure devient permanente.
-- CVON prévoit pourtant l'écoute d'un mort depuis sa caméra : position d'écoute, gains directs, pas d'étouffement pour une caméra libre, et le commentaire de `IsCameraDetachedFromBody` cite « a dead player's camera ».
-- Fait dans CVON 3.2.6 (02/12/2026) : le hook `CanHearWhileDead(int playerId, CVON_VONContainer container)`, faux par défaut, testé dans cette seule condition. Aucun effet pour qui ne le surcharge pas ; l'entrée passée en paramètre laisse l'addon choisir voix directe et/ou radio. Proposé par notre PR [CoalitionArma/Coalition-VON#50](https://github.com/CoalitionArma/Coalition-VON/pull/50), acceptée et publiée par tanaaKa le jour même ; testé avant sur une copie patchée de CVON 3.2.4 (gains d'environ 0,55 pour le mort).
-- Fait dans GDC Core 2.8.0 (03/12/2026, `GDC_SCR_VONController_DeadHearing.c`) : le hook laisse passer la voix directe, hors interphone, tant que la caméra est à plus de 30 m du corps (`IsCameraDetachedFromBody`, le seuil de CVON). Pas les radios ni les haut-parleurs, et rien autour du cadavre tant que la caméra reste dessus. Non testé : une mission sans lobby avec réapparition, où un mort qui regarde la carte de réapparition entendrait peut-être les voix autour de la caméra.
-- Plus tard (fonctionnalité pour les joueurs) : entendre aussi la radio du vivant que le mort suit avec la caméra de RL (`AttachTo`), par l'écoute radio de CVON (`SetRadioListenTarget` côté client, `CanListenToRadios` surchargé côté serveur : auditeur mort, cible vivante). Code qui utilise une classe de RL : dans un addon qui dépend de RL. Les entrées radio passent par la même coupure : le hook est nécessaire.
-- Leçon : une sonde de la voix doit lire les gains écrits pour le plugin (`VONData.json`), pas seulement les entrées de `m_aLocalEntries`.
-
-### État des lieux : Reforger Lobby Community
-
-Reforger Lobby Community (Wayward_S0n) est un fork, figé depuis sa 1.8.23 du 29/08/2026 (compilée pour le jeu 1.8), sans code publié. Il a deux failles : tout client peut obtenir l'identifiant d'un autre joueur, et tout joueur ayant un rôle peut en expulser un autre. Le Reforger Lobby d'origine (Seskel) est très actif (1.6.118 du 30/11/2026). Son code est publié, avec un peu de retard, sur la branche `RamboKZ` de [JiraF4/PlayableSelector](https://github.com/JiraF4/PlayableSelector), et il a corrigé ces failles. Les deux dépendent de PSCore, qui cache une liste noire : `PS_Notify.c` couvre l'écran des joueurs dont l'identité figure parmi 11 identifiants écrits en dur.
-
-### Essai du Reforger Lobby d'origine (1.6.118, 30/11/2026)
-
-Fait sur des copies de test, sans toucher au dépôt : `-Compile`, `-Smoke`, scénarios CSI, Davay et *Purée de poix* accélérés (`-TimeScale 0.05`), Gulf Coast 01 en serveur seul. Tout compile et démarre, sauf le pont GDC RL-CVON. Celui-ci s'appuie sur la voix du lobby propre à Community (salons, touches `LobbyVoN*`), que la version d'origine a remplacée par un autre système : il serait à réécrire, ou à supprimer si cette voix fonctionne avec CVON (à essayer avec TeamSpeak).
-
-Les écarts constatés viennent des réglages par défaut du prefab `PS_GameMode_Lobby.et` de la 1.6.118, que Community laisse à 0 :
-
-| Réglage | Effet constaté |
-|---|---|
-| Moteurs refusés jusqu'à la fin du gel (`OnBeforeEngineStart`, sauf `m_bEnableMoveOnFreeze` sur le véhicule) | Davay : les équipages des patrouilles `Pat_Nord` et `Pat_Ouest` descendent 18 s après leur apparition et patrouillent à pied |
-| `m_bRemoveRedundantUnits 1` : slots non pris supprimés à la fin du gel | Davay : le fusilier non joué qui sert de cobaye au test de l'appui feu disparaît |
-| `m_iFreezeTime` 120 s, gel dur 10 s, tir interdit pendant le gel | *Purée de poix* : la partie démarre une minute plus tard sur l'horloge du jeu (brouillard levé à 7:01) |
-| `m_bDisableVanillaGroupMenu 1` | plus de menu de groupe, donc plus de couleurs CSI pour les chefs |
-
-RL 1.6.118 ne définit pas `PS_LOBBY` (seul Community le fait, `PS_Define.c` ; vérifié sur ses 196 scripts le 02/12/2026) : le code `#ifdef PS_LOBBY` de TILW reste inactif sous RL, comme il l'est déjà sous Community (TILW compile avant le lobby). Rien ne change par rapport à aujourd'hui.
-
-Deux propriétés réglées par nos missions n'existent que dans Community et seraient ignorées : `m_bEnableSpectatorLocalVoice` (5 missions, dont le prefab TILW `PS_GameMode_Lobby_GC`) et `m_bDisableNotifications` (1 mission). À changer aussi : les dépendances de GDC RL-CVON, `GDC_MissionTests` et GDC Check Mission Tests, la liste `mods` des configs serveur et les lanceurs de tests. GDC AR Lib ne dépend plus d'aucun lobby depuis sa 1.6.0.
+- Entendre aussi la radio du vivant que le mort suit avec la caméra de RL (`AttachTo`), par l'écoute radio de CVON (`SetRadioListenTarget` côté client, `CanListenToRadios` surchargé côté serveur). Code qui utilise une classe de RL : dans un addon qui dépend de RL.
+- Garder tout sur TeamSpeak : voir comment Coalition Lobby fait passer sa voix de lobby par CVON, ou demander à l'auteur de CVON.
 
 ### GDC Mission Maker Tools et la migration
 
 L'addon ne dépend d'aucun lobby (classes désignées par leur nom). À faire si l'on passe au Reforger Lobby d'origine :
 
 - Squelette de mission (`Configs/GDC MM/MissionSkeleton.conf`) : remplacer le nom affiché `m_sAddon "Reforger Lobby Community"` (mode de jeu et briefing ; les prefabs et leurs GUID sont les mêmes dans les deux lobbies). Selon l'arbitrage des réglages par défaut, ajouter aux valeurs du mode de jeu ceux du lobby d'origine (`m_bStageTimerEnabled`, qui fait passer le briefing à la partie au bout de 10 min, `m_bRemoveRedundantUnits`…) : ne vaut que pour les nouvelles missions.
-- Fait (03/12/2026) : règle 3.1 (groupe jouable) vérifiée avec RL 1.6.121 ; elle ne compte pas les personnages rendus jouables un par un, que les MM de GDC n'utilisent pas (un prefab par classe de soldat). Anarchy Map Markers n'est plus utilisé par GDC jusqu'à nouvel ordre : retiré de la règle 2.4 (liste des addons exclus vide) et de la config du serveur dédié local.
 - Check Mission, nouvelles règles possibles, trouvées en vérifiant *ProjectMine3* le 01/12/2026 :
   - véhicule d'IA créé avant la partie avec un équipage (`TILW_PrefabSpawner` avec `m_pregameSpawn`, ou slot du Scenario Framework, actif dès le chargement du monde) : son moteur est refusé jusqu'au début de la partie, l'équipage descend (8 BRDM dans *El Golpe Reforged*) ;
   - groupe jouable d'un seul personnage qui porte l'objectif (le général d'*El Golpe Reforged*) : supprimé au début de la partie si personne ne le prend.
@@ -296,7 +302,7 @@ Le serveur dédié Linux est déjà installé, c'est notre serveur de jeu. Il sa
 
 Suite des tests automatiques (`Tools/MissionTests`) : 124 réussis et 7 échecs en temps réel le 15/11/2026 ; 118 réussis et 4 échecs le 30/11 avec Community, minuteries réduites (`-TimeScale 0.05`, 8 min au lieu de 40). Avec des minuteries réduites, les trajets des QRF ne sont plus vérifiés jusqu'au bout : relancer en temps réel avant de conclure sur les points 2 et 3.
 
-- **M2HB de PR3 jamais servie** (toujours le 30/11) : `PR3_grp` (point `PR3_WP_GetIn`, GetInNearest) ne monte pas dans `PR3_Emplacement`. Ce n'est ni la faction `US` de la composition ni le LOD des IA (les patrouilles bougent). Ajouter au test un diagnostic de PR3, comme celui des tourelles (positions des 2 hommes, distance à la M2HB, point de passage courant, LOD des agents), puis corriger.
+- **M2HB de PR3 presque jamais servie** (vide le 30/11 et le 05/12 sous RL, 115 réussis et 6 échecs ; servie une fois le 04/12) : `PR3_grp` (point `PR3_WP_GetIn`, GetInNearest) ne monte pas dans `PR3_Emplacement`. Ce n'est ni la faction `US` de la composition ni le LOD des IA (les patrouilles bougent). Ajouter au test un diagnostic de PR3, comme celui des tourelles (positions des 2 hommes, distance à la M2HB, point de passage courant, LOD des agents), puis corriger.
 - **Groupe « Bloc » vers `Wp_Def1` perdu** (15/11) : parti de Spawn_1 (port), il finit en 9810 / 4719 au bord de l'eau, à 920 m de son point au nord. Le chemin vers la bande nord ne passe sans doute pas par le canal : changer son point d'apparition ou lui donner un point intermédiaire.
 - **QRF arrêtés** : en 10136 / 5365, à 110 m de la place Lénine (3 groupes, 15/11), et un QRF bloqué en 10166 / 4992, à 453 m de `WP_SAD1` (30/11, avec les deux lobbies). Peut-être un combat contre le PL invulnérable à l'hôtel (biais du test) : ajouter l'état de combat des groupes au test pour trancher.
 - **Patrouilles immobiles** (30/11) : `Pat_Center_grp` (7 m) ou `Pied_SO_grp` (0 m) selon le lancement. À surveiller.
