@@ -72,9 +72,12 @@ Vérifié dans le code le 04/12/2026 :
 
 `TILW_VehicleCrewComponent` remarche avec GDC AR Lib 1.7.0 (`GDC_TILW_Lobby.c`, repli de `TILW_Lobby` sur le mode de jeu de base). Piège restant : loin des joueurs, l'équipage ne monte pas (IA en LOD max). Tester d'abord sur Arland si `GDC_ForceGroupActiveLODComponent` sur un groupe nommé (`m_entityName` du groupe d'équipage) suffit ; sinon, une relance de la montée. Les tireurs en `m_useIdleGroups` ont leur propre groupe.
 
-### Fonctions de lobby de TILW encore indisponibles
+### Tickets TILW d'une faction non déclarée
 
-GDC AR Lib 1.7.0 ne remplace que `TILW_Lobby.GetGameMode()` et `GetOnGameStateChange()`. Les autres fonctions de `TILW_Lobby` restent vides sous le RL d'origine : faction d'un joueur, places non jouées, `RemoveOpenSlots`, `RespawnDeadPlayers`, marqueurs par faction, tickets (l'instruction lit 0 et n'écrit rien). Non nécessaires chez GDC pour l'instant ; si un jour il en faut une, la remplacer de la même façon, en lisant les slots du RL. Le correctif équivalent pour Til reste dans le clone `C:\Dev\Enfusion\tilw-mission-framework` (non commité), s'il le demande un jour (échange du 05/12/2026 : il ne vise pas le RL d'origine).
+Sous les deux lobbies, `TILW_SetFactionTicketCount` (TILW 1.0.128, `TILW_PS_GameModeCoop_M.c`) range le compteur d'une faction absente de *Faction Respawn Count* du mode de jeu dans `m_mFactionRespawnCount` seulement. Cette table ne tient pas ses valeurs (`map<FactionKey, PS_FactionRespawnCount>` sans `ref`) : le compteur est détruit aussitôt, l'instruction *Edit Respawn Tickets* ne fait rien et la réapparition échoue. Une faction déclarée (0 ticket) marche (scénario `Tilw`, 05/12/2026).
+
+- Signaler à Til, avec le correctif minimal (ranger aussi le nouveau compteur dans `m_aFactionRespawnCount`) et la preuve. Texte à faire relire avant envoi.
+- En attendant : dire aux Mission Makers de déclarer chaque faction dont TILW change les tickets, et en faire une règle de Check Mission.
 
 ## GDC Mission Maker Tools
 
@@ -160,7 +163,21 @@ Suite :
 
 ## Migration vers le Reforger Lobby d'origine
 
-Pourquoi : Reforger Lobby Community (Wayward_S0n) est figé depuis sa 1.8.23 du 29/08/2026, sans code publié, avec deux failles (tout client peut obtenir l'identifiant d'un autre joueur ; tout joueur ayant un rôle peut en expulser un autre). Le Reforger Lobby d'origine (Seskel) est actif, a corrigé ces failles, et publie son code avec un peu de retard sur la branche `RamboKZ` de [JiraF4/PlayableSelector](https://github.com/JiraF4/PlayableSelector). Les deux dépendent de PSCore, dont `PS_Notify.c` couvre l'écran de 11 joueurs écrits en dur.
+Pourquoi : Reforger Lobby Community (Wayward_S0n) est figé depuis sa 1.8.23 du 29/08/2026, sans code publié : ses failles ne seront jamais corrigées. Le Reforger Lobby d'origine (Seskel) est actif, publie son code avec un peu de retard sur la branche `RamboKZ` de [JiraF4/PlayableSelector](https://github.com/JiraF4/PlayableSelector), et a corrigé ces failles, documentées dans son `PS_PlayableControllerComponent.c` (journal `[PS_AntiCheat]` des tentatives en plus). Les deux dépendent de PSCore, dont `PS_Notify.c` couvre l'écran de 11 joueurs écrits en dur.
+
+Failles de Community (requêtes au serveur sans contrôle suffisant, vérifiées dans son code le 05/12/2026) :
+
+| N° RL | Requête dans Community | Contrôle dans Community | Qui peut l'exploiter | Effet | Correction dans RL |
+|---|---|---|---|---|---|
+| BUG-110 | `RPC_GetArmaIdFromServer_Server` | aucun | tout joueur | obtenir l'identité du compte Bohemia de n'importe quel joueur (celle des listes d'admins et de bannissements) | soi-même ou admin |
+| BUG-129 | `RPC_KickPlayer` | rôle ≠ `NONE` | Game Master non admin | expulser n'importe quel joueur du serveur | admin seulement |
+| BUG-129 | `RPC_FactionLockSwitch` | rôle ≠ `NONE` | Game Master non admin | verrouiller ou déverrouiller les factions | admin seulement |
+| BUG-129 | `RPC_SetPlayerState` | rôle ≠ `NONE` pour un autre joueur | Game Master non admin | changer l'état « prêt » d'un autre joueur | admin pour un autre joueur |
+| BUG-120, BUG-129 | `RPC_ChangeFactionKey` | rôle ≠ `NONE` pour un autre joueur ; faction non validée | Game Master non admin ; tout joueur pour la faction | changer un autre joueur de faction ; fausser l'équilibrage avec une faction arbitraire | admin pour un autre joueur ; faction vérifiée |
+| BUG-108 | `RPC_ForceSwitch` | aucun | tout joueur | agir sur n'importe quel joueur cible | soi-même ou admin |
+| BUG-109, BUG-129 | `RPC_SetPlayerPlayable` | appelant non comparé à la cible | tout joueur | sortir de son slot un autre joueur non épinglé | soi-même ou admin, plus contrôles de nullité |
+
+Il faut un client capable d'envoyer ces requêtes (outil de triche) : ce ne sont pas des boutons de l'interface.
 
 ### Décisions (01/12/2026)
 
@@ -182,8 +199,8 @@ Déjà vérifié sous RL 1.6.121 (`Tools/MissionTests`, `-Lobby RL`) : `Voice` 1
 ### À faire avant la bascule
 
 - Publier GDC Core 2.8.0 (exige CVON 3.2.6 ou plus ; aucune config du dépôt ne fixe de version de CVON) et GDC AR Lib 1.7.0 (repli TILW).
-- Publier GDC RL Fixes (`GDC_AR_ModPack/GDC_RL_Fixes`, contourne [RL #78](https://github.com/JiraF4/PlayableSelector/issues/78) : « NULL pointer » dans le World Editor pour les groupes « Set all characters playable »), puis dire aux Mission Makers de le cocher avec RL dans « Open with Addons ». Inutile dans les listes des serveurs. Le retirer quand RL #78 sera corrigé.
-- Paire à fixer dans les missions : RL 1.6.121 + PSCore 1.6.13, sauf version plus récente à l'étape 4.
+- Publier GDC RL Fixes (`GDC_AR_ModPack/GDC_RL_Fixes`) : il contourne [RL #78](https://github.com/JiraF4/PlayableSelector/issues/78) (« NULL pointer » dans le World Editor pour les groupes « Set all characters playable ») et définit `PS_LOBBY` pour que TILW compile son code lobby (tickets, réapparition, places non prises, marqueurs). Dire aux Mission Makers de le cocher avec RL dans « Open with Addons ». Il va aussi dans la liste des mods du serveur et dans l'`addons.json` de chaque mission RL, avec RL et PSCore, avant GDC AR Lib.
+- Paire à fixer dans les missions : RL 1.6.121 + PSCore 1.6.13, sauf version plus récente à l'étape 4 ; GDC RL Fixes listé avec elle, sans version fixée.
 - Vérifier sur le serveur dédié local qu'une dépendance listée avec une version l'emporte sur la dernière version.
 - Les 21 `addons.json` de nos missions gardent le lobby apporté par le pont : ils recevront la paire PSCore + RL lors de la mise à jour de chaque mission (étape 4). Une config de serveur qui charge GDC AR Lib sans le pont n'a plus de lobby : à vérifier avec les admins.
 - Changer les dépendances de GDC RL-CVON si on le garde, et la liste `mods` des configs serveur.

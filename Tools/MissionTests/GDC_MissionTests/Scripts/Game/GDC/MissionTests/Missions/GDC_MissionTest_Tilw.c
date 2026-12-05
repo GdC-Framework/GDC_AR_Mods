@@ -8,12 +8,16 @@
 //! Before the game: the pregame crew is in its vehicle, the other crew, the spawned prefab and the game start event
 //! wait. The clock is then moved 3 h forward, as a long briefing would. At the game start: crew, prefab and event
 //! are there, and TILW has put the clock back to its starting time.
+//! Then TILW's own lobby code (compiled with PS_LOBBY, defined by GDC RL Fixes under the original lobby): faction
+//! tickets, and the respawn of a dead player when a TILW event gives a ticket (TILW_EditRespawnTicketsInstruction).
 class GDC_MissionTest_Tilw : GDC_MissionTest
 {
 	static const string FLAG_GAME_START = "T_GAME_START_EVENT";
 	static const string CREW_PREGAME = "T_CrewPregame";
 	static const string CREW_GAME = "T_CrewGame";
 	static const string SPAWNED = "T_SPAWNED";
+	static const string FLAG_RESPAWN = "T_RESPAWN";
+	static const string FACTION = "USSR";
 	//! Clock shift during the briefing, in minutes
 	static const int CLOCK_SHIFT = 180;
 	//! Accepted difference between the clock at the game start and its starting time, in minutes
@@ -43,7 +47,10 @@ class GDC_MissionTest_Tilw : GDC_MissionTest
 			case 6: AdvanceLobby(); NextStep(1); return;
 			case 7: WaitForGame(); return;
 			case 8: CheckAtGame(); return;
-			case 9: Finish(); return;
+			case 9: CheckTickets(); return;
+			case 10: WaitForSpectator(); return;
+			case 11: WaitForRespawn(); return;
+			case 12: Finish(); return;
 		}
 	}
 
@@ -158,7 +165,92 @@ class GDC_MissionTest_Tilw : GDC_MissionTest
 		Check("Clock back to its starting time at the game start", difference <= CLOCK_TOLERANCE,
 			string.Format("start %1, now %2", ClockText(m_iStartMinutes), ClockText(now)));
 
+		// Past RL's hard freeze before killing anyone
+		NextStep(15);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! TILW's own lobby code (tickets, respawn...) is compiled only with PS_LOBBY: under the original Reforger Lobby,
+	//! GDC RL Fixes defines it. Then the second player dies with no ticket left.
+	protected void CheckTickets()
+	{
+		if (!Check("TILW lobby code compiled (PS_LOBBY)", ClassExists("TILW_PS_OtherGameMode")))
+		{
+			Finish();
+			return;
+		}
+
+		// The faction is declared in the game mode (Faction Respawn Count): TILW only keeps tickets for such factions
+		TILW_Lobby.SetFactionTickets(FACTION, 3);
+		int tickets = TILW_Lobby.GetFactionTickets(FACTION);
+		TILW_Lobby.SetFactionTickets(FACTION, 0);
+		Check("Faction tickets written and read back", tickets == 3, string.Format("%1", tickets));
+		Check("Faction tickets back to 0", TILW_Lobby.GetFactionTickets(FACTION) == 0, string.Format("%1", TILW_Lobby.GetFactionTickets(FACTION)));
+
+		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(m_aSoldiers[1]);
+		SCR_CharacterDamageManagerComponent damageManager = SCR_CharacterDamageManagerComponent.Cast(character.GetDamageManager());
+		damageManager.Kill(Instigator.CreateInstigator(null));
+		Info("Second player killed, no ticket left");
+		NextStep(5);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! With no ticket, the lobby sends the dead player to spectator: then the TILW event gives a ticket and respawns
+	protected void WaitForSpectator()
+	{
+		Check("Second player dead", !IsAlive(m_aSoldiers[1]));
+		Check("Second player without a living slot character", !IsLivingSlotCharacter(GetPlayerEntity(m_iSecondId)), EntityText(GetPlayerEntity(m_iSecondId)));
+
+		TILW_MissionFrameworkEntity framework = TILW_MissionFrameworkEntity.GetInstance();
+		framework.AdjustMissionFlag(FLAG_RESPAWN, true);
+		Info("Flag " + FLAG_RESPAWN + " set: TILW gives 1 ticket and respawns the dead");
 		NextStep(1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void WaitForRespawn()
+	{
+		IEntity entity = GetPlayerEntity(m_iSecondId);
+		bool respawned = IsLivingSlotCharacter(entity) && entity != m_aSoldiers[1];
+		if (!respawned && StepElapsed() < 30)
+		{
+			RepeatStep(1);
+			return;
+		}
+
+		Check("Second player respawned by TILW", respawned, string.Format("%1 after %2 s", EntityText(entity), Math.Round(StepElapsed())));
+		Check("Ticket used by the respawn", TILW_Lobby.GetFactionTickets(FACTION) == 0, string.Format("%1", TILW_Lobby.GetFactionTickets(FACTION)));
+		NextStep(1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return True for a living playable character (a lobby slot), false for a corpse or a spectator body
+	static bool IsLivingSlotCharacter(IEntity entity)
+	{
+		return entity && IsAlive(entity) && entity.FindComponent(PS_PlayableComponent) != null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static bool ClassExists(string className)
+	{
+		typename type = className.ToType();
+		if (type)
+			return true;
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static string EntityText(IEntity entity)
+	{
+		if (!entity)
+			return "no entity";
+
+		string prefab;
+		if (entity.GetPrefabData())
+			prefab = FilePath.StripPath(entity.GetPrefabData().GetPrefabName());
+
+		return string.Format("%1, alive %2, slot %3", prefab, IsAlive(entity), entity.FindComponent(PS_PlayableComponent) != null);
 	}
 
 	//------------------------------------------------------------------------------------------------

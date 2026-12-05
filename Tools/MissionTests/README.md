@@ -89,7 +89,9 @@ Sur son monde de test (`_Tests/GDC_Tilw_AutoTest.ent`, Arland), avec l'un ou l'a
 - avant la partie : l'équipage pregame est dans son véhicule ; l'autre équipage, l'objet du générateur sans pregame et l'événement de début de partie attendent. Le serveur avance ensuite l'horloge de 3 h, comme un long briefing ;
 - au début de la partie : les deux équipages sont à bord, l'objet est apparu, l'événement a eu lieu, et l'horloge est revenue à l'heure de départ.
 
-Le code de lobby de TILW n'est pas compilé sous le RL d'origine, ni quand TILW passe avant le lobby. GDC AR Lib le remplace par un repli sur le mode de jeu de base (`GDC_TILW_Lobby.c`). Sans ce repli, 6 échecs. Pour tester une autre copie de TILW, la charger avec `-ExtraAddonsDir`.
+Puis le code lobby propre à TILW : tickets écrits et relus, mort du second joueur sans ticket (spectateur), puis l'événement TILW `T_Respawn` lui donne un ticket et le fait réapparaître.
+
+Comme le vrai modset, le lanceur ne liste pas TILW : GDC AR Lib l'amène après le lobby (et après GDC RL Fixes, qui définit `PS_LOBBY` sous le RL d'origine). Si TILW passe avant le lobby, son code lobby n'est pas compilé : GDC AR Lib garde les équipages, le générateur, la relance et l'heure (repli sur le mode de jeu de base, `GDC_TILW_Lobby.c`), mais tickets et réapparition manquent. Pour tester une autre copie de TILW, la charger avec `-ExtraAddonsDir`.
 
 ## CSI : couleurs d'équipe de COALITION Squad Interface (~15 min)
 

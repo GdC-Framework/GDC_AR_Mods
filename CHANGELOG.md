@@ -185,4 +185,5 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 ### 1.0.0 - non publiée
 
-- FIXED: opening a world in the World Editor with Reforger Lobby no longer stops on a NULL pointer for groups with "Set all characters playable" ticked, and their members show again in the editor (Reforger Lobby issue #78). Workbench only: nothing changes in game.
+- FIXED: opening a world in the World Editor with Reforger Lobby no longer stops on a NULL pointer for groups with "Set all characters playable" ticked, and their members show again in the editor (Reforger Lobby issue #78).
+- ADDED: TILW's Reforger Lobby features work with the original Reforger Lobby: respawn tickets, respawn of dead players, removal of open slots, lobby map markers per faction. List this addon with Reforger Lobby, before GDC AR Lib, in the server mods; otherwise the server log says that these TILW features are off.

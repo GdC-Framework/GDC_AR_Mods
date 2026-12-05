@@ -10,6 +10,11 @@ SCR_FactionManager "6ABCD25B0FC919AB" : "{4A188E44289B9A50}Prefabs/MP/Managers/F
 PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et" {
  coords 3282.178 2 2876.974
  m_iFreezeTime 0
+ m_aFactionRespawnCount {
+  PS_FactionRespawnCount "{E6F418BD50729304}" {
+   m_sFactionKey "USSR"
+  }
+ }
 }
 SCR_AIGroup : "{30ED11AA4F0D41E5}Prefabs/Groups/OPFOR/Group_USSR_FireGroup.et" {
  coords 3156.106 13.272 2782.342
@@ -30,6 +35,20 @@ TILW_MissionFrameworkEntity T_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFra
    m_condition TILW_LiteralTerm "{1872538AC2E7091A}" {
     m_invertTerm 1
     m_flagName "T_NEVER_SET"
+   }
+  }
+  TILW_MissionEvent "{B3C1E58A2D4F6071}" {
+   m_name "T_Respawn"
+   m_instructions {
+    TILW_EditRespawnTicketsInstruction "{C4D2F69B3E507182}" {
+     m_executionDelay 0
+     m_factionKey "USSR"
+     m_amount 1
+     m_allowSpecRespawn 1
+    }
+   }
+   m_condition TILW_LiteralTerm "{D5E307AC4F618293}" {
+    m_flagName "T_RESPAWN"
    }
   }
  }
