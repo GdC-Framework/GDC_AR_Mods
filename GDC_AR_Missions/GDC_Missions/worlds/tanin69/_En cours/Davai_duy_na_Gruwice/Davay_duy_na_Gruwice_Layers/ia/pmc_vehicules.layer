@@ -102,7 +102,6 @@ $grp TILW_PrefabSpawnerEntity : "{7F10372CF1CA1175}Prefabs/Utils/TILW_PrefabSpaw
   m_setEntityNames {
    "Pat_Nord"
   }
-  m_pregameSpawn 1
   m_crewConfig TILW_CrewConfig "{6C1A5E2B7F3D9A32}" {
    m_crewGroups {
     TILW_CrewGroup "{6C1A5E2B7F3D9A33}" {
@@ -160,7 +159,6 @@ $grp TILW_PrefabSpawnerEntity : "{7F10372CF1CA1175}Prefabs/Utils/TILW_PrefabSpaw
   m_setEntityNames {
    "Pat_Ouest"
   }
-  m_pregameSpawn 1
   m_crewConfig TILW_CrewConfig "{6C1A5E2B7F3D9A32}" {
    m_crewGroups {
     TILW_CrewGroup "{6C1A5E2B7F3D9A33}" {

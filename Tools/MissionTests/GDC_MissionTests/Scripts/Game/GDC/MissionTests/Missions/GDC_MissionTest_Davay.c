@@ -37,7 +37,8 @@ class GDC_DavayWatchedGroup
 class GDC_MissionTest_Davay : GDC_MissionTest
 {
 	protected const string ENEMY_FACTION = "RHS_ION";
-	protected const int EXPECTED_AI_AT_START = 78;
+	protected const int EXPECTED_AI_AT_START = 74;	// before the game: the patrol vehicles come at the game start
+	protected const int EXPECTED_PATROL_CREW = 4;	// Pat_Nord and Pat_Ouest, 2 each
 	protected const int EXPECTED_AXIS_AI = 16;
 	protected const int EXPECTED_AI_LIMIT = 256;
 	protected const float SAMPLE_PERIOD = 5;
@@ -112,8 +113,9 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Every second from the start of the test: when the pre-game crews of the patrol vehicles get in, then get
-	//! out, die or are deleted, with the lobby state at that moment.
+	//! Every second from the start of the test: when the crews of the patrol vehicles (spawned at the game start:
+	//! Reforger Lobby refuses their engine before it) get in, then get out, die or are deleted, with the game state
+	//! at that moment.
 	protected void TrackCrews()
 	{
 		if (m_bDone)
@@ -271,9 +273,20 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 			"Join_bleu", "Join_rouge", "Join_vert", "Insert_1", "Insert_2", "Insert_3",
 			"Trg_Arrivee_Rouge", "Trg_Arrivee_Bleu", "Trg_Arrivee_Vert", "NoFireArea",
 			"aGranit", "bBerkut", "cTaiga", "PR3_Emplacement", "PR3_grp",
-			"ZU_Ouest", "ZU_Nord", "Pat_Nord", "Pat_Ouest"
+			"ZU_Ouest", "ZU_Nord"
 		};
 		CheckEntitiesExist(names);
+
+		// Reforger Lobby refuses an engine before the game: the patrol vehicles spawn at the game start
+		array<string> early = {};
+		array<string> patrols = {"Pat_Nord", "Pat_Ouest"};
+		foreach (string patrol : patrols)
+		{
+			if (Find(patrol))
+				early.Insert(patrol);
+		}
+
+		Check("No patrol vehicle before the game", early.IsEmpty(), JoinStrings(early));
 
 		array<string> flags = {"GO_REINF", "Arrivee_Rouge", "Arrivee_Bleu", "Arrivee_Vert"};
 		array<string> setFlags = {};
@@ -407,7 +420,7 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		AIWorld aiWorld = GetGame().GetAIWorld();
 		CheckInt("Active AI limit", aiWorld.GetLimitOfActiveAIs(), EXPECTED_AI_LIMIT);
 
-		array<string> vehicles = {"ZU_Ouest", "ZU_Nord", "Pat_Nord", "Pat_Ouest"};
+		array<string> vehicles = {"ZU_Ouest", "ZU_Nord"};
 		foreach (string vehicleName : vehicles)
 		{
 			int seats;
@@ -517,6 +530,7 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		CheckRadio("Berkut SL", m_iSlId, CVON_ERadioType.LONG, "48000");
 
 		RecordShooters();
+		CheckPatrolVehicles();
 
 		// Both players gather next to the Bleu flag, within the 10 m of the module
 		GDC_TeleportModuleComponent module = FindTeleportModule("Join_bleu");
@@ -524,6 +538,32 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 		MovePlayer(m_iPlId, module, GroundPosition(flag[0] + 2, flag[2]));
 		MovePlayer(m_iSlId, module, GroundPosition(flag[0] - 2, flag[2]));
 		NextStep(12);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! 20 s after the game start: the patrol vehicles spawned with it, with their crews
+	protected void CheckPatrolVehicles()
+	{
+		array<IEntity> enemies = {};
+		int count = GetAICharacters(ENEMY_FACTION, enemies);
+		CheckInt("Enemy AI at the game start", count, EXPECTED_AI_AT_START + EXPECTED_PATROL_CREW);
+		m_iAIAtStart = count;
+		m_iMaxAI = Math.Max(m_iMaxAI, count);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! After the arrival on the axis: the patrol crews are seated. Far from the players (AI at max LOD) their get-in
+	//! only completes once the players come closer, about 50 s after the game start.
+	protected void CheckPatrolCrews()
+	{
+		array<string> patrols = {"Pat_Nord", "Pat_Ouest"};
+		foreach (string vehicleName : patrols)
+		{
+			int seats;
+			int occupied = GetTurretOccupancy(Find(vehicleName), seats);
+			if (!Check(vehicleName + " turrets manned after the arrival", seats > 0 && occupied == seats, string.Format("%1 of %2", occupied, seats)))
+				DiagnoseCrew(vehicleName);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -631,6 +671,7 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 
 		array<IEntity> enemies = {};
 		CheckInt("Enemy AI after the arrival", GetAICharacters(ENEMY_FACTION, enemies), m_iAIAtStart + EXPECTED_AXIS_AI);
+		CheckPatrolCrews();
 
 		// GetInNearest of PR3_grp: the M2HB of the emplacement must be manned by now
 		int gunners;
@@ -1045,7 +1086,7 @@ class GDC_MissionTest_Davay : GDC_MissionTest
 			IEntity vehicle = Find(vehicleName);
 			int seats;
 			int occupied = GetTurretOccupancy(vehicle, seats);
-			Info(string.Format("%1 at %2, turret %3 of %4 manned", vehicleName, Pos(vehicle.GetOrigin()), occupied, seats));
+			Check(vehicleName + " turret still manned", seats > 0 && occupied == seats, string.Format("%1 of %2, at %3", occupied, seats, Pos(vehicle.GetOrigin())));
 		}
 
 		CheckShooters();
