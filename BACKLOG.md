@@ -196,7 +196,7 @@ Il faut un client capable d'envoyer ces requêtes (outil de triche) : ce ne sont
 5. Tests : MissionTests avec RL, puis session joueurs sur le serveur de test.
 6. Bascule du serveur (admins), message aux Mission Makers hors dépôt qui déclarent RLC (et, pour tous, charger GDC RL Fixes avec RL dans le Workbench), config Community gardée pour revenir en arrière.
 
-Déjà vérifié sous RL 1.6.121 (`Tools/MissionTests`, `-Lobby RL`) : `Voice` 13/13, `Support` 78/78, `Teleport`, `Tilw` 14/14, Check Mission Tests 340/340.
+Déjà vérifié sous RL 1.6.121 (`Tools/MissionTests`, `-Lobby RL`) : `Voice` 13/13, `Support` 78/78, `Teleport`, `Tilw` 21/21 (avec GDC RL Fixes : tickets et réapparition TILW), Check Mission Tests 340/340.
 
 ### À faire avant la bascule
 
