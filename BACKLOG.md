@@ -147,10 +147,11 @@ Changer aussi l'ID d'un mod (par exemple « GDC AR Equipment » → « GDC Equip
 
 ## Supervision des mods sur le serveur GDC
 
-But : que la supervision des mods (`Tools/ModSync`, skill `gdc-mod-supervision`) ne dépende plus du PC de l'admin qui a Claude Code. Le serveur GDC fait le travail mécanique, et l'analyse finale se fait avec Claude Code ou, sans abonnement, en déposant les résultats dans claude.ai.
+Fait : la supervision tourne sur le PC, avec le skill `gdc-mod-supervision` de Claude Code et `Tools/ModSync` (anciennes versions gardées, comparaison, conflits, ordre des listes, test de compilation, page pour les admins). Elle sait déjà faire télécharger par le serveur dédié Windows une version précise d'un mod (champ `version` de la config, `-addonDownloadDir`).
 
-Le serveur dédié Linux est déjà installé, c'est notre serveur de jeu. Il sait télécharger un mod dans une version précise (champ `version` de la config), dans un dossier séparé (`-addonDownloadDir`).
+Reste le but de cette section : que la supervision ne dépende plus du PC de l'admin qui a Claude Code. Le serveur GDC (Linux, notre serveur de jeu) ferait le travail mécanique, et l'analyse finale se ferait avec Claude Code ou, sans abonnement, en déposant les résultats dans claude.ai.
 
+- Préalable, à mener dans le projet enfusion-mcp-py : le stabiliser et le publier pour les autres admins GDC (la supervision s'en sert, ne serait-ce que pour son lecteur de `.pak`).
 - Faire tourner la supervision avec une instance à part du serveur dédié (profil, port et dossier de mods distincts), sans toucher au serveur de jeu ni à ses mods.
 - Suivre les mises à jour des mods du modset et garder l'ancienne version avant chaque mise à jour, comme `before` le fait sur le PC.
 - Porter sous Linux ce qui en dépend : `mod_supervision.py` et `mod_conflicts.py` (chemins `My Games`, lecteur de `.pak` d'enfusion-mcp-py), et le test de compilation (`run_mission_test.ps1 -Compile`, aujourd'hui en PowerShell avec l'exécutable Windows).
