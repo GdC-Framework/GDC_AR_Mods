@@ -1,0 +1,50 @@
+$grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et" {
+ a_Contexte {
+  coords 2040 39.438 2048
+  m_sTitle "Contexte"
+  m_sTextData "<i>Toile de fond : lieu, époque, camps en présence.</i>"
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 0
+ }
+ b_Situation {
+  coords 2040 39.438 2050
+  m_sTitle "Situation"
+  m_sTextData "Ce que les joueurs savent au départ : forces amies, forces ennemies, terrain."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 1
+ }
+ c_Mission {
+  coords 2040 39.438 2052
+  m_sTitle "Mission"
+  m_sTextData "<color name=\"green\"><b>Objectifs</b></color>"\
+  ""\
+  "Un objectif par ligne, dans l'ordre."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 2
+ }
+ d_Renseignements {
+  coords 2040 39.438 2054
+  m_sTitle "Renseignements"
+  m_sTextData "Ce qu'on sait de l'ennemi : effectifs, positions, matériel, renforts."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 3
+ }
+ e_Insertion_Extraction {
+  coords 2040 39.438 2056
+  m_sTitle "Insertion et extraction"
+  m_sTextData "<color name=\"green\"><b>Insertion</b></color>"\
+  ""\
+  "Point de départ et moyens."\
+  ""\
+  "<color name=\"green\"><b>Extraction</b></color>"\
+  ""\
+  "Point et conditions d'extraction."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 4
+ }
+}
