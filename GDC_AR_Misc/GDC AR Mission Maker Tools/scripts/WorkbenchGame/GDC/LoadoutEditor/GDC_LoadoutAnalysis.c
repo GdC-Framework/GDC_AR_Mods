@@ -14,7 +14,7 @@ class GDC_LoadoutAnalysis
 	ref array<ref GDC_LoadoutStorageNode> m_aNodes = {};
 	ref array<ref GDC_LoadoutContainer> m_aContainers = {};
 	ref array<string> m_aWarnings = {};		//!< every remark, as the editor prints them
-	ref array<string> m_aOverLimit = {};	//!< storages whose items will not all be spawned (capacity, weight, size, type)
+	ref array<ref GDC_LoadoutLimitProblem> m_aOverLimit = {};	//!< limits of the storages that keep items from being spawned (capacity, weight, size, type)
 	ref array<string> m_aNotOnGear = {};	//!< items targeting a storage that is not on the worn gear
 	ref array<ResourceName> m_aMissing = {};	//!< prefabs of the loadout no loaded addon provides
 	float m_fMaxWeight;						//!< weight limit of the character's inventory, 0 when none
@@ -208,14 +208,14 @@ class GDC_LoadoutAnalysis
 	//------------------------------------------------------------------------------------------------
 	//! Capacity check of every container (labels and warnings) and spare magazine count of the primary weapon (its
 	//! label, a warning when there is none). The Loadout Editor runs it after every change.
-	//! \param outOverLimit receives the warnings of the storages that will not spawn every item (may be null)
+	//! \param outOverLimit receives the limits that keep items from being spawned (may be null)
 	//! \param outNotOnGear receives the warnings of the items targeting a storage not on the gear (may be null)
 	static void Check(
 		notnull array<ref GDC_LoadoutContainer> containers,
 		notnull array<ref GDC_LoadoutStorageNode> nodes,
 		notnull array<ref GDC_LoadoutWeaponSlot> weapons,
 		notnull array<string> outWarnings,
-		array<string> outOverLimit,
+		array<ref GDC_LoadoutLimitProblem> outOverLimit,
 		array<string> outNotOnGear = null)
 	{
 		outWarnings.Clear();

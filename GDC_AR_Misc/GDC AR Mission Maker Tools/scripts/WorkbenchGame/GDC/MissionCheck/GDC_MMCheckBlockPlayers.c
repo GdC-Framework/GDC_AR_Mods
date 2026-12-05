@@ -104,6 +104,27 @@ class GDC_MMCheckBlockPlayers : GDC_MMCheckBlock
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! 3.5: one storage problem, in the report language
+	protected static string LimitText(notnull GDC_LoadoutLimitProblem problem)
+	{
+		switch (problem.m_eLimit)
+		{
+			case GDC_ELoadoutLimit.ITEM_TYPE:
+				return string.Format(GDC_MMCheckText.T("%1 refuses %2 (item type)", "%1 refuse %2 (type d'objet)"), problem.m_sStorage, problem.m_sItem);
+			case GDC_ELoadoutLimit.SLOTS:
+				return string.Format(GDC_MMCheckText.T("%1: %2 items for %3 slots", "%1 : %2 objets pour %3 places"), problem.m_sStorage, problem.m_sUsed, problem.m_sMax);
+			case GDC_ELoadoutLimit.VOLUME:
+				return string.Format(GDC_MMCheckText.T("%1: volume %2 / %3", "%1 : volume %2 / %3"), problem.m_sStorage, problem.m_sUsed, problem.m_sMax);
+			case GDC_ELoadoutLimit.WEIGHT:
+				return string.Format(GDC_MMCheckText.T("%1: weight %2 / %3 kg", "%1 : poids %2 / %3 kg"), problem.m_sStorage, problem.m_sUsed, problem.m_sMax);
+			case GDC_ELoadoutLimit.SIZE:
+				return string.Format(GDC_MMCheckText.T("%1 refuses %2 (size %3, at most %4)", "%1 refuse %2 (taille %3, au plus %4)"), problem.m_sStorage, problem.m_sItem, problem.m_sUsed, problem.m_sMax);
+		}
+
+		return problem.m_sStorage;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! 3.5 to 3.9, once per slot prefab and group
 	protected void CheckLoadout(IEntitySource group, ResourceName slot)
 	{
@@ -113,7 +134,15 @@ class GDC_MMCheckBlockPlayers : GDC_MMCheckBlock
 
 		string slotName = GDC_MMCheckWorld.PrefabName(slot);
 		if (!loadout.m_aOverLimit.IsEmpty())
-			m_Report.Add("3.5", group, string.Empty, slotName, loadout.m_aOverLimit.Count().ToString());
+		{
+			array<string> problems = {};
+			foreach (GDC_LoadoutLimitProblem problem : loadout.m_aOverLimit)
+			{
+				problems.Insert(LimitText(problem));
+			}
+
+			m_Report.Add("3.5", group, string.Empty, slotName, SCR_StringHelper.Join(GDC_MMCheckText.T("; ", " ; "), problems));
+		}
 
 		if (loadout.GetPrimarySpareMagazines() == 0)
 			m_Report.Add("3.6", group, string.Empty, slotName, GDC_MMCheckWorld.PrefabName(loadout.GetPrimaryWeapon()));

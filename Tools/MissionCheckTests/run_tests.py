@@ -53,7 +53,7 @@ FAULTY = {
     "5.1": (1, "WARNING", "TILW_SetFlagInteraction"), "5.2": (1, "WARNING", "Trg_Presence"), "5.3": (1, "ERROR", "Trg_Faction"),
     "5.4": (1, "WARNING", "Trg_Faction"), "5.5": (1, "ERROR", "Trg_Presence"),
     # mission events of TILW_MF_A (event and meta flag without condition...), TILW_MF_B (second framework entity), P_Spawner
-    "5.6": (2, "ERROR", "TILW_MF_A"), "5.7": (1, "ERROR", "TILW_MF_A"), "5.8": (2, "WARNING", "P_Spawner"),
+    "5.6": (2, "ERROR", "TILW_MF_A"), "5.7": (1, "ERROR", "TILW_MF_A"), "5.8": (3, "WARNING", "P_Spawner"),
     "5.9": (1, "ERROR", "TILW_MF_A"), "5.10": (1, "WARNING", "TILW_MF_A"), "5.11": (2, "ERROR", "P_Spawner"),
     "5.12": (1, "ERROR", "TILW_MF_"), "5.13": (1, "WARNING", "TILW_MF_A"), "5.14": (1, "WARNING", "TILW_MF_A"),
     # AI layer: G_AINoFaction (35 AI at start with the spawner's group, limit 30), waypoints, P_GroupSpawner

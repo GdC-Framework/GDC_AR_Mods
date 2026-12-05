@@ -132,8 +132,8 @@ def strings(key, values):
     return [key + " {", *[f' "{v}"' for v in values], "}"]
 
 
-def literal(ids, flag):
-    return obj(ids, "TILW_LiteralTerm", [f'm_flagName "{flag}"'])
+def literal(ids, flag, key=None, invert=False):
+    return obj(ids, "TILW_LiteralTerm", [*(["m_invertTerm 1"] if invert else []), f'm_flagName "{flag}"'], key=key)
 
 
 def all_of(ids, flags):
@@ -176,6 +176,11 @@ def faulty_framework():
         event(ids, "E_Dup", all_of(ids, ["F_GDCTest"])),
         event(ids, "E_Dup", all_of(ids, ["F_GDCTest"])),
         event(ids, "E_Pregame", all_of(ids, ["F_GDCTest", "R_GDCTest"]), pregame=True),  # 5.13 for F_GDCTest only
+        # read inverted: "NOT flag" is true until the flag is set, a deliberate start: no 5.8, no 5.13
+        event(ids, "E_NotNever", literal(ids, "Never3_GDCTest", key="m_condition", invert=True)),
+        event(ids, "E_PregameNot", literal(ids, "F_GDCTest", key="m_condition", invert=True), pregame=True),
+        # inverted twice (NOT of an And holding NOT flag): read as is, 5.8 for Never4_GDCTest
+        event(ids, "E_DoubleNot", obj(ids, "TILW_ConjunctionTerm", ["m_invertTerm 1", *objects("m_operands", [literal(ids, "Never4_GDCTest", invert=True)])], key="m_condition")),
     ]
     meta_flags = [
         obj(ids, "TILW_MetaFlag", ['m_flagName "M_NoDef_GDCTest"']),  # 5.6

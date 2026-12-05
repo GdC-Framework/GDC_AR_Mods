@@ -1,4 +1,36 @@
 #ifdef WORKBENCH
+//! Limit of a storage that keeps items from being spawned
+enum GDC_ELoadoutLimit
+{
+	ITEM_TYPE,	//!< m_sItem is not accepted by this slot-based storage
+	SLOTS,		//!< m_sUsed items for m_sMax slots
+	VOLUME,		//!< m_sUsed volume for m_sMax capacity
+	WEIGHT,		//!< m_sUsed kg for m_sMax kg
+	SIZE		//!< m_sItem measures m_sUsed, the storage takes at most m_sMax
+}
+
+//! One storage problem of a loadout, for reports in any language (Check Mission rule 3.5)
+class GDC_LoadoutLimitProblem
+{
+	GDC_ELoadoutLimit m_eLimit;
+	string m_sStorage;	//!< label of the storage
+	string m_sItem;		//!< item name, for ITEM_TYPE and SIZE
+	string m_sUsed;
+	string m_sMax;
+
+	//------------------------------------------------------------------------------------------------
+	static GDC_LoadoutLimitProblem Create(GDC_ELoadoutLimit limit, string storage, string item, string used, string max)
+	{
+		GDC_LoadoutLimitProblem problem = new GDC_LoadoutLimitProblem();
+		problem.m_eLimit = limit;
+		problem.m_sStorage = storage;
+		problem.m_sItem = item;
+		problem.m_sUsed = used;
+		problem.m_sMax = max;
+		return problem;
+	}
+}
+
 //! A storage reachable through the worn gear, addressed like vanilla TargetStorage values:
 //! "Vest/Vest_ALICE_rifleman.et" for the gear itself, "Vest/Vest_ALICE_rifleman.et/MagPouch/Pouch_ALICE_30rnd_STANAG.et" for an attached pouch.
 class GDC_LoadoutStorageNode
@@ -908,8 +940,8 @@ class GDC_LoadoutStorageTree
 	}
 
 	//! Refreshes container titles: "NAME (prefab)  ·  details  ⚠ ALERT"; adds a warning line per problem.
-	//! \param outOverLimit also receives the warnings of the limits that keep items from being spawned (slots, type,
-	//! volume, weight, size); may be null
+	//! \param outOverLimit receives the limits that keep items from being spawned (slots, type, volume, weight, size);
+	//! may be null
 	//! \param outNotOnGear also receives the warnings of the items targeting a storage that is not on the current gear;
 	//! may be null
 	static void UpdateLabels(
@@ -917,7 +949,7 @@ class GDC_LoadoutStorageTree
 		notnull array<ref GDC_LoadoutStorageNode> nodes,
 		notnull GDC_LoadoutItemCache itemCache,
 		notnull array<string> outWarnings,
-		array<string> outOverLimit = null,
+		array<ref GDC_LoadoutLimitProblem> outOverLimit = null,
 		array<string> outNotOnGear = null)
 	{
 		foreach (GDC_LoadoutContainer container : containers)
@@ -967,22 +999,13 @@ class GDC_LoadoutStorageTree
 			details.Insert(GDC_LoadoutUtils.ItemCountText(itemCount));
 
 			// the Describe* methods only warn about limits that keep items from being spawned
-			int limitWarningsStart = outWarnings.Count();
 			if (node && node.m_bSlotBased)
-				DescribeSlots(container, node, itemCache, details, alerts, outWarnings);
+				DescribeSlots(container, node, itemCache, details, alerts, outWarnings, outOverLimit);
 			else if (node)
-				DescribeVolume(container, node, containers, itemCache, details, alerts, outWarnings);
+				DescribeVolume(container, node, containers, itemCache, details, alerts, outWarnings, outOverLimit);
 
 			if (node)
-				DescribeSize(container, node, itemCache, alerts, outWarnings);
-
-			if (outOverLimit)
-			{
-				for (int w = limitWarningsStart, warningCount = outWarnings.Count(); w < warningCount; w++)
-				{
-					outOverLimit.Insert(outWarnings[w]);
-				}
-			}
+				DescribeSize(container, node, itemCache, alerts, outWarnings, outOverLimit);
 
 			if (!node && !gear && !container.m_sTargetStorage.IsEmpty() && itemCount > 0)
 			{
@@ -1033,7 +1056,8 @@ class GDC_LoadoutStorageTree
 		notnull GDC_LoadoutItemCache itemCache,
 		notnull array<string> details,
 		notnull array<string> alerts,
-		notnull array<string> outWarnings)
+		notnull array<string> outWarnings,
+		array<ref GDC_LoadoutLimitProblem> outProblems)
 	{
 		array<string> itemTypes = {};
 		itemCache.CollectTypes(container, itemTypes);
@@ -1048,6 +1072,8 @@ class GDC_LoadoutStorageTree
 			string itemName = itemCache.FindItemName(container, refusedType);
 			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " NOT ACCEPTED: " + itemName);
 			outWarnings.Insert(string.Format("%1: %2 is not accepted by this pouch (item type '%3'), it will not be spawned there.", node.m_sLabel, itemName, refusedType));
+			if (outProblems)
+				outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.ITEM_TYPE, node.m_sLabel, itemName, string.Empty, string.Empty));
 		}
 
 		int accepted = itemTypes.Count();
@@ -1061,6 +1087,8 @@ class GDC_LoadoutStorageTree
 		{
 			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY");
 			outWarnings.Insert(string.Format("%1: %2 items for %3 slots, only %4 will be spawned there.", node.m_sLabel, itemTypes.Count(), slotCount, fitted));
+			if (outProblems)
+				outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.SLOTS, node.m_sLabel, string.Empty, itemTypes.Count().ToString(), slotCount.ToString()));
 		}
 	}
 
@@ -1070,7 +1098,8 @@ class GDC_LoadoutStorageTree
 		notnull GDC_LoadoutStorageNode node,
 		notnull GDC_LoadoutItemCache itemCache,
 		notnull array<string> alerts,
-		notnull array<string> outWarnings)
+		notnull array<string> outWarnings,
+		array<ref GDC_LoadoutLimitProblem> outProblems)
 	{
 		foreach (GDC_LoadoutItem item : container.m_aItems)
 		{
@@ -1084,7 +1113,26 @@ class GDC_LoadoutStorageTree
 			string itemName = GDC_LoadoutUtils.ShortName(item.m_Prefab);
 			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " TOO LARGE: " + itemName);
 			outWarnings.Insert(string.Format("%1: %2 (size %3) is larger than the storage allows, it will not be spawned there.", node.m_sLabel, itemName, info.m_vDimensions.ToString(false)));
+			if (!outProblems)
+				continue;
+
+			array<string> maxSizes = {};
+			foreach (vector maxSize : node.m_aMaxItemSizes)
+			{
+				maxSizes.Insert(SizeText(maxSize));
+			}
+
+			outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.SIZE, node.m_sLabel, itemName, SizeText(info.m_vDimensions), SCR_StringHelper.Join(" / ", maxSizes)));
 		}
+	}
+
+	//! "15x15x15": the three dimensions of an item or of a size limit
+	protected static string SizeText(vector size)
+	{
+		int x = Math.Round(size[0]);
+		int y = Math.Round(size[1]);
+		int z = Math.Round(size[2]);
+		return string.Format("%1x%2x%3", x, y, z);
 	}
 
 	//! Weight carried by a storage: items of its containers and of the containers of the gear attached below it
@@ -1121,7 +1169,8 @@ class GDC_LoadoutStorageTree
 		notnull GDC_LoadoutItemCache itemCache,
 		notnull array<string> details,
 		notnull array<string> alerts,
-		notnull array<string> outWarnings)
+		notnull array<string> outWarnings,
+		array<ref GDC_LoadoutLimitProblem> outProblems)
 	{
 		bool hasUnknown;
 		float used = itemCache.UsedVolume(container, hasUnknown);
@@ -1134,6 +1183,8 @@ class GDC_LoadoutStorageTree
 			{
 				alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY");
 				outWarnings.Insert(string.Format("%1: over capacity (%2 / %3), the game may not spawn every item.", node.m_sLabel, shownUsed, shownCapacity));
+				if (outProblems)
+					outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.VOLUME, node.m_sLabel, string.Empty, shownUsed.ToString(), shownCapacity.ToString()));
 			}
 		}
 
@@ -1149,6 +1200,8 @@ class GDC_LoadoutStorageTree
 		{
 			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVERWEIGHT");
 			outWarnings.Insert(string.Format("%1: overweight (%2 / %3 kg), the game may not spawn every item.", node.m_sLabel, weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));
+			if (outProblems)
+				outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.WEIGHT, node.m_sLabel, string.Empty, weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));
 		}
 	}
 

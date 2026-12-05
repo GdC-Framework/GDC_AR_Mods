@@ -32,6 +32,9 @@ class GDC_MMServerModsConfig
 	[Attribute(desc: "Mods never listed (Workbench tools...)")]
 	ref array<ref GDC_MMServerMod> m_aExcluded;
 
+	[Attribute(desc: "Mods the rule cannot handle (another lobby...): when the open mission loads one, the plugin writes nothing and shows the reason")]
+	ref array<ref GDC_MMServerModsRefused> m_aRefused;
+
 	[Attribute(desc: "Load order constraint: this mod and its modules load before the mods below (ACE)")]
 	ref GDC_MMServerMod m_LoadBefore;
 
@@ -62,6 +65,14 @@ class GDC_MMServerMod
 
 	[Attribute(desc: "Mod name, as written in the list")]
 	string m_sName;
+}
+
+//------------------------------------------------------------------------------------------------
+[BaseContainerProps(), SCR_BaseContainerCustomTitleField("m_sName")]
+class GDC_MMServerModsRefused : GDC_MMServerMod
+{
+	[Attribute(desc: "Why the rule cannot handle a mission loading this mod, and what to do instead (shown to the mission maker)")]
+	string m_sReason;
 }
 
 //------------------------------------------------------------------------------------------------

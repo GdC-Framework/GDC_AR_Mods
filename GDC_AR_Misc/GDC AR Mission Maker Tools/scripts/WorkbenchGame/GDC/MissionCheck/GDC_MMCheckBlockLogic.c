@@ -586,15 +586,24 @@ class GDC_MMCheckBlockLogic : GDC_MMCheckBlock
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Gathers the flags a condition reads, and reports an operator without operand (5.7)
-	protected void ReadTerm(BaseContainer term, notnull GDC_MMCheckFlagReader condition)
+	//! Gathers the flags a condition reads, and reports an operator without operand (5.7).
+	//! A flag read under an odd number of inversions (m_invertTerm of the literal and of the operations above it) is
+	//! left out: "NOT flag" is true until the flag is set, a deliberate way to run an event from the start (5.8, 5.13).
+	protected void ReadTerm(BaseContainer term, notnull GDC_MMCheckFlagReader condition, bool inverted = false)
 	{
+		bool invertTerm;
+		term.Get("m_invertTerm", invertTerm);
+		if (invertTerm)
+			inverted = !inverted;
+
 		string className = term.GetClassName();
 		if (GDC_MMCheckContext.Inherits(className, LITERAL))
 		{
 			string flag;
 			term.Get("m_flagName", flag);
-			condition.m_aFlags.Insert(flag);
+			if (!inverted)
+				condition.m_aFlags.Insert(flag);
+
 			return;
 		}
 
@@ -612,7 +621,7 @@ class GDC_MMCheckBlockLogic : GDC_MMCheckBlock
 		{
 			BaseContainer operand = operands.Get(i);
 			if (operand)
-				ReadTerm(operand, condition);
+				ReadTerm(operand, condition, inverted);
 		}
 	}
 	//------------------------------------------------------------------------------------------------

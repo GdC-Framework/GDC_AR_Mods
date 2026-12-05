@@ -8,7 +8,7 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 
 ### Avant la bascule
 
-- Publier GDC Core 2.8.0, GDC AR Lib 1.7.0, GDC RL Fixes 1.0.0, GDC Mission Maker Tools 1.0.1 (ouvrir d'abord MM Tools dans le Workbench pour indexer `Configs/GDC MM/ServerMods.conf`, écrit à la main) et GDC Missions.
+- Publier GDC Core 2.8.0, GDC AR Lib 1.7.0, GDC RL Fixes 1.0.0, GDC Mission Maker Tools 1.1.0 (ouvrir d'abord MM Tools dans le Workbench pour indexer `Configs/GDC MM/ServerMods.conf`, écrit à la main) et GDC Missions.
 - Séance de test avec des joueurs sur le serveur de test :
   - bascule briefing → partie : pas de moment sans voix, pas de double voix ; CVON déplace chaque joueur de son salon TeamSpeak habituel vers le salon CVON ;
   - quelqu'un parle avec la touche de voix du jeu dans le lobby, les autres en TeamSpeak ouvert : gêne de la double voix ;
@@ -29,11 +29,10 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 - Mine et Skip : leurs addons déclarent Community, ce qui empêche leurs missions de passer sous RL. Les republier sans cette dépendance, avec les réglages GDC du mode de jeu (dont `m_bDisableChat` à 0).
 - Tous les Mission Makers :
   - cocher GDC RL Fixes avec RL dans « Open with Addons », jamais avec Community (deux lobbies : le jeu ne démarre pas) ;
-  - écrire la config serveur avec Server Config, sauf pour une mission sous Community (voir « Config du serveur ») ;
+  - écrire la config serveur avec Server Config (une mission sous Community est refusée : elle garde sa config) ;
   - déclarer dans *Faction Respawn Count* chaque faction dont TILW change les tickets.
 - Doc des joueurs : la voix du jeu reste activée et audible dans les options ; ne pas utiliser sa touche de voix.
 - Doc des admins et briefing des missions TvT : chaque camp dans son propre salon TeamSpeak avant le choix des slots.
-- Doc du plugin Server Config et bonne pratique des dépendances de mission : pas de dépendance en dur, terrain compris, sauf addon dédié à un terrain.
 
 ### Plus tard
 
@@ -47,7 +46,6 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 
 - Réintégrer **Fixed Load Casualty Vehicles** : surcharge de `Vehicle_base.et` (tout véhicule peut recevoir un blessé) et script à réécrire. Le sien charge le blessé dans une place patient puis aussi dans une place passager, en validant l'action deux fois.
 - Non testé automatiquement : la grenade dégoupillée qui tombe quand un joueur perd connaissance.
-- Ouvrir un ticket sur [le GitHub de CSI](https://github.com/CoalitionArma/Coalition-Squad-Interface) : CSI enregistre les joueurs dans `CSI_PlayerDataManager.OnPlayerConnected`, que `PS_GameModeCoop.OnPlayerConnected` ne prévient jamais (les deux lobbies) ; s'abonner à `GetOnPlayerConnected()` marcherait avec tous les lobbies (contourné dans GDC Core 2.8.0). Texte à faire relire avant de le publier.
 
 ## GDC AR Lib
 
@@ -105,17 +103,11 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
 ### Bibliothèques MM (« Update MM Libraries »)
 
 - Proposer un nom à la pose d'un marqueur ou d'une zone servant de repère à un module.
-- Évaluer une bibliothèque dédiée au Scenario Framework.
-- Signaler à Bacon que l'addon ZU-23 ne déclare `BaconZU23_Turret_Deployed` et `Ural4320_ZU23` dans aucun catalogue de faction, seulement dans un ancien registre Game Master.
 
 ### Vérification de mission (« Check Mission »)
 
 - Faire signaler par la supervision des mods les règles « comportement d'addon » dont l'addon a changé de version depuis leur vérification.
-- Écrire le bloc 7 (pré-publication).
-- Fausses alertes et rapports trop vagues relevés sur *Purée de poix* (29/11/2026) :
-  - 5.8 et 5.13 : reconnaître les entités GDC qui lèvent un flag TILW (`GDC_FirstShotFlagEntity`, `GDC_PlayersLostFlagEntity`, `m_sFlagName`) ;
-  - 5.8 et 5.13 : ignorer un flag lu avec inversion (`m_invertTerm 1`) : « NON flag jamais levé » est une façon voulue de déclencher un événement au départ (`PDP_NEVER_SET`) ;
-  - 3.5 : dire quel rangement déborde et quel objet est refusé (taille, volume, poids ou type) ; les textes sont déjà dans `m_aOverLimit`. Cas : une gourde 15×15×15 dans un pantalon M70 qui n'accepte que 10×10×10.
+- Fausse alerte relevée sur *Purée de poix* (29/11/2026), 5.8 et 5.13 : reconnaître les entités GDC qui lèvent un flag TILW (`GDC_FirstShotFlagEntity`, `GDC_PlayersLostFlagEntity`, `m_sFlagName`).
 - Règles Scenario Framework (point Q8), proposées le 25/11/2026 à partir des cas de *Purée de poix*, à valider règle par règle avant d'écrire quoi que ce soit. Reste aussi à décider si Q8 couvre la logique vanilla ou seulement le SF.
   - 5.15 (erreur) : nom introuvable dans un champ SF qui désigne une entité (Layer Name d'un Waypoint Set, Layers With Waypoints To Cycle, Name Of Objects To Spawn On Activation, Getter par nom, Pilot Group de REAPER).
   - 5.16 (avertissement) : layer `ON_TRIGGER_ACTIVATION` qu'aucune action SF ne fait apparaître.
@@ -130,12 +122,6 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
   - Tests : fixture `T_SF` sur Arland dans `Tools/MissionCheckTests`, plus les tests unitaires en français et en anglais.
 - Idée mise de côté (22/11/2026) : contrôler les indicatifs des groupes jouables dans le lobby RL. Chaque groupe aurait un composant `PS_GroupCallsignAssigner` (compagnie, section, groupe), un indicatif unique dans sa faction, et un `Custom name` (`m_sCustomNameSet`) ; ces numéros donnent l'ordre des groupes dans le lobby et leur canal vocal de groupe. À faire sans rendre MM Tools dépendant de RL. Le bouton « Assign callsigns » de l'outil RL *Mission maker Tool* ne traite qu'un groupe par clic.
 - Idée à discuter (21/11/2026) : un plugin « Check Last Play » (Plugins > GDC), lancé après un Play dans le Workbench. Il lirait le `console.log` du dernier Play et signalerait ce qu'aucun contrôle statique ne voit : « Failed move », prefab invalide, exceptions de script, erreurs TILW, échecs d'apparition des IA sur le navmesh, entités en double. Difficulté : le bruit du jeu et des mods ; ne garder que les lignes qui citent la mission, plus une liste de motifs connus. Préférence : un plugin à part plutôt qu'un bloc 8 de Check Mission. Piste : partir du *Dedicated Server Tool* du World Editor (`SCR_DedicatedServerPlugin`, Ctrl+Shift+D). Sondes d'abord : le tool vanilla marche-t-il Workbench ouvert, et où vont les logs ; `-adminPassword` fonctionne-t-il avec `-addons`.
-
-### Config du serveur (« Server Config »)
-
-- Essai dans le Workbench avec interface : demande d'autorisation, fenêtre du nom court, résumé. Jusqu'ici, testé sans interface sur 22 missions.
-- Mission sous Community : Community a la même classe de mode de jeu (`PS_GameModeCoop`) et le même prefab (`PS_GameMode_Lobby.et`) que RL. Le plugin prend donc la mission pour une mission RL et écrit `RL-…json` avec RL, PSCore 1.6.13 et GDC RL Fixes, alors que la mission apporte Community : le serveur ne démarre pas. À corriger : repérer Community (0315131312150202) dans les dépendances de la mission ou dans les addons chargés, et refuser avec un message clair.
-- Limite connue : un mod qui n'apporte que des scripts (classe d'entité ou de composant sans prefab ni ressource) n'est pas repéré. Chez GDC, ces classes viennent du socle (TILW par GDC AR Lib, CVON par GDC Core).
 
 ## Noms des mods sans « AR »
 
@@ -157,7 +143,6 @@ Changer aussi l'ID d'un mod (par exemple « GDC AR Equipment » → « GDC Equip
 - **Haut-parleurs** (test du 22/11/2026 : le haut-parleur d'une radio posée au sol n'a pas semblé marcher). Cause probable : sans réglage CVON dans la config du serveur ni dans la mission, CVON crée ses réglages avec `new CVON_ServerSettings()`, sans les valeurs par défaut de ses `[Attribute]` : haut-parleurs, squelch, coupure en émission et relief désactivés. Le bloc `missionHeader.m_CVON_Settings` est maintenant dans le modèle de config serveur (`Configs/GDC MM/ServerTemplate.json` de MM Tools), donc dans toutes les configs des missions.
   - Vérifier qu'au démarrage, le log du serveur affiche « [CVON] Server settings from the server config's missionHeader ».
   - Vérifier en jeu : un joueur sans la fréquence, à moins de 8 m d'une radio posée allumée, entend l'appel par le haut-parleur.
-  - Signaler le défaut à l'auteur de CVON : sans réglages, un serveur perd ces fonctions.
 - **Murabat, fréquence de départ des radios de véhicules** (CVON 3.2.4, [issue #42](https://github.com/CoalitionArma/Coalition-VON/issues/42)) : dans `Configs/Murabat_Frequencies.conf`, régler `m_sVehicleFrequency` à 48000, retirer le contournement (48000 en tête de `m_aSRFrequencies`) et remettre 31000 en premier. Vérifier en jeu qu'après le key fill, la radio d'un véhicule est sur 48000.
 
 ## Supervision des mods sur le serveur GDC
@@ -172,6 +157,14 @@ Le serveur dédié Linux est déjà installé, c'est notre serveur de jeu. Il sa
 - Ne publier que des résultats compacts : `report.json`, `conflicts.json`, comparaisons des fichiers qui touchent GDC. Les mods eux-mêmes ne quittent pas le serveur.
 - Écrire un skill claude.ai « analyse de supervision » qui prend ces fichiers en entrée, pour un admin sans Claude Code.
 - À vérifier avant de copier des fichiers de mods ailleurs que sur le serveur : les conditions du Workshop et les licences des mods.
+
+## Signalements aux auteurs de mods
+
+- Signaler à Bacon que l'addon ZU-23 ne déclare `BaconZU23_Turret_Deployed` et `Ural4320_ZU23` dans aucun catalogue de faction, seulement dans un ancien registre Game Master.
+- Signaler à l'auteur de CVON que, sans réglages dans la config du serveur ni dans la mission, un serveur perd haut-parleurs, squelch, coupure en émission et relief (voir « Coalition VON »).
+- **Demandes de fonctionnalités à BI** (*Purée de poix* a dû écrire des scripts pour deux choses que le jeu devrait fournir) :
+  - **Détecter un tir d'IA sur le serveur** (l'équivalent de l'event handler « Fired » d'Arma 3). `OnProjectileShot` ne concerne que les joueurs ; `SCR_MuzzleEffectComponent.OnFired` ne part que sur les machines qui affichent le tir (pas sur dédié) ; OpsTrack fait relayer les tirs par les clients. Demander un événement serveur pour tout tir (joueur ou IA, à pied ou en tourelle). En attendant, `GDC_FirstShotFlagEntity` (GDC Missions) suit les munitions toutes les 0,5 s.
+  - **Compter les joueurs vivants d'une faction, sur un événement** (mort d'un joueur), pour des conditions du type « la moitié du groupe est tombée ». Ni le jeu, ni le Scenario Framework, ni TILW ne le proposent. En attendant, `GDC_PlayersLostFlagEntity` (GDC Missions) compte toutes les 5 s.
 
 ## Missions
 
@@ -193,9 +186,6 @@ Suite des tests automatiques (`Tools/MissionTests`) : dernier passage le 05/12 s
 ### Purée de poix
 
 - **Vague 4 du réveil de la base** (escouade complète du bâtiment 3, 5 min après le premier tir), demandée le 29/11/2026 : deux escouades, la seconde arrivant 10 minutes après la première.
-- **Demandes de fonctionnalités à BI.** Cette mission a dû écrire des scripts pour deux choses que le jeu devrait fournir :
-  - **Détecter un tir d'IA sur le serveur** (l'équivalent de l'event handler « Fired » d'Arma 3). `OnProjectileShot` ne concerne que les joueurs ; `SCR_MuzzleEffectComponent.OnFired` ne part que sur les machines qui affichent le tir (pas sur dédié) ; OpsTrack fait relayer les tirs par les clients. Demander un événement serveur pour tout tir (joueur ou IA, à pied ou en tourelle). En attendant, `GDC_FirstShotFlagEntity` (GDC Missions) suit les munitions toutes les 0,5 s.
-  - **Compter les joueurs vivants d'une faction, sur un événement** (mort d'un joueur), pour des conditions du type « la moitié du groupe est tombée ». Ni le jeu, ni le Scenario Framework, ni TILW ne le proposent. En attendant, `GDC_PlayersLostFlagEntity` (GDC Missions) compte toutes les 5 s.
 
 ### Easy Csorgy
 

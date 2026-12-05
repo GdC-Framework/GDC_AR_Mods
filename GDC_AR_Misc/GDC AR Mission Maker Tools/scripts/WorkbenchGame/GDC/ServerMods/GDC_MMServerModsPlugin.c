@@ -127,6 +127,14 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 		m_aWarnings = {};
 		m_aMissingResources = {};
 		ReadLoadedAddons();
+		foreach (GDC_MMServerModsRefused refused : m_Rule.m_aRefused)
+		{
+			if (refused && m_aLoaded.Contains(refused.m_sModId))
+			{
+				ShowError(string.Format("the mission loads %1 (%2). %3", refused.m_sName, refused.m_sModId, refused.m_sReason));
+				return string.Empty;
+			}
+		}
 
 		string worldPath;
 		api.GetWorldPath(worldPath);
@@ -256,6 +264,9 @@ class GDC_MMServerModsPlugin : WorkbenchPlugin
 
 		if (!m_Rule.m_aExcluded)
 			m_Rule.m_aExcluded = {};
+
+		if (!m_Rule.m_aRefused)
+			m_Rule.m_aRefused = {};
 
 		if (!m_Rule.m_aLoadAfter)
 			m_Rule.m_aLoadAfter = {};

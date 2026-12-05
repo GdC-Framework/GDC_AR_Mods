@@ -203,20 +203,47 @@ TILW_MissionFrameworkEntity TILW_MF_A : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_Missi
    }
    m_pregameEvent 1
   }
+  TILW_MissionEvent "{6C0A11E0C4EC5724}" {
+   m_name "E_NotNever"
+   m_condition TILW_LiteralTerm "{6C0A11E0C4EC5723}" {
+    m_invertTerm 1
+    m_flagName "Never3_GDCTest"
+   }
+  }
+  TILW_MissionEvent "{6C0A11E0C4EC5726}" {
+   m_name "E_PregameNot"
+   m_condition TILW_LiteralTerm "{6C0A11E0C4EC5725}" {
+    m_invertTerm 1
+    m_flagName "F_GDCTest"
+   }
+   m_pregameEvent 1
+  }
+  TILW_MissionEvent "{6C0A11E0C4EC5729}" {
+   m_name "E_DoubleNot"
+   m_condition TILW_ConjunctionTerm "{6C0A11E0C4EC5728}" {
+    m_invertTerm 1
+    m_operands {
+     TILW_LiteralTerm "{6C0A11E0C4EC5727}" {
+      m_invertTerm 1
+      m_flagName "Never4_GDCTest"
+     }
+    }
+   }
+  }
  }
  m_metaFlags {
-  TILW_MetaFlag "{6C0A11E0C4EC5723}" {
+  TILW_MetaFlag "{6C0A11E0C4EC572A}" {
    m_flagName "M_NoDef_GDCTest"
   }
-  TILW_MetaFlag "{6C0A11E0C4EC5725}" {
+  TILW_MetaFlag "{6C0A11E0C4EC572C}" {
    m_flagName "M_Meta_GDCTest"
-   m_definition TILW_LiteralTerm "{6C0A11E0C4EC5724}" {
+   m_definition TILW_LiteralTerm "{6C0A11E0C4EC572B}" {
     m_flagName "F_GDCTest"
    }
   }
  }
  m_randomFlags {
-  TILW_RandomFlag "{6C0A11E0C4EC5726}" {
+  TILW_RandomFlag "{6C0A11E0C4EC572D}" {
    m_flagName "R_GDCTest"
   }
  }
@@ -236,9 +263,9 @@ TILW_PrefabSpawnerEntity P_PregameCrew {
  coords 2194 39.438 2190
  m_prefab "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et"
  m_pregameSpawn 1
- m_crewConfig TILW_CrewConfig "{6C0A11E0C4EC5728}" {
+ m_crewConfig TILW_CrewConfig "{6C0A11E0C4EC572F}" {
   m_crewGroups {
-   TILW_CrewGroup "{6C0A11E0C4EC5727}" {
+   TILW_CrewGroup "{6C0A11E0C4EC572E}" {
     m_entityName "P_PregameCrew_Crew"
     m_waypointNames {
      "WP_Used_GDCTest"
@@ -251,9 +278,9 @@ TILW_PrefabSpawnerEntity P_PregameStatic {
  coords 2198 39.438 2190
  m_prefab "{54C3CC22DEBD57BE}Prefabs/Vehicles/Wheeled/S105/S105_beige.et"
  m_pregameSpawn 1
- m_crewConfig TILW_CrewConfig "{6C0A11E0C4EC572A}" {
+ m_crewConfig TILW_CrewConfig "{6C0A11E0C4EC5731}" {
   m_crewGroups {
-   TILW_CrewGroup "{6C0A11E0C4EC5729}" {
+   TILW_CrewGroup "{6C0A11E0C4EC5730}" {
     m_entityName "P_PregameStatic_Crew"
    }
   }
