@@ -250,7 +250,8 @@ AI_WORLD_WITH_NAVMESHES = f'''SCR_AIWorld : "{AI_WORLD_ARLAND}" {{
 # game mode with the values of the mission skeleton (rule 4.2)
 GAME_MODE_SKELETON = (f'PS_GameModeCoop PS_GameMode_Lobby1 : "{GAME_MODE_RL}" {{\n coords 2052 39.438 2048\n m_bTeamSwitch 1\n'
                       " m_bPublicCommandBriefing 1\n m_bRemoveSquadMarkers 1\n m_iFreezeTime 0\n m_bDisableGarbageSystem 1\n"
-                      " m_bDisableArmaVision 0\n}\n")
+                      " m_bDisableArmaVision 0\n m_iHardFreezeTime 0\n m_bStageTimerEnabled 0\n m_bRemoveRedundantUnits 0\n"
+                      " m_bDisableVanillaGroupMenu 0\n m_bDisableChat 0\n}\n")
 
 
 def group(name, slots, x, faction=None, frequencies=None):

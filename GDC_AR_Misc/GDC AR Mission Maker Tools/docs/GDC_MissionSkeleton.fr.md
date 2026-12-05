@@ -20,7 +20,7 @@ Vous changez d'avis ? Ctrl+Z annule toute l'exécution d'un coup (la config de f
 | Calques | `default`, `briefing`, `players`, `systems`, et les dossiers `ia` et `build` avec chacun un premier calque (`ia/opfor`, `build/decor`) : git ne conserve pas les dossiers vides. Un calque existant est repris quelle que soit sa casse (`Players`). |
 | AI world | Celui du terrain quand son mod en fournit un (il porte les navmeshes du terrain), sinon le générique. Limite d'IA actives : 128. Pour les terrains du jeu de base (Arland, Eden, Cain), les navmeshes manquants sont remplis avec ceux de Conflict. |
 | Perception manager | |
-| Mode de jeu | Reforger Lobby (`PS_GameMode_Lobby`), avec les réglages habituels chez GDC : pas de marqueurs de chefs de groupe, ramasse-miettes désactivé, lobby accessible pendant la partie, briefing commun à tous, Arma Vision autorisée, pas de temps de gel. |
+| Mode de jeu | Reforger Lobby (`PS_GameMode_Lobby`), avec les réglages habituels chez GDC : pas de marqueurs de chefs de groupe, ramasse-miettes désactivé, lobby accessible pendant la partie, briefing commun à tous, Arma Vision autorisée, pas de temps de gel ni de gel dur, pas de passage automatique du briefing à la partie, places non prises gardées, menu de groupe du jeu de base disponible, chat ouvert. |
 | Framework de mission | TILW (`TILW_MF`), dans `systems`. |
 | Briefing | Sections Contexte, Situation, Mission, Renseignements, Insertion et extraction, dans cet ordre, visibles par tous, chacune avec un court texte de départ à remplacer. |
 | Fréquences | Une config de fréquences Coalition VON vide à côté du monde (`Configs/<monde>_Frequencies.conf`), liée au mode de jeu. |

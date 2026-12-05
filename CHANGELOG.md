@@ -150,6 +150,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 ### 1.0.1 - à publier
 
 - ADDED: the MM Markers library includes the GDC AR Lib icon markers.
+- CHANGED: the mission skeleton targets the original Reforger Lobby and writes the GDC game mode settings: no hard freeze, no automatic switch from briefing to game, unclaimed slots kept, base game group menu kept, chat open. Check Mission (rule 4.3) reports a mission whose game mode differs.
 - FIXED: the Loadout Editor button now shows an icon (a suitcase) for every user. Its custom icon was not published, so the button only showed its name.
 - REMOVED: Check Mission no longer flags Anarchy Map Markers & Drawings (rule 2.4): GDC no longer uses it.
 

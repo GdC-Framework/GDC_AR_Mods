@@ -238,15 +238,18 @@ Résultats :
 
 Orientation donnée par tanin69 le 04/12/2026 : pas de contournement de RL dans GDC RL Fixes (un démarrage de moteur autorisé aux pilotes IA serait un pis-aller). Se conformer au fonctionnement de RL : véhicule d'IA qui roule dès le début de la partie → il apparaît au passage en GAME (repli TILW de GDC AR Lib 1.7.0) ; véhicule qui doit rouler pendant le gel → `m_bEnableMoveOnFreeze` ; caisses, objets et infanterie → pregame possible. GDC RL Fixes ne garde que la correction de RL #78.
 
-Proposé, non décidé : écrire les réglages du mode de jeu dans chaque mission (squelette MM Tools pour les nouvelles, script revu une fois pour les 24 nôtres, règle Check Mission), plutôt que remplacer le prefab de RL.
+Décisions de tanin69 (05/12/2026) : valeurs GDC écrites dans chaque mission, plutôt que remplacer le prefab de RL.
 
-Décisions à prendre sur les valeurs GDC :
+| Réglage | Valeur GDC |
+|---|---|
+| Gel dur (`m_iHardFreezeTime`) | 0 |
+| Passage automatique du briefing à la partie (`m_bStageTimerEnabled`) | 0 : c'est le CdO qui lance la partie |
+| Places non prises (`m_bRemoveRedundantUnits`) | 0 : laissées |
+| Menu de groupe vanilla (`m_bDisableVanillaGroupMenu`) | 0 : conservé (couleurs CSI des chefs) |
+| `m_bDisableChat` | 0 : sous RL, 1 couperait aussi les résultats ACE |
 
-1. Gel dur : 10 s ou 0 ? Avec 10 s, un véhicule d'IA apparu au passage en GAME risque encore de voir son équipage descendre.
-2. Passage automatique du briefing après 10 min : proposition, le couper (c'est le CdO qui lance la partie).
-3. Places non prises : supprimées à la fin du gel (RL) ou laissées (Community) ?
-4. Menu de groupe vanilla : proposition, le garder (couleurs CSI des chefs).
-5. `m_bDisableChat` à 0 : sous RL, il active aussi le filtre de notifications et bloquerait les résultats ACE.
+- Fait (05/12/2026) : squelette de mission (MM Tools) et règle 4.3 de Check Mission, qui compare chaque mission aux valeurs du squelette (une clé absente du lobby chargé, sous Community, est ignorée). 340/340.
+- Plus tard : script pour écrire ces valeurs dans les 24 missions existantes (le prefab de RL vaut 10 s de gel dur, 10 min de briefing automatique, places supprimées, menu coupé).
 
 ### Voix
 
@@ -282,7 +285,6 @@ Plus tard :
 
 L'addon ne dépend d'aucun lobby (classes désignées par leur nom). À faire si l'on passe au Reforger Lobby d'origine :
 
-- Squelette de mission (`Configs/GDC MM/MissionSkeleton.conf`) : remplacer le nom affiché `m_sAddon "Reforger Lobby Community"` (mode de jeu et briefing ; les prefabs et leurs GUID sont les mêmes dans les deux lobbies). Selon l'arbitrage des réglages par défaut, ajouter aux valeurs du mode de jeu ceux du lobby d'origine (`m_bStageTimerEnabled`, qui fait passer le briefing à la partie au bout de 10 min, `m_bRemoveRedundantUnits`…) : ne vaut que pour les nouvelles missions.
 - Check Mission, nouvelles règles possibles, trouvées en vérifiant *ProjectMine3* le 01/12/2026 :
   - véhicule d'IA créé avant la partie avec un équipage (`TILW_PrefabSpawner` avec `m_pregameSpawn`, ou slot du Scenario Framework, actif dès le chargement du monde) : son moteur est refusé jusqu'au début de la partie, l'équipage descend (8 BRDM dans *El Golpe Reforged*) ;
   - groupe jouable d'un seul personnage qui porte l'objectif (le général d'*El Golpe Reforged*) : supprimé au début de la partie si personne ne le prend.
