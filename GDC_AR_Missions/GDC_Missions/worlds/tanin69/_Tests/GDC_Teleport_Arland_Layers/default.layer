@@ -10,6 +10,7 @@ SCR_FactionManager "6ABCD25B0FC919AB" : "{4A188E44289B9A50}Prefabs/MP/Managers/F
 PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et" {
  coords 3282.178 2 2876.974
  m_iFreezeTime 0
+ m_bDisableVanillaGroupMenu 0
 }
 $grp GenericEntity {
  Dest_Base {

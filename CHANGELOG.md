@@ -11,6 +11,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 ### 2.8.0 - non publiée
 
 - ADDED: dead players hear the living around their spectator camera. Under Reforger Lobby a dead player keeps his corpse, and Coalition VON cut every voice of a dead listener: he heard nobody until the end of the game. Direct voice only, once the camera has left the body; no radios. Needs Coalition VON 3.2.6 or later.
+- FIXED: COALITION Squad Interface color teams work again under Reforger Lobby. The lobby's game mode skips CSI's player registration: no player had CSI data, and clicking a color did nothing. Every player is now registered when connecting, whatever the lobby.
 
 ### 2.7.0 - 2026-12-02
 
