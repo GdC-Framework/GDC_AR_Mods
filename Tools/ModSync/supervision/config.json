@@ -35,6 +35,10 @@
    "0315131312150202": "Reforger Lobby Community",
    "5EAF2B0473DB5A99": "Reforger Lobby"
   },
+  "_comment_after_pinned": "Listed without a fixed version right after the pinned mods, in every mission list that lists the lobby given in \"with\": GDC RL Fixes defines PS_LOBBY for TILW, which GDC AR Lib brings after it.",
+  "after_pinned": {
+   "67DDBE71BC69D657": {"name": "GDC RL Fixes", "with": "5EAF2B0473DB5A99"}
+  },
   "_comment_core_dependency_order": "Pairs [first, second]: in GDC Core's addon.gproj, the first dependency must be listed before the second.",
   "core_dependency_order": [["65AD7BE594439A52", "6624E618B9058265"]]
  }

@@ -45,4 +45,9 @@ PS_GameModeCoop PS_GameMode_Lobby_GC1 : "{4CFD54745CD45673}Prefabs/MP/Modes/PS_G
  coords 7714.382 14.094 5009.566
  m_eGME_GlobalAISkill REGULAR
  m_bDisableGarbageSystem 1
+ m_iHardFreezeTime 0
+ m_bStageTimerEnabled 0
+ m_bRemoveRedundantUnits 0
+ m_bDisableVanillaGroupMenu 0
+ m_bDisableChat 0
 }

@@ -67,6 +67,11 @@ PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_Game
  m_bDisableArmaVision 0
  m_safeStartTime 300
  m_eJIPState Auto
+ m_iHardFreezeTime 0
+ m_bStageTimerEnabled 0
+ m_bRemoveRedundantUnits 0
+ m_bDisableVanillaGroupMenu 0
+ m_bDisableChat 0
 }
 $grp TILW_FactionTriggerEntity : "{8C576D46F6579229}Prefabs/Logic/Triggers/TILW_FactionTrigger.et" {
  Trigger_Escape1 {

@@ -526,6 +526,9 @@ class OrderRule:
         self.core = self.sequence[0]
         # PSCore and the lobby: listed by hand with a fixed version, right after GDC Core (never dropped)
         self.pinned = list(self.rule.get("pinned_after_core", {}))
+        # Addons listed without a version right after the pinned mods, when the lobby they go with is listed
+        # (GDC RL Fixes with Reforger Lobby)
+        self.after_pinned = self.rule.get("after_pinned", {})
         mission_root = REPO / "GDC_AR_Missions"
         self.missions = {g for g, p in projects.items() if mission_root in Path(p["folder"]).parents}
 
@@ -547,8 +550,9 @@ class OrderRule:
         return addon.name if addon else guid
 
     def expected_sequence(self, ids):
-        """GDC sequence with the pinned mods listed in ids inserted right after GDC Core."""
-        pinned = [g for g in self.pinned if g in ids]
+        """GDC sequence with the pinned mods listed in ids inserted right after GDC Core, then the addons that
+        follow them."""
+        pinned = [g for g in self.pinned if g in ids] + [g for g in self.after_pinned if g in ids]
         return self.sequence[:1] + pinned + self.sequence[1:]
 
     def reorder(self, entries, full_list):
@@ -562,7 +566,8 @@ class OrderRule:
         by_id = {e["modId"]: e for e in entries}
         gdc = set(self.sequence) | self.missions
         brought_by_gdc = self.closure([g for g in ids if g in gdc]) - gdc
-        others = [g for g in ids if g not in gdc and g not in brought_by_gdc and g not in self.pinned]
+        others = [g for g in ids if g not in gdc and g not in brought_by_gdc and g not in self.pinned
+                  and g not in self.after_pinned]
         if not full_list:
             # Drop entries another entry already brings (TilW comes with GDC AR Lib, for instance)
             others = [g for g in others if not any(g in self.closure([o]) - {o} for o in others if o != g)]
@@ -591,6 +596,10 @@ class OrderRule:
         for entry in entries:
             if not full_list and entry["modId"] in self.pinned and not entry.get("version"):
                 problems.append(f"{self.name(entry['modId'])} listed without a fixed version")
+        if not full_list:
+            for g, spec in self.after_pinned.items():
+                if spec["with"] in ids and g not in ids:
+                    problems.append(f"{spec['name']} missing: list it right after {self.name(spec['with'])}")
         ace = self.rule["ace"]
         if ace in order:
             rank = {g: i for i, g in enumerate(order)}

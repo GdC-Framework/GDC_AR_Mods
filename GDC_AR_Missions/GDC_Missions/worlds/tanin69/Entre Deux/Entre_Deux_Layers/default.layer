@@ -44,6 +44,12 @@ PS_GameModeCoop PS_GameMode_Lobby_GC1 : "{4CFD54745CD45673}Prefabs/MP/Modes/PS_G
  coords 7714.382 132.703 5009.566
  m_bDisableGarbageSystem 1
  m_bFreezeTimeShootingForbiden 1
+ m_bDisableArmaVision 0
+ m_iHardFreezeTime 0
+ m_bStageTimerEnabled 0
+ m_bRemoveRedundantUnits 0
+ m_bDisableVanillaGroupMenu 0
+ m_bDisableChat 0
 }
 PK_EntityDeleter {
  coords 5857.021 235.952 7261.051

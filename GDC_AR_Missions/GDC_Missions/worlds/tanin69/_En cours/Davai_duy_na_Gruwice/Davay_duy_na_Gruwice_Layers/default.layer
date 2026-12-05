@@ -71,6 +71,11 @@ PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_Game
  m_iFreezeTime 500
  m_bDisableGarbageSystem 1
  m_bDisableArmaVision 0
+ m_iHardFreezeTime 0
+ m_bStageTimerEnabled 0
+ m_bRemoveRedundantUnits 0
+ m_bDisableVanillaGroupMenu 0
+ m_bDisableChat 0
 }
 GenericEntity : "{025324A226175C65}Prefabs/Support/GDC_FireSupport_Mortar.et" {
  components {

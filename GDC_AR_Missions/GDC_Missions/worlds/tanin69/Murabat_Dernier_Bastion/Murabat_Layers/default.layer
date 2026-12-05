@@ -28,6 +28,11 @@ PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_Game
  m_bRemoveSquadMarkers 1
  m_iFreezeTime 0
  m_bDisableGarbageSystem 1
+ m_iHardFreezeTime 0
+ m_bStageTimerEnabled 0
+ m_bRemoveRedundantUnits 0
+ m_bDisableVanillaGroupMenu 0
+ m_bDisableChat 0
  {
   SCR_FactionManager "6A7347240E257729" {
    ID "5ED9088735FF2D8B"

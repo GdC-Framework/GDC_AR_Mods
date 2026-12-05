@@ -192,7 +192,7 @@ Il faut un client capable d'envoyer ces requêtes (outil de triche) : ce ne sont
 1. Modset indépendant de Community : fait (GDC AR Lib 1.6.0 et 1.7.0, GDC Core 2.7.0 et 2.8.0, outils de test). Reste Check Mission : voir « GDC Mission Maker Tools et la migration ».
 2. Voix : fait dans le dépôt, à vérifier avec des joueurs (voir « Voix » ci-dessous). Le pont GDC RL-CVON n'est plus chargé sous RL ; il reste publié pour la config de retour arrière (Community + pont + GDC Core 2.7.0).
 3. Inventaire des écarts mission par mission : fait, décisions en attente (voir « Étape 3 »).
-4. Corrections dans les missions ; dans leur `addons.json`, la paire PSCore + RL remplace le pont.
+4. Corrections dans les missions ; dans leur `addons.json`, la paire PSCore + RL remplace le pont. Fait le 05/12/2026 pour les réglages du mode de jeu et les `addons.json` des 24 missions (`Tools/RLMigration/migrate_missions.py`) ; restent les véhicules d'IA d'avant la partie (Davay, *Purée de poix*).
 5. Tests : MissionTests avec RL, puis session joueurs sur le serveur de test.
 6. Bascule du serveur (admins), message aux Mission Makers hors dépôt qui déclarent RLC (et, pour tous, charger GDC RL Fixes avec RL dans le Workbench), config Community gardée pour revenir en arrière.
 
@@ -203,8 +203,8 @@ Déjà vérifié sous RL 1.6.121 (`Tools/MissionTests`, `-Lobby RL`) : `Voice` 1
 - Publier GDC Core 2.8.0 (exige CVON 3.2.6 ou plus ; aucune config du dépôt ne fixe de version de CVON) et GDC AR Lib 1.7.0 (repli TILW).
 - Publier GDC RL Fixes (`GDC_AR_ModPack/GDC_RL_Fixes`) : il contourne [RL #78](https://github.com/JiraF4/PlayableSelector/issues/78) (« NULL pointer » dans le World Editor pour les groupes « Set all characters playable ») et définit `PS_LOBBY` pour que TILW compile son code lobby (tickets, réapparition, places non prises, marqueurs). Dire aux Mission Makers de le cocher avec RL dans « Open with Addons ». Il va aussi dans la liste des mods du serveur et dans l'`addons.json` de chaque mission RL, avec RL et PSCore, avant GDC AR Lib.
 - Paire à fixer dans les missions : RL 1.6.121 + PSCore 1.6.13, sauf version plus récente à l'étape 4 ; GDC RL Fixes listé avec elle, sans version fixée.
-- Vérifier sur le serveur dédié local qu'une dépendance listée avec une version l'emporte sur la dernière version.
-- Les 21 `addons.json` de nos missions gardent le lobby apporté par le pont : ils recevront la paire PSCore + RL lors de la mise à jour de chaque mission (étape 4). Une config de serveur qui charge GDC AR Lib sans le pont n'a plus de lobby : à vérifier avec les admins.
+- Vérifié le 05/12/2026 sur le serveur dédié local (backend) : une dépendance listée avec une version l'emporte sur celle que déclare le mod qui en dépend (PSCore 1.6.12 listé, RL 1.6.121 qui déclare 1.6.13 : le serveur télécharge et charge 1.6.12).
+- Les `addons.json` de nos missions listent la paire PSCore + RL et GDC RL Fixes depuis le 05/12/2026 (le pont en est retiré) ; `mod_supervision.py order` connaît GDC RL Fixes (règle `after_pinned`). Reste la liste globale `_ServerConfigs/addons.json`, encore sous Community. Une config de serveur qui charge GDC AR Lib sans le pont n'a plus de lobby : à vérifier avec les admins.
 - Changer les dépendances de GDC RL-CVON si on le garde, et la liste `mods` des configs serveur.
 
 ### Étape 3 : écarts entre les deux lobbies (inventaire du 04/12/2026)
@@ -249,7 +249,7 @@ Décisions de tanin69 (05/12/2026) : valeurs GDC écrites dans chaque mission, p
 | `m_bDisableChat` | 0 : sous RL, 1 couperait aussi les résultats ACE |
 
 - Fait (05/12/2026) : squelette de mission (MM Tools) et règle 4.3 de Check Mission, qui compare chaque mission aux valeurs du squelette (une clé absente du lobby chargé, sous Community, est ignorée). 340/340.
-- Plus tard : script pour écrire ces valeurs dans les 24 missions existantes (le prefab de RL vaut 10 s de gel dur, 10 min de briefing automatique, places supprimées, menu coupé).
+- Fait (05/12/2026) : valeurs écrites dans les 24 missions par `Tools/RLMigration/migrate_missions.py` (une valeur déjà réglée par la mission serait gardée et signalée : aucune). Check Mission ne signale plus la règle 4.3 (vérifié sur Ca Flume et Marsoc 01).
 
 ### Voix
 
