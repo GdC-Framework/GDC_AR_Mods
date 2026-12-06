@@ -5,6 +5,8 @@
  "extra": {"5EAF2B0473DB5A99": "Reforger Lobby missions"},
  "_comment_mission_tests": "Supervised addons that run_mission_test.ps1 must not load: Workbench plugins, the dedicated server does not compile the WorkbenchGame module.",
  "not_in_mission_tests": ["GDC MM Tools"],
+ "_comment_mission_tests_via_dependency": "Supervised addons left out of the run_mission_test.ps1 list on purpose: a dependency brings them, at the place the real modset loads them. Value: why.",
+ "mission_tests_via_dependency": {"TilWMissionFramework": "GDC AR Lib brings it after the lobby (and after GDC RL Fixes under RL), as on the server"},
  "_comment_families": "Addons made to work together by their authors (name prefixes): conflicts inside one family only are not reported.",
  "families": {
   "ACE": ["ACE "],

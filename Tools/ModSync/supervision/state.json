@@ -1,6 +1,6 @@
 {
  "artifact_url": "https://claude.ai/artifact/4qyWzYTEFXQYg1Wvs7oyah",
- "supervised_at": "2026-12-03",
+ "supervised_at": "2026-12-06",
  "versions": {
   "5EAF2B0473DB5A99": {
    "name": "Reforger Lobby",
@@ -242,37 +242,5 @@
    "name": "ACE Backblast Dev",
    "version": "1.5.42"
   }
- },
- "known_conflicts": [
-  "file Assets/Houses/City/Appartment_01/Data/Exterior.emat Minus Building Pack+Zimnitrita",
-  "file Assets/Weapons/Ammo/Tracers/Data/Tracer_Green_emit.emat E.o.W. Weapon Overhaul+TALOS",
-  "file Assets/Weapons/Ammo/Tracers/Data/Tracer_Red_emit.emat E.o.W. Weapon Overhaul+TALOS",
-  "file Particles/Enviroment/Bleeding_01_Continuous.ptc ACE Medical Hitzones Dev+Improved Blood Effect",
-  "file Particles/Weapon/Muzzle_AKS74U.ptc E.o.W. Weapon Overhaul+RHS - Status Quo",
-  "file Particles/_Materials/ RHS - Status Quo+TALOS",
-  "file Particles/_Materials/Fire/ RHS - Status Quo+TALOS",
-  "file Particles/_Materials/Fire/ RHS - Status Quo+WCS_Armaments+TALOS",
-  "file Particles/_Materials/Gas/ RHS - Status Quo+TALOS",
-  "file Particles/_Materials/Gas/ RHS - Status Quo+WCS_Armaments+TALOS",
-  "file Particles/_Materials/Gas/Smoke_heavy_sheet.emat RHS - Status Quo+WCS_Armaments",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_AAT.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_GL.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_Medic.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_Rifleman.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_SL.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_TL.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_AR.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_GL.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_Officer.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_Rifleman.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_SL.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_TL.et RHS - Status Quo+GDC Missions",
-  "file Prefabs/Weapons/Ammo/Ammo_145x114_APIT_57BZT561S.et E.o.W. Weapon Overhaul+TALOS",
-  "file Prefabs/Weapons/Ammo/BC_Ammo_Rocket_M37A1.et Chungus Launchers+GDC Equipment",
-  "file Prefabs/Weapons/Core/Ammo_Fragmentation_Base.et Realism Overhaul - Ballistics+E.o.W. Weapon Overhaul",
-  "file Prefabs/Weapons/Core/Ammo_Penetrator_Base.et Realism Overhaul - Ballistics+E.o.W. Weapon Overhaul",
-  "file anims/workspaces/player/player_main.agr ACE Medical Breathing Dev+RHS - Status Quo",
-  "method SCR_CharacterDamageManagerComponent.UpdateConsciousness",
-  "method SCR_VONController.ActivateVON"
- ]
+ }
 }

@@ -269,9 +269,9 @@ def run_checks(scope, workbench, config):
 
     tests = mission_tests_addons()
     if tests is not None:
+        left_out = set(config.get("not_in_mission_tests", [])) | set(config.get("mission_tests_via_dependency", {}))
         for entry in scope.values():
-            if entry.get("gproj_id") and entry["gproj_id"] not in tests \
-                    and entry["gproj_id"] not in config.get("not_in_mission_tests", []):
+            if entry.get("gproj_id") and entry["gproj_id"] not in tests and entry["gproj_id"] not in left_out:
                 issues.append({"addon": entry["name"], "check": "MissionTests addon list",
                                "detail": f"'{entry['gproj_id']}' missing from $addons in run_mission_test.ps1"})
     return issues

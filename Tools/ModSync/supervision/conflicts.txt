@@ -1,0 +1,137 @@
+Load order: 62 mods, from server config C:/Dev/Enfusion/GDC_AR_Mods/GDC_AR_Missions/_ServerConfigs/addons.json (each mod after its dependencies):
+   1. Minus Building Pack 1.0.68 [workbench]
+   2. Zimnitrita [local project]
+   3. ACE Core Dev 1.5.42 [workbench]
+   4. ACE Backblast Dev 1.5.42 [workbench]
+   5. ACE Carrying Dev 1.5.42 [workbench]
+   6. ACE Chopping Dev 1.5.42 [workbench]
+   7. ACE Compass Dev 1.5.42 [workbench]
+   8. ACE Finger Dev 1.5.42 [workbench]
+   9. ACE Medical Core Dev 1.5.42 [workbench]
+  10. ACE Medical Hitzones Dev 1.5.42 [workbench]
+  11. ACE Medical Circulation Dev 1.5.42 [workbench]
+  12. ACE Trenches Dev 1.5.43 [workbench]
+  13. ACE Magazine Repack Dev 1.5.42 [workbench]
+  14. ACE Explosives Dev 1.5.42 [workbench]
+  15. ACE Captives Dev 1.5.42 [workbench]
+  16. ACE Tactical Ladder Dev 1.5.42 [workbench]
+  17. ACE Radio Dev 1.5.42 [workbench]
+  18. ACE Tactical Periscope Dev 1.5.42 [workbench]
+  19. ACE Overheating Dev 1.5.42 [workbench]
+  20. ACE Cook-Off Dev 1.5.42 [workbench]
+  21. ACE Weather Dev 1.5.42 [workbench]
+  22. ACE Facepaint Dev 1.5.42 [workbench]
+  23. ACE Ballistics Dev 1.5.42 [workbench]
+  24. ACE Medical Breathing Dev 1.5.42 [workbench]
+  25. ACE Scopes Dev 1.5.42 [workbench]
+  26. ACE All in One Dev 1.5.42 [workbench]
+  27. Coalition VON 3.2.6 [workbench]
+  28. COALITION Squad Interface 1.9.12 [workbench]
+  29. Fixed Load Casualty Vehicles 1.0.0 [workbench]
+  30. Grays Adjustable Doors 1.0.6 [workbench]
+  31. Improved Blood Effect 1.5.9 [workbench]
+  32. Realism Overhaul - Ballistics 1.7.0 [workbench]
+  33. WCS_Armbands 9.0.1 [workbench]
+  34. You can sit 1.0.8 [workbench]
+  35. OpsTrack 0.14.0 [workbench]
+  36. GDC Core [local project]
+  37. PSCore 1.6.13 [workbench]
+  38. Reforger Lobby 1.6.121 [workbench]
+  39. TilW Mission Framework 1.0.128 [workbench]
+  40. GDC AR Lib [local project]
+  41. Chungus Launchers 1.0.35 [workbench]
+  42. E.o.W. Weapon Overhaul 1.0.7 [workbench]
+  43. E89 Custom UGL Textures 1.0.1 [workbench]
+  44. RHS - Content Pack 01 0.17.5281 [workbench]
+  45. RHS - Content Pack 02 0.17.5281 [workbench]
+  46. RHS - Status Quo 0.17.5281 [workbench]
+  47. BRDM and BTR periscopes 1.0.3 [workbench]
+  48. WCS_Armaments 9.1.1 [workbench]
+  49. WCS_SpaceCore 9.1.0 [workbench]
+  50. WCS_JLTV 9.0.1 [workbench]
+  51. WCS_M2A2 9.1.0 [workbench]
+  52. Gs Mountable BTR-70 3.1.2 [workbench]
+  53. Russian Marker Grenades 1.0.2 [workbench]
+  54. Laser Rangefinder 1.0.12 [workbench]
+  55. M4 MAAWS 0.9.12 [workbench]
+  56. WCS_Stryker 9.0.2 [workbench]
+  57. Wirecutters 2 1.1.12 [workbench]
+  58. TALOS 1.0.90 [workbench]
+  59. Zagoria 89 Launchers 1.0.57 [workbench]
+  60. ZU-23 1.7.1 [workbench]
+  61. GDC Equipment [local project]
+  62. GDC Missions [local project]
+Not found on this machine (left out): 67DDBE71BC69D657 (GDC RL Fixes)
+Families (conflicts inside one family are not reported): ACE: ACE ; RHS: RHS - ; WCS: WCS_; PS (Reforger Lobby): PSCore, Reforger Lobby; GDC: GDC 
+
+Method conflicts (an override without super): 2
+  SCR_CharacterDamageManagerComponent.UpdateConsciousness: Reforger Lobby [no super] -> ACE Medical Core Dev [no super]
+    never run: ACE Medical Core Dev
+    no load order keeps them all (ACE Medical Core Dev, Reforger Lobby skip super): choose one, or write a compatibility patch
+    Reforger Lobby: scripts/game/Components/Damage/PS_M_SCR_CharacterDamageManagerComponent.c
+    ACE Medical Core Dev: scripts/Game/ACE_Medical_Bleeding/Components/Damage/SCR_CharacterDamageManagerComponent.c
+  SCR_VONController.ActivateVON: Reforger Lobby -> Coalition VON -> ACE Radio Dev [no super]
+    never run: none
+    to keep every override: load ACE Radio Dev before Coalition VON, Reforger Lobby — already the case
+    Reforger Lobby: scripts/game/Modded/PS_M_SCR_VONController.c
+    Coalition VON: scripts/Game/Vanilla Overrides/CVON_SCR_VONController.c
+    ACE Radio Dev: scripts/Game/ACE_Radio/UserActions/ACE_Radio_LoadKeysUserAction.c
+
+File conflicts: 30 (the last loaded mod wins)
+  Anims/workspaces/player/player_main.agr — replaced whole: ACE Medical Breathing Dev < RHS - Status Quo
+  Assets/Houses/City/Appartment_01/Data/Exterior.emat — replaced whole: Minus Building Pack < Zimnitrita
+  Assets/Weapons/Ammo/Tracers/Data/Tracer_Green_emit.emat — replaced whole: E.o.W. Weapon Overhaul < TALOS
+  Assets/Weapons/Ammo/Tracers/Data/Tracer_Red_emit.emat — replaced whole: E.o.W. Weapon Overhaul < TALOS
+  Particles/_Materials/ — 7 files replaced whole: RHS - Status Quo < TALOS: Explosion_06.emat, Fire_Loop_01.emat, Smoke_Explosion_01_light.emat, Smoke_Flare_White.emat, Smoke_loop_dense_01.emat, Smoke_Rolling_01.emat, Sparks_multiple.emat
+  Particles/_Materials/Fire/ — 17 files replaced whole: RHS - Status Quo < TALOS: Base_Sparks_04.emat, Base_Sparks_05.emat, Base_Sparks_07.emat, Explosion_03.emat, Explosion_04.emat, Explosion_05.emat, Explosion_Base_03_opaque.emat, Fire_Clusters.emat (+9)
+  Particles/_Materials/Fire/ — 9 files replaced whole: RHS - Status Quo < WCS_Armaments < TALOS: Base_Sparks_06.emat, Explosion_Base_03.emat, Explosion_Base_04.emat, Fire_Clusters_2.emat, Flame_anim_01.emat, Flame_anim_02.emat, Flame_anim_03.emat, Flame_Loop_01.emat (+1)
+  Particles/_Materials/Gas/ — 40 files replaced whole: RHS - Status Quo < TALOS: AT_Mine_Mushroom_Light.emat, Flame_Base_Pillar_01.emat, Muzzle_Smoke_01.emat, Smoke_Base_Debris_01.emat, Smoke_Base_Debris_02.emat, Smoke_Base_Pillar_01.emat, Smoke_Base_Pillar_05.emat, Smoke_Cloud_01.emat (+32)
+  Particles/_Materials/Gas/ — 4 files replaced whole: RHS - Status Quo < WCS_Armaments < TALOS: Smoke_Cloud_Hot_02.emat, Smoke_heavy_sheet_hot.emat, Smoke_heavy_white_sheet.emat, Smoke_loop_01.emat
+  Particles/_Materials/Gas/Smoke_heavy_sheet.emat — replaced whole: RHS - Status Quo < WCS_Armaments
+  Particles/Enviroment/Bleeding_01_Continuous.ptc — replaced whole: ACE Medical Hitzones Dev < Improved Blood Effect
+  Particles/Weapon/Muzzle_AKS74U.ptc — replaced whole: E.o.W. Weapon Overhaul < RHS - Status Quo
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_AAT.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / coords: RHS - Status Quo = 741.159 51 2435.61; GDC Missions = 0 0 0
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_GL.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / coords: RHS - Status Quo = 737.424 51 2435.742; GDC Missions = 0 0 0
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_Medic.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / coords: RHS - Status Quo = 733.868 51 2435.871; GDC Missions = 0 0.049 0
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_Rifleman.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / coords: RHS - Status Quo = 730.1 51 2435.889; GDC Missions = 0 0 0
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_SL.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / coords: RHS - Status Quo = 14.65 1 146.782; GDC Missions = 0 0 0
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF/Character_RHS_USAF_USMC_TL.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFAB}" / WeaponTemplate: RHS - Status Quo = "{8CC7277DECD8ACDB}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_VC18DSCO_LC.et"; GDC Missions = "{D470A30BEA07EB55}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_TA31RCO_ARD.et"
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_AR.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / coords: RHS - Status Quo = 749.871 51 2431.467; GDC Missions = 0 0 0
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_GL.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFAB}" / WeaponTemplate: RHS - Status Quo = "{A692E521D21D8ECA}Prefabs/Weapons/Rifles/M4A1/Rifle_M4_M203_RAS_RCO_PEQ.et"; GDC Missions = "{B114FEA14C45EAD4}Prefabs/Weapons/Rifles/M4A1/Rifle_M4A1_M203_RAS_SU230_PEQ.et"
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_Officer.et — same property set differently (2): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFDC}" / WeaponTemplate: RHS - Status Quo = "{8069A3DF6410FDDF}Prefabs/Weapons/Handguns/M17/Handgun_M17.et"; GDC Missions = "{1F9DA556822C78DA}Prefabs/Weapons/Handguns/M17/Handgun_M18.et"
+    SCR_ChimeraCharacter / components / SCR_EditableCharacterComponent "{520EA1D2F659C85C}" / m_UIInfo SCR_EditableEntityUIInfo "{5298E609432D192D}" / m_Image: RHS - Status Quo = "{277D518B0494B7C9}UI/Textures/EditorPreviews/Characters/Factions/BLUFOR/RHS_USA; GDC Missions = "{7371FD801A95B2C1}UI/Textures/EditorPreviews/Characters/Factions/BLUFOR/RHS_USA
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_Rifleman.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFAB}" / WeaponTemplate: RHS - Status Quo = "{8CC7277DECD8ACDB}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_VC18DSCO_LC.et"; GDC Missions = "{D190F29521A9E6E0}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_SU230.et"
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_SL.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFAB}" / WeaponTemplate: RHS - Status Quo = "{8CC7277DECD8ACDB}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_VC18DSCO_LC.et"; GDC Missions = "{D190F29521A9E6E0}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_SU230.et"
+  Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_TL.et — same property set differently (1): RHS - Status Quo < GDC Missions
+    SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFAB}" / WeaponTemplate: RHS - Status Quo = "{8CC7277DECD8ACDB}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_VC18DSCO_LC.et"; GDC Missions = "{D190F29521A9E6E0}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_SU230.et"
+  Prefabs/Structures/City/5 Floor Appartment Furniture.et — same property set differently (2): Minus Building Pack < Zimnitrita
+    GenericEntity / { / $grp GenericEntity / { / ID: Minus Building Pack = "626222E4A97DD5C0"; Zimnitrita = "627350276979D778"
+    GenericEntity / { / $grp GenericEntity / { / coords: Minus Building Pack = 5.953 -0.05 16.377; Zimnitrita = 5.953 6.918 16.377
+  Prefabs/Structures/City/5_Floor_Appartment.et — same property set differently (5): Minus Building Pack < Zimnitrita
+    SCR_DestructibleBuildingEntity / { / $grp Building / { / ID: Minus Building Pack = "626222E5550FFD3C"; Zimnitrita = "64F8D086140FD329"
+    SCR_DestructibleBuildingEntity / { / $grp Building / { / components / Hierarchy "{60B163FDFF570737}" / PivotID: Minus Building Pack = "socket_window.032"; Zimnitrita = "socket_window.001"
+    SCR_DestructibleBuildingEntity / { / $grp GenericEntity / { / ID: Minus Building Pack = "6489290B5AEF8B71"; Zimnitrita = "64F8D086140896B2"
+    SCR_DestructibleBuildingEntity / { / $grp GenericEntity / { / components / Hierarchy "{6262230CE3A6BBB3}" / PivotID: Minus Building Pack = "socketdoorint.053"; Zimnitrita = "socketdoorint.004"
+    SCR_DestructibleBuildingEntity / { / $grp GenericEntity / { / coords: Minus Building Pack = -5.991 17.565 3.515; Zimnitrita = -3.299 17.565 11.077
+  Prefabs/Weapons/Ammo/Ammo_145x114_APIT_57BZT561S.et — same property set differently (1): E.o.W. Weapon Overhaul < TALOS
+    TracerProjectile / ProjectileModel: E.o.W. Weapon Overhaul = "{141B6A1F89173504}Assets/Weapons/Ammo/Tracers/Tracer_green.xob"; TALOS = "{D807332FCA58B894}Assets/Weapons/Ammo/Tracers/Tracer_red.xob"
+  Prefabs/Weapons/Ammo/BC_Ammo_Rocket_M37A1.et — same property set differently (1): Chungus Launchers < GDC Equipment
+    Projectile / components / ShellMoveComponent "{61B649B940CCA9D2}" / InitSpeedVariation: Chungus Launchers = 0; GDC Equipment = 5
+  Prefabs/Weapons/Core/Ammo_Fragmentation_Base.et — same property set differently (2): Realism Overhaul - Ballistics < E.o.W. Weapon Overhaul
+    Projectile / components / ShellMoveComponent "{851AA4A2AE0A5691}" / InitSpeed: Realism Overhaul - Ballistics = 500; E.o.W. Weapon Overhaul = 1000
+    Projectile / components / ShellMoveComponent "{851AA4A2AE0A5691}" / PenetrationDensity: Realism Overhaul - Ballistics = 3.8; E.o.W. Weapon Overhaul = 3.86
+  Prefabs/Weapons/Core/Ammo_Penetrator_Base.et — same property set differently (1): Realism Overhaul - Ballistics < E.o.W. Weapon Overhaul
+    Projectile / components / ShellMoveComponent "{851AA4A2AE0A5691}" / AirDrag: Realism Overhaul - Ballistics = 0.02; E.o.W. Weapon Overhaul = 0.025
+
+Read as text: a conditional super call counts as a call; the effect of a conflict in game is to judge by reading both versions (addon_read, project_read).

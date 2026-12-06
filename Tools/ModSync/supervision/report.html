@@ -48,6 +48,8 @@ a { color: var(--accent); }
 header { display: flex; flex-direction: column; gap: 8px; }
 .meta { color: var(--muted); font-size: 0.92rem; }
 .verdict { background: var(--warn-bg); border-left: 4px solid var(--warn); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.verdict.ok { background: var(--ok-bg); border-left-color: var(--ok); }
+.verdict.ok strong { color: var(--ok); }
 .verdict strong { font-family: var(--font-display); font-size: 1.3rem; color: var(--warn); font-weight: 700; }
 section { display: flex; flex-direction: column; gap: 18px; }
 .addon { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
@@ -86,127 +88,43 @@ footer { color: var(--muted); font-size: 0.85rem; }
 <header>
   <span class="eyebrow">Modset GDC · Workbench et serveur</span>
   <h1>Supervision des mods GDC</h1>
-  <p class="meta">Supervision du 03/12/2026. Supervision précédente : 29/11/2026.</p>
+  <p class="meta">Supervision du 06/12/2026. Supervision précédente : 03/12/2026.</p>
 </header>
 
-<div class="verdict">
-  <strong>À vérifier en jeu</strong>
-  <p>Rien n'est cassé. Tout le modset compile, aucune ressource utilisée par GDC n'a disparu, et le code de GDC reste compatible avec chaque mise à jour. Coalition VON 3.2.6 apporte des radios fixes et des téléphones de campagne, ainsi que de quoi rendre la voix aux morts sous le Reforger Lobby d'origine. Il ne demande pas de nouveau plugin TeamSpeak (toujours 3.2.4). Le Reforger Lobby d'origine 1.6.121 reste compatible avec nos missions, appui feu compris.</p>
+<div class="verdict ok">
+  <strong>Rien à signaler</strong>
+  <p>Aucun mod du modset n'a changé depuis le 03/12, et le Workbench était déjà à jour. Tout le modset compile, et aucun nouveau conflit n'est apparu entre les mods. Les points à vérifier en jeu de la dernière fois restent ouverts (voir plus bas).</p>
 </div>
 
 <section>
   <h2>Mods mis à jour</h2>
-  <p>4 mods du modset ont changé, dont un des nôtres. Le Reforger Lobby d'origine et PSCore, qui entrent dans la supervision, sont comparés à la version essayée en novembre.</p>
-
-  <article class="addon">
-    <div class="addon-head">
-      <h3>Coalition VON</h3>
-      <span class="ver">3.2.4 → 3.2.6</span>
-      <span class="chip ok">Compatible</span>
-    </div>
-    <div class="impact">
-      <span class="label">Impact pour GDC</span>
-      <p>GDC modifie cinq parties de Coalition VON :</p>
-      <ul>
-        <li>l'inscription des joueurs dans GDC Core ;</li>
-        <li>la voix du lobby dans le pont GDC RL-CVON ;</li>
-        <li>les radios par slot, l'appui feu et la téléportation dans GDC AR Lib.</li>
-      </ul>
-      <p>Les fonctions dont elles dépendent n'ont pas changé, ou ont seulement reçu des ajouts : tout reste compatible. Le plugin TeamSpeak attendu reste le 3.2.4 : rien à faire côté joueurs.</p>
-    </div>
-    <ul>
-      <li>Nouveau : radios fixes (AN/GRC-160, AN/PRC-77, R-123M) à poser dans une base. On les utilise avec leur combiné et leur haut-parleur, et on peut recharger leur clé de chiffrement.</li>
-      <li>Nouveau : téléphones de campagne reliés par une ligne qu'on déroule avec une bobine. On s'entend quelle que soit la distance entre les deux postes. Ils sont aussi disponibles pour le Game Master.</li>
-      <li>Fréquences partagées entre factions : le chiffrement est commun aux factions qui partagent une fréquence.</li>
-      <li>Joueurs morts : nouveau point d'accroche, demandé par GDC, qui permet à un addon de faire entendre les vivants à un mort qui regarde depuis sa caméra de spectateur. Il ne change rien tant que personne ne s'en sert. GDC Core s'en servira pour le Reforger Lobby d'origine.</li>
-    </ul>
-    <p class="source">Source : comparaison des fichiers des deux versions (13 fichiers modifiés, 40 ajoutés), changelog du Workshop (« Adds station radios and RL support for spectators »), notre demande acceptée par l'auteur (CoalitionArma/Coalition-VON#50).</p>
-  </article>
-
-  <article class="addon">
-    <div class="addon-head">
-      <h3>COALITION Squad Interface</h3>
-      <span class="ver">1.9.11 → 1.9.12</span>
-      <span class="chip ok">Compatible</span>
-    </div>
-    <div class="impact">
-      <span class="label">Impact pour GDC</span>
-      <p>GDC Core filtre une fonction des tags de nom pour cacher l'état inconscient. Cette version ne la touche pas : le filtre marche toujours.</p>
-    </div>
-    <ul>
-      <li>Nouveau réglage du joueur : l'opacité des tags de nom (75 % par défaut).</li>
-      <li>Les barres qui s'animent quand un joueur parle bougent de façon plus naturelle.</li>
-    </ul>
-    <p class="source">Source : historique du code sur GitHub (CoalitionArma/Coalition-Squad-Interface, branche release, « Release 1.9.12 » du 29/11).</p>
-  </article>
-
-  <article class="addon">
-    <div class="addon-head">
-      <h3>Reforger Lobby (d'origine)</h3>
-      <span class="ver">1.6.118 → 1.6.121</span>
-      <span class="chip ok">Compatible</span>
-    </div>
-    <div class="impact">
-      <span class="label">Impact pour GDC</span>
-      <p>Pas encore sur le serveur : c'est le lobby qui doit remplacer Reforger Lobby Community. Le point de départ est la 1.6.118, essayée le 30/11. Ce que nos missions utilisent (mode de jeu du lobby, marqueurs manuels, indicatifs de groupe, description de mission) reste compatible. Le test automatique de la voix passe (12 vérifications sur 12) : deux joueurs, du lobby à la partie, puis la mort de l'un d'eux.</p>
-      <p>RL a réécrit l'envoi aux joueurs des marqueurs de carte réservés à une faction, et le module d'appui feu de GDC AR Lib en pose. Son test automatique, passé au mode de jeu du lobby, réussit sous RL comme sous Community (78 vérifications sur 78) : chaque marqueur n'apparaît que pour sa faction. Le test de la téléportation réussit aussi sous les deux lobbies (18 sur 18).</p>
-    </div>
-    <ul>
-      <li>1.6.119 : au survol de l'icône d'un joueur, les spectateurs voient son état (santé, sang, saignement, inconscient ou mort), en mode « alliés seulement » si ce mode est actif. C'est conforme à la règle GDC : les spectateurs voient l'état réel.</li>
-      <li>1.6.119 : les zones de limite de jeu n'agissent plus sur les morts. Nos missions n'en utilisent pas.</li>
-      <li>1.6.120 : alliances entre factions, à condition de poser un gestionnaire dans la mission. Les factions alliées sont regroupées dans le lobby et ont un salon vocal commun au briefing. Elles partagent aussi leurs marqueurs, et un tir sur un allié compte comme un tir fratricide. Sans gestionnaire, rien ne change.</li>
-      <li>1.6.120 : images dans la description de mission.</li>
-      <li>1.6.121 : correction de l'affichage de l'état des joueurs.</li>
-    </ul>
-    <p class="source">Source : changelog du Workshop, historique du code sur GitHub (JiraF4/PlayableSelector, branche RamboKZ, 7 commits) et tests automatiques sur un serveur dédié local.</p>
-  </article>
-
-  <h3>Autres mises à jour</h3>
-  <div class="table-box">
-    <table>
-      <thead><tr><th>Mod</th><th>Version</th><th>Changement</th><th>Source</th></tr></thead>
-      <tbody>
-        <tr><td>PSCore</td><td class="v">1.6.12 → 1.6.13</td><td>Zones : par défaut, leurs déclencheurs ignorent les morts. Deux corrections internes (affichage des zones sur la carte).</td><td>Comparaison des fichiers (3 scripts)</td></tr>
-        <tr><td>TALOS</td><td class="v">1.0.88 → 1.0.90</td><td>Véhicules : nouveau déploiement sur l'eau, extinction d'incendie, viseurs, conduite de tir, fumigènes et chenilles retouchés. Rien de ce que GDC utilise ne change.</td><td>Comparaison des fichiers</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h3>Nos addons</h3>
-  <div class="table-box">
-    <table>
-      <thead><tr><th>Addon</th><th>Version</th><th>Changement</th></tr></thead>
-      <tbody>
-        <tr><td>GDC Core</td><td class="v">2.6.0 → 2.7.0</td><td>Chaque joueur est inscrit dans Coalition VON à sa connexion, quel que soit le lobby. Le mode de jeu de Reforger Lobby saute cette inscription, et sans elle personne ne s'entend en partie. Reprise du pont GDC RL-CVON ; avec les deux, chaque joueur n'est inscrit qu'une fois.</td></tr>
-        <tr><td>GDC AR Lib</td><td class="v">1.5.0 → 1.6.0</td><td>1.5.1 : sous Reforger Lobby, les événements TILW dont la condition est déjà vraie au début de la partie se déclenchent enfin. 1.6.0 : plus de dépendance à Reforger Lobby Community ni à PSCore. Le lobby est désormais un choix de chaque mission.</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <p>Aucun. Les 60 mods supervisés ont la même version qu'à la supervision du 03/12.</p>
 </section>
 
 <section>
   <h2>Vérifications</h2>
   <div class="checks">
-    <div class="check"><span class="chip ok">OK</span><div><span class="label">Compilation de tout le modset</span><p>Scripts du jeu compilés avec les mods à jour, sans erreur.</p></div></div>
-    <div class="check"><span class="chip ok">OK</span><div><span class="label">Ressources utilisées par GDC</span><p>Aucun prefab ni config référencé par GDC n'a été supprimé par une mise à jour.</p></div></div>
-    <div class="check"><span class="chip ok">OK</span><div><span class="label">Téléchargements</span><p>Workbench à jour (15 mods copiés), pas de téléchargement incomplet.</p></div></div>
-    <div class="check"><span class="chip info">Mineur</span><div><span class="label">Liste des mods des tests automatiques</span><p>TALOS et OpsTrack n'y figurent toujours pas. Ils sont chargés comme dépendances et la compilation passe.</p></div></div>
-    <div class="check"><span class="chip info">Périmètre</span><div><span class="label">Lobby : Reforger Lobby d'origine et PSCore supervisés</span><p>GDC AR Lib ne dépend plus d'aucun lobby depuis sa 1.6.0 : Reforger Lobby Community est sorti du périmètre. Le Reforger Lobby d'origine (1.6.121), qui doit le remplacer, y entre, avec PSCore (1.6.13). Ils sont suivis à partir de cette version.</p></div></div>
+    <div class="check"><span class="chip ok">OK</span><div><span class="label">Compilation de tout le modset</span><p>Scripts du jeu compilés sans erreur. Les messages sur les fichiers de traduction des mods sont les mêmes à chaque test et sans effet.</p></div></div>
+    <div class="check"><span class="chip ok">OK</span><div><span class="label">Téléchargements</span><p>Workbench à jour, pas de téléchargement incomplet.</p></div></div>
+    <div class="check"><span class="chip info">Mineur</span><div><span class="label">Liste des mods des tests automatiques</span><p>TALOS et OpsTrack n'y figurent toujours pas. Ils sont chargés comme dépendances, et la compilation passe. TilW Mission Framework est aussi signalé, mais il a été retiré exprès le 05/12 : comme sur le serveur, c'est GDC AR Lib qui le charge, après le lobby. Cette alerte est fausse.</p></div></div>
+    <div class="check"><span class="chip info">Outils</span><div><span class="label">Première supervision avec les outils de gdc-enfusion-mcp</span><p>La comparaison des versions et la recherche des conflits passent désormais par les outils publics de <a href="https://github.com/GdC-Framework/gdc-enfusion-mcp">gdc-enfusion-mcp</a>. Ils voient un peu plus de choses qu'avant (voir les conflits).</p></div></div>
   </div>
 </section>
 
 <section>
   <h2>Conflits entre mods</h2>
-  <p>Aucun nouveau conflit. Les conflits connus n'ont pas bougé : les mods mis à jour ne les touchent pas, et aucun ne casse GDC.</p>
+  <p>Aucun nouveau conflit qui touche les parties. Le nouvel outil relève deux prefabs d'immeuble de Minus Building Pack que le terrain Zimnitrita retouche (pièces et portes déplacées). C'est voulu par l'auteur du terrain, et ces fichiers n'ont pas changé depuis le 30/11 : l'ancien outil ne les voyait pas.</p>
+  <p>GDC RL Fixes n'a pas été analysé par l'outil. Ses deux retouches (groupes d'IA dans l'éditeur, début de partie de TILW) appellent la version d'origine : elles ne peuvent couper celle d'aucun autre mod.</p>
 
   <div class="table-box">
     <table>
       <thead><tr><th>Conflit</th><th>Mods</th><th>Situation</th></tr></thead>
       <tbody>
-        <tr><td>Passage à l'inconscience</td><td>Reforger Lobby Community, ACE Medical</td><td>Choix connu : la règle du lobby est gardée, les réglages médicaux d'ACE restent appliqués.</td></tr>
-        <tr><td>Activation de la voix</td><td>ACE Radio, Coalition VON</td><td>Résolu par l'ordre de chargement : Coalition VON garde la main.</td></tr>
+        <tr><td>Passage à l'inconscience</td><td>Reforger Lobby, ACE Medical</td><td>Choix connu : le lobby, chargé après ACE, garde la main. Les réglages médicaux d'ACE restent appliqués.</td></tr>
+        <tr><td>Activation de la voix</td><td>ACE Radio, Coalition VON, Reforger Lobby</td><td>Résolu par l'ordre de chargement : aucune version n'est perdue.</td></tr>
         <tr><td>Prefabs des fusiliers marins RHS, roquette M37A1</td><td>RHS, Chungus Launchers, GDC Missions, GDC Equipment</td><td>Voulu : les réglages GDC l'emportent.</td></tr>
-        <tr><td>Balistique de base, traceurs, particules, sang, façade d'immeuble</td><td>E.o.W., Realism Overhaul, TALOS, RHS, WCS, ACE, Improved Blood Effect, Zimnitrita</td><td>Inchangé ; surtout visuel.</td></tr>
+        <tr><td>Immeuble de 5 étages (façade, pièces, portes)</td><td>Minus Building Pack, Zimnitrita</td><td>Voulu par le terrain.</td></tr>
+        <tr><td>Balistique de base, traceurs, particules, sang, animations</td><td>E.o.W., Realism Overhaul, TALOS, RHS, WCS, ACE, Improved Blood Effect</td><td>Inchangé ; surtout visuel.</td></tr>
       </tbody>
     </table>
   </div>
@@ -299,6 +217,7 @@ footer { color: var(--muted); font-size: 0.85rem; }
     <table>
       <thead><tr><th>Date</th><th>Verdict</th><th>Mods mis à jour</th></tr></thead>
       <tbody>
+        <tr><td class="v">06/12/2026</td><td>Rien à signaler</td><td>Aucun</td></tr>
         <tr><td class="v">03/12/2026</td><td>À vérifier en jeu</td><td>4 (Coalition VON, CSI, TALOS, GDC AR Lib), plus Reforger Lobby et PSCore à leur entrée</td></tr>
         <tr><td class="v">29/11/2026</td><td>À vérifier en jeu</td><td>35 (dont les 24 modules d'ACE)</td></tr>
         <tr><td class="v">18/11/2026</td><td>À vérifier en jeu</td><td>11 (première supervision)</td></tr>
