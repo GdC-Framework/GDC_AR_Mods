@@ -8,7 +8,7 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 
 ### Avant la bascule
 
-- Publier GDC Core 2.8.0, GDC AR Lib 1.7.0, GDC RL Fixes 1.0.0, GDC Mission Maker Tools 1.1.0 (ouvrir d'abord MM Tools dans le Workbench pour indexer `Configs/GDC MM/ServerMods.conf`, écrit à la main) et GDC Missions.
+- Publier GDC Core 2.8.0, GDC AR Lib 1.7.0, GDC RL Fixes 1.0.0, GDC Mission Maker Tools 1.1.0 (ouvrir d'abord MM Tools dans le Workbench pour indexer `Configs/GDC MM/ServerMods.conf`, écrit à la main, et vérifier que `ServerTemplate.json` part dans le paquet : voir « Build des données » sous GDC Mission Maker Tools) et GDC Missions.
 - Séance de test avec des joueurs sur le serveur de test :
   - bascule briefing → partie : pas de moment sans voix, pas de double voix ; CVON déplace chaque joueur de son salon TeamSpeak habituel vers le salon CVON ;
   - quelqu'un parle avec la touche de voix du jeu dans le lobby, les autres en TeamSpeak ouvert : gêne de la double voix ;
@@ -100,6 +100,13 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
 
 ## GDC Mission Maker Tools
 
+### Build des données (relevé le 05/12/2026)
+
+Build de MM Tools en 1.9.0.42 (`mod_build` de gdc-enfusion-mcp, Workbench sans interface) : 33 fichiers, 4 erreurs.
+
+- **`Configs/GDC MM/ServerTemplate.json` n'est pas dans le paquet.** Erreur « Resource build failed. Resource file is not registered » : le fichier n'a pas de `.meta`. Le paquet construit ne contient que `MissionSkeleton.conf` et `ServerMods.conf` dans ce dossier. Or le plugin Server Config lit ce modèle (`GDC_MMServerModsConfig.m_sServerTemplate`) : une fois MM Tools publié, il ne le trouverait pas chez les autres MM. À corriger avant la publication de la 1.1.0 : ouvrir MM Tools dans le Workbench pour qu'il enregistre le fichier (création du `.meta`), le commiter, puis refaire un build pour vérifier.
+- **Trois références « Wrong GUID/name » dans `Configs/GDC MM/MissionSkeleton.conf`** : `{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et` (Reforger Lobby, aussi dans TILW), `{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et` (TILW) et `{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et` (Reforger Lobby). Les GUID sont justes : ces prefabs viennent de mods dont MM Tools ne dépend pas (son `.gproj` ne déclare que le jeu de base), ce qui est voulu, puisqu'il ne doit pas dépendre de RL. Elles ne se résolvent que dans un projet de mission qui charge ces mods. À décider : accepter ces erreurs au build (et les noter comme attendues), ou ne garder dans le squelette que les chemins et laisser le plugin les résoudre.
+
 ### Bibliothèques MM (« Update MM Libraries »)
 
 - Proposer un nom à la pose d'un marqueur ou d'une zone servant de repère à un module.
@@ -136,7 +143,7 @@ Changer aussi l'ID d'un mod (par exemple « GDC AR Equipment » → « GDC Equip
 - **Préfixe `$<ID>:`** : le plugin des écrans de chargement utilise `$GDC AR Core:`, à reprendre si l'ID de GDC Core change.
 - **Relancer *Update MM Libraries*** : l'index `Configs/MM Libraries/LibraryAddons.conf` enregistre l'ID de chaque mod.
 - **Resynchroniser le Workbench après publication** (`Tools/ModSync`) : jusque-là, la copie téléchargée garde l'ancien ID avec le même GUID que le projet local.
-- Désigner le projet par son nouvel ID dans enfusion-py (ou par le chemin du `.gproj`).
+- Désigner le projet par son nouvel ID dans gdc-enfusion-mcp (ou par le chemin du `.gproj`).
 
 ## Coalition VON
 
