@@ -88,33 +88,79 @@ footer { color: var(--muted); font-size: 0.85rem; }
 <header>
   <span class="eyebrow">Modset GDC · Workbench et serveur</span>
   <h1>Supervision des mods GDC</h1>
-  <p class="meta">Supervision du 06/12/2026. Supervision précédente : 03/12/2026.</p>
+  <p class="meta">Deuxième supervision du 06/12/2026. Supervision précédente : 06/12/2026, en début d'après-midi.</p>
 </header>
 
 <div class="verdict ok">
   <strong>Rien à signaler</strong>
-  <p>Aucun mod du modset n'a changé depuis le 03/12, et le Workbench était déjà à jour. Tout le modset compile, et aucun nouveau conflit n'est apparu entre les mods. Les points à vérifier en jeu de la dernière fois restent ouverts (voir plus bas).</p>
+  <p>Trois mods du modset ont changé depuis la supervision de ce matin : OpsTrack, WCS_Armaments et WCS_Stryker. Aucun ne touche ce que GDC modifie. Tout le modset compile, et aucun nouveau conflit n'est apparu. Les points à vérifier en jeu de la dernière fois restent ouverts (voir plus bas).</p>
 </div>
 
 <section>
   <h2>Mods mis à jour</h2>
-  <p>Aucun. Les 60 mods supervisés ont la même version qu'à la supervision du 03/12.</p>
+
+  <article class="addon">
+    <div class="addon-head">
+      <h3>OpsTrack</h3>
+      <span class="ver">0.14.0 → 0.14.1</span>
+      <span class="chip ok">Compatible</span>
+    </div>
+    <div class="impact">
+      <span class="label">Impact pour GDC</span>
+      <p>GDC Core et OpsTrack retouchent tous deux la même classe du jeu (GDC Core pour la consommation de carburant). La nouvelle version d'OpsTrack appelle toujours la version précédente : la retouche de GDC Core s'exécute comme avant.</p>
+    </div>
+    <ul>
+      <li>Gestion des enregistrements réorganisée : début, arrêt, fin de mission et reprise après un plantage du serveur suivent maintenant des règles écrites en un seul endroit.</li>
+      <li>Après un plantage du serveur, l'enregistrement reprend la même mission au redémarrage, au lieu d'en ouvrir une autre. À la fin normale d'une mission (fin de partie, changement de mission), l'enregistrement est bien clos, et le suivant repart de zéro.</li>
+      <li>Le site opstrack.eu affiche enfin la bonne version du mod (0.14.1 ; il affichait encore 0.13.1 avec la 0.14.0).</li>
+    </ul>
+    <p class="source">Source : comparaison des fichiers (22 scripts modifiés, 16 ajoutés, dont des tests automatiques). Aucun changelog publié.</p>
+  </article>
+
+  <article class="addon">
+    <div class="addon-head">
+      <h3>WCS_Armaments</h3>
+      <span class="ver">9.1.1 → 9.1.2</span>
+      <span class="chip ok">Compatible</span>
+    </div>
+    <div class="impact">
+      <span class="label">Impact pour GDC</span>
+      <p>GDC Equipment ne modifie aucune des classes changées, et toutes les ressources qu'il utilise sont toujours là. L'action d'éjection retirée n'est utilisée par aucun autre mod du modset, ni par nos missions.</p>
+    </div>
+    <ul>
+      <li>Missiles à guidage infrarouge (Stinger, Igla, Javelin) : nouveau réglage de mission, désactivé par défaut. En dessous d'une hauteur choisie, un aéronef ne peut être accroché qu'à courte distance. Nouveau son quand la cible est masquée.</li>
+      <li>Bombe FAB-250 : elle fait maintenant de gros dégâts à moins de 2 m du point d'impact (avant : aucun dégât direct).</li>
+      <li>Action d'éjection des occupants d'un véhicule retirée.</li>
+      <li>Traductions mises à jour.</li>
+    </ul>
+    <p class="source">Source : comparaison des fichiers (26 modifiés, 1 ajouté, 6 retirés). Aucun changelog publié ; l'auteur annonce ses versions sur son Discord.</p>
+  </article>
+
+  <h3>Autres mises à jour</h3>
+  <div class="table-box">
+    <table>
+      <thead><tr><th>Mod</th><th>Version</th><th>Changement</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>WCS_Stryker</td><td class="v">9.0.2 → 9.1.0</td><td>Modèle de l'épave du Stryker retouché. Rien d'autre.</td><td>Comparaison des fichiers</td></tr>
+        <tr><td>GDC Core (Workshop)</td><td class="v">2.6.0 → 2.7.0</td><td>La 2.7.0 publiée le 02/12, déjà décrite le 03/12, est arrivée dans le Workbench.</td><td>CHANGELOG du dépôt</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section>
   <h2>Vérifications</h2>
   <div class="checks">
-    <div class="check"><span class="chip ok">OK</span><div><span class="label">Compilation de tout le modset</span><p>Scripts du jeu compilés sans erreur. Les messages sur les fichiers de traduction des mods sont les mêmes à chaque test et sans effet.</p></div></div>
-    <div class="check"><span class="chip ok">OK</span><div><span class="label">Téléchargements</span><p>Workbench à jour, pas de téléchargement incomplet.</p></div></div>
-    <div class="check"><span class="chip info">Mineur</span><div><span class="label">Liste des mods des tests automatiques</span><p>TALOS et OpsTrack n'y figurent toujours pas. Ils sont chargés comme dépendances, et la compilation passe. TilW Mission Framework est aussi signalé, mais il a été retiré exprès le 05/12 : comme sur le serveur, c'est GDC AR Lib qui le charge, après le lobby. Cette alerte est fausse.</p></div></div>
-    <div class="check"><span class="chip info">Outils</span><div><span class="label">Première supervision avec les outils de gdc-enfusion-mcp</span><p>La comparaison des versions et la recherche des conflits passent désormais par les outils publics de <a href="https://github.com/GdC-Framework/gdc-enfusion-mcp">gdc-enfusion-mcp</a>. Ils voient un peu plus de choses qu'avant (voir les conflits).</p></div></div>
+    <div class="check"><span class="chip ok">OK</span><div><span class="label">Compilation de tout le modset</span><p>Scripts du jeu compilés sans erreur avec les nouvelles versions. Les messages sur les fichiers de traduction des mods sont les mêmes à chaque test et sans effet.</p></div></div>
+    <div class="check"><span class="chip ok">OK</span><div><span class="label">Ressources utilisées par GDC</span><p>Aucun prefab ni config référencé par GDC n'a été supprimé par ces mises à jour.</p></div></div>
+    <div class="check"><span class="chip ok">OK</span><div><span class="label">Téléchargements</span><p>Workbench à jour (4 mods copiés), pas de téléchargement incomplet.</p></div></div>
+    <div class="check"><span class="chip info">Mineur</span><div><span class="label">Liste des mods des tests automatiques</span><p>TALOS et OpsTrack n'y figurent toujours pas. Ils sont chargés comme dépendances, et la compilation passe. TilW Mission Framework n'est plus signalé : il est retiré exprès de cette liste, pour être chargé par GDC AR Lib à la même place que sur le serveur.</p></div></div>
   </div>
 </section>
 
 <section>
   <h2>Conflits entre mods</h2>
-  <p>Aucun nouveau conflit qui touche les parties. Le nouvel outil relève deux prefabs d'immeuble de Minus Building Pack que le terrain Zimnitrita retouche (pièces et portes déplacées). C'est voulu par l'auteur du terrain, et ces fichiers n'ont pas changé depuis le 30/11 : l'ancien outil ne les voyait pas.</p>
-  <p>GDC RL Fixes n'a pas été analysé par l'outil. Ses deux retouches (groupes d'IA dans l'éditeur, début de partie de TILW) appellent la version d'origine : elles ne peuvent couper celle d'aucun autre mod.</p>
+  <p>Aucun nouveau conflit. GDC RL Fixes est désormais analysé : il est chargé après le lobby et avant TILW, comme sur le serveur. Ses deux retouches appellent la version d'origine et ne créent aucun conflit.</p>
 
   <div class="table-box">
     <table>
@@ -137,6 +183,7 @@ footer { color: var(--muted); font-size: 0.85rem; }
     <li>Sur le serveur, toujours : un joueur inconscient ne doit pas être signalé par son tag CSI, icône de rôle comprise.</li>
     <li>Coalition VON 3.2.6 : vérifier en séance que la voix directe et les radios portables marchent comme avant.</li>
     <li>Tourelles WCS et lanceurs guidés de Zagoria 89 Launchers avec TALOS (points du 29/11 et du 18/11).</li>
+    <li>OpsTrack 0.14.1 : après la prochaine séance, vérifier sur opstrack.eu que l'enregistrement est bien clos, et qu'il n'y en a qu'un par mission.</li>
   </ul>
 </section>
 
@@ -186,7 +233,7 @@ footer { color: var(--muted); font-size: 0.85rem; }
         <tr><td>Improved Blood Effect</td><td class="v">1.5.9</td><td>GDC Core</td></tr>
         <tr><td>Laser Rangefinder</td><td class="v">1.0.12</td><td>GDC AR Equipment</td></tr>
         <tr><td>M4 MAAWS</td><td class="v">0.9.12</td><td>GDC AR Equipment</td></tr>
-        <tr><td>OpsTrack</td><td class="v">0.14.0</td><td>GDC Core</td></tr>
+        <tr><td>OpsTrack</td><td class="v">0.14.1</td><td>GDC Core</td></tr>
         <tr><td>PSCore</td><td class="v">1.6.13</td><td>Missions Reforger Lobby</td></tr>
         <tr><td>Realism Overhaul - Ballistics</td><td class="v">1.7.0</td><td>GDC Core</td></tr>
         <tr><td>Reforger Lobby</td><td class="v">1.6.121</td><td>Missions Reforger Lobby</td></tr>
@@ -196,12 +243,12 @@ footer { color: var(--muted); font-size: 0.85rem; }
         <tr><td>Russian Marker Grenades</td><td class="v">1.0.2</td><td>GDC AR Equipment</td></tr>
         <tr><td>TALOS</td><td class="v">1.0.90</td><td>GDC AR Equipment</td></tr>
         <tr><td>TilW Mission Framework</td><td class="v">1.0.128</td><td>GDC AR Lib</td></tr>
-        <tr><td>WCS_Armaments</td><td class="v">9.1.1</td><td>GDC AR Equipment</td></tr>
+        <tr><td>WCS_Armaments</td><td class="v">9.1.2</td><td>GDC AR Equipment</td></tr>
         <tr><td>WCS_Armbands</td><td class="v">9.0.1</td><td>GDC Core</td></tr>
         <tr><td>WCS_JLTV</td><td class="v">9.0.1</td><td>GDC AR Equipment</td></tr>
         <tr><td>WCS_M2A2</td><td class="v">9.1.0</td><td>GDC AR Equipment</td></tr>
         <tr><td>WCS_SpaceCore</td><td class="v">9.1.0</td><td>GDC AR Equipment</td></tr>
-        <tr><td>WCS_Stryker</td><td class="v">9.0.2</td><td>GDC AR Equipment</td></tr>
+        <tr><td>WCS_Stryker</td><td class="v">9.1.0</td><td>GDC AR Equipment</td></tr>
         <tr><td>Wirecutters 2</td><td class="v">1.1.12</td><td>GDC AR Equipment</td></tr>
         <tr><td>You can sit</td><td class="v">1.0.8</td><td>GDC Core</td></tr>
         <tr><td>Zagoria 89 Launchers</td><td class="v">1.0.57</td><td>GDC AR Equipment</td></tr>
@@ -217,6 +264,7 @@ footer { color: var(--muted); font-size: 0.85rem; }
     <table>
       <thead><tr><th>Date</th><th>Verdict</th><th>Mods mis à jour</th></tr></thead>
       <tbody>
+        <tr><td class="v">06/12/2026</td><td>Rien à signaler</td><td>3 (OpsTrack, WCS_Armaments, WCS_Stryker), plus GDC Core publiée</td></tr>
         <tr><td class="v">06/12/2026</td><td>Rien à signaler</td><td>Aucun</td></tr>
         <tr><td class="v">03/12/2026</td><td>À vérifier en jeu</td><td>4 (Coalition VON, CSI, TALOS, GDC AR Lib), plus Reforger Lobby et PSCore à leur entrée</td></tr>
         <tr><td class="v">29/11/2026</td><td>À vérifier en jeu</td><td>35 (dont les 24 modules d'ACE)</td></tr>

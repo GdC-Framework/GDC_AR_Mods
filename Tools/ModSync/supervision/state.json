@@ -48,11 +48,11 @@
   },
   "5B02128D896F7DE8": {
    "name": "WCS_Stryker",
-   "version": "9.0.2"
+   "version": "9.1.0"
   },
   "629B2BA37EFFD577": {
    "name": "WCS_Armaments",
-   "version": "9.1.1"
+   "version": "9.1.2"
   },
   "5E389BB9F58B79A6": {
    "name": "WCS_SpaceCore",
@@ -112,11 +112,11 @@
   },
   "663710CD8BEB01D4": {
    "name": "GDC AR Core",
-   "version": "2.6.0"
+   "version": "2.7.0"
   },
   "6660ABEECE887CC5": {
    "name": "OpsTrack",
-   "version": "0.14.0"
+   "version": "0.14.1"
   },
   "6052A9DD45564825": {
    "name": "You can sit",
