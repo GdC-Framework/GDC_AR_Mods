@@ -151,10 +151,10 @@ Fait : la supervision tourne sur le PC, avec le skill `gdc-mod-supervision` de C
 
 Reste le but de cette section : que la supervision ne dépende plus du PC de l'admin qui a Claude Code. Le serveur GDC (Linux, notre serveur de jeu) ferait le travail mécanique, et l'analyse finale se ferait avec Claude Code ou, sans abonnement, en déposant les résultats dans claude.ai.
 
-- Préalable, à mener dans le projet enfusion-mcp-py : le stabiliser et le publier pour les autres admins GDC (la supervision s'en sert, ne serait-ce que pour son lecteur de `.pak`).
+- Fait (06/12/2026) : le préalable, publier enfusion-mcp-py pour les autres admins GDC. Il est devenu gdc-enfusion-mcp, public sur GitHub (GdC-Framework/gdc-enfusion-mcp) ; la supervision s'en sert pour son lecteur de `.pak`.
 - Faire tourner la supervision avec une instance à part du serveur dédié (profil, port et dossier de mods distincts), sans toucher au serveur de jeu ni à ses mods.
 - Suivre les mises à jour des mods du modset et garder l'ancienne version avant chaque mise à jour, comme `before` le fait sur le PC.
-- Porter sous Linux ce qui en dépend : `mod_supervision.py` et `mod_conflicts.py` (chemins `My Games`, lecteur de `.pak` d'enfusion-mcp-py), et le test de compilation (`run_mission_test.ps1 -Compile`, aujourd'hui en PowerShell avec l'exécutable Windows).
+- Porter sous Linux ce qui en dépend : `mod_supervision.py` (chemins `My Games`) et les outils de gdc-enfusion-mcp qu'elle utilise (`addon_snapshot`, `addon_diff`, `addon_exposure`, `mod_conflicts` : chemins des profils Windows), et le test de compilation (`run_mission_test.ps1 -Compile`, aujourd'hui en PowerShell avec l'exécutable Windows).
 - Ne publier que des résultats compacts : `report.json`, `conflicts.json`, comparaisons des fichiers qui touchent GDC. Les mods eux-mêmes ne quittent pas le serveur.
 - Écrire un skill claude.ai « analyse de supervision » qui prend ces fichiers en entrée, pour un admin sans Claude Code.
 - À vérifier avant de copier des fichiers de mods ailleurs que sur le serveur : les conditions du Workshop et les licences des mods.

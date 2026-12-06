@@ -14,7 +14,7 @@ Update this file whenever a supervision finds a better source (a repo, an empty 
 2. **Workshop changelog**: `https://reforger.armaplatform.com/workshop/<GUID>-<anything>/changelog` (the GUID alone
    is enough for the site). Read it through the web-fetch agent (model: haiku) and ask for the entries between the two versions,
    verbatim, with their dates. Many authors leave it empty: say so instead of guessing.
-3. **Comparison of the kept copy** (`kept_files` / `compared_files` in report.json): the only source that never
+3. **Comparison of the kept copy** (`addon_diff`, and `addon_diff` with `path` for one file): the only source that never
    lies. Use it to confirm or complete 1 and 2, and alone when they are empty.
 
 ## Known addons

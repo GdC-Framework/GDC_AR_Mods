@@ -1,32 +1,31 @@
 """Supervision of the addons GDC depends on, around the game -> Workbench sync (sync_workbench_mods.py).
 
+What is not specific to GDC is done by the gdc-enfusion-mcp tools, called by the gdc-mod-supervision skill:
+addon_snapshot (keep the old versions), addon_diff and addon_exposure (what changed, what GDC relies on),
+mod_conflicts (conflicts between the mods of a server list). This script keeps what is GDC's own: the scope,
+the state of the last supervision, the checks and the load order rule.
+
 Commands:
   scope   lists the supervised addons: the GDC root projects and all their dependencies, recursively
-  before  run BEFORE the sync: keeps the text files (scripts, configs, prefabs, layouts) and the file list of
-          every supervised addon the sync is going to update, so that they can be compared afterwards
-  after   run AFTER the sync: for every supervised addon whose version differs from the last supervision,
-          compares the kept version with the new one, cross-references the changes with the GDC code and
-          runs the checks (obsolete .pak, dependency versions, MissionTests addon list). Writes report.json.
-  conflicts  run AFTER the MissionTests compile test (its log gives the load order): methods several addons modify
-          where one does not call super, and files several addons modify (same property, or replaced whole), with
-          who wins. Writes conflicts.json and adds it to report.json.
-  candidate  preventive supervision of an addon not in the modset yet (downloaded folder): its dependencies, what it
-          changes in the game, the conflicts it would create. Local only; writes candidate_<GUID>.json.
+  before  run BEFORE the sync: shows the sync plan for the supervised addons (writes last_run.json)
+  after   run AFTER the sync: the supervised addons whose version differs from the last supervision (with the
+          published changelog and whether a snapshot of the old version exists), the addons new in the scope,
+          and the checks (obsolete .pak, dependency versions, MissionTests addon list, load order rule).
+          Writes report.json.
+  candidate  preventive supervision of an addon not in the modset yet (downloaded folder): its dependencies and
+          what it changes in the game. Local only; writes candidate_<GUID>.json.
   order   checks server mod lists against the load order rule (MM Tools ServerMods.conf); --apply rewrites the
           repo's _ServerConfigs lists by the rule first
-  keep    keeps a downloaded addon folder (an old version fetched from the Workshop) as the copy to compare with
   save    records the current versions as supervised (state.json), once the report is published
 
-Needs the pak reader of enfusion-mcp-py: run it with C:/Dev/Enfusion/enfusion-mcp-py/.venv/Scripts/python.exe.
-The game and the Workbench may stay open for scope/after; before only reads.
+Needs gdc-enfusion-mcp: run it with C:/Dev/Enfusion/gdc-enfusion-mcp/.venv/Scripts/python.exe.
+The game and the Workbench may stay open: the script only reads.
 """
-
 import argparse
 import datetime
 import json
 import os
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -34,25 +33,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sync_workbench_mods as sync  # noqa: E402
 
 try:
-    from enfusion_mcp.formats.pak import read_index, read_file
+    from gdc_enfusion_mcp import config as emcp_config
+    from gdc_enfusion_mcp.formats.pak import read_file, read_index
+    from gdc_enfusion_mcp.tools.addon_compare import snapshots_of
+    from gdc_enfusion_mcp.tools.mod_conflicts import MODDED_CLASS, resolve_order
 except ImportError:
-    sys.exit("enfusion_mcp not found: run this script with C:/Dev/Enfusion/enfusion-mcp-py/.venv/Scripts/python.exe")
+    sys.exit("gdc_enfusion_mcp not found: run this script with C:/Dev/Enfusion/gdc-enfusion-mcp/.venv/Scripts/python.exe")
 
 REPO = Path(__file__).resolve().parents[2]
 SUPERVISION_DIR = Path(__file__).resolve().parent / "supervision"
 STATE_FILE = SUPERVISION_DIR / "state.json"
 CONFIG_FILE = SUPERVISION_DIR / "config.json"
-# Kept versions and run data: outside the repo, they are large and only useful on this PC
+# Run data: outside the repo, only useful on this PC. Old versions are kept by addon_snapshot, in its own folder.
 WORK_DIR = Path(sync.MY_GAMES) / "GDC_ModSupervision"
-SNAPSHOT_DIR = WORK_DIR / "snapshots"
 LAST_RUN = WORK_DIR / "last_run.json"
 GAME_PATH = Path(os.environ.get("ENFUSION_GAME_PATH", r"C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger"))
 MISSION_TESTS_SCRIPT = REPO / "Tools" / "MissionTests" / "run_mission_test.ps1"
 
-TEXT_EXTENSIONS = (".c", ".conf", ".et", ".layout")
-GDC_TEXT_EXTENSIONS = (".c", ".conf", ".et", ".layout", ".layer", ".ent")
-CLASS_RE = re.compile(r"^\s*(?:sealed\s+)?(modded\s+)?class\s+(\w+)(?:\s*(?::|extends)\s*(\w+))?", re.MULTILINE)
-RESOURCE_REF_RE = re.compile(r"\{([0-9A-F]{16})\}([^\"\s]+)")
 GPROJ_ID_RE = re.compile(r'^\s*ID\s+"([^"]+)"', re.MULTILINE)
 GPROJ_GUID_RE = re.compile(r'^\s*GUID\s+"([0-9A-F]{16})"', re.MULTILINE)
 GPROJ_TITLE_RE = re.compile(r'^\s*TITLE\s+"([^"]*)"', re.MULTILINE)
@@ -215,96 +212,6 @@ def addon_paks(folder):
     return sorted(Path(folder).glob("*.pak"))
 
 
-# --- Snapshots -------------------------------------------------------------------------------------------------
-
-def snapshot_path(guid, version):
-    return SNAPSHOT_DIR / guid / version
-
-
-def extract_text_files(folder, destination):
-    """Writes the text files of the addon's paks under destination/files and the full file list to index.txt."""
-    destination = Path(destination)
-    files_dir = destination / "files"
-    index = []
-    for pak in addon_paks(folder):
-        for entry in read_index(pak):
-            index.append(entry.path)
-            if entry.path.lower().endswith(TEXT_EXTENSIONS):
-                target = files_dir / entry.path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(read_file(entry))
-    (destination / "index.txt").write_text("\n".join(sorted(index)), encoding="utf-8")
-    return len(index)
-
-
-def take_snapshot(addon):
-    path = snapshot_path(addon.id, addon.version)
-    if (path / "index.txt").is_file():
-        return path, False
-    shutil.rmtree(path, ignore_errors=True)
-    extract_text_files(addon.path, path)
-    prune_snapshots(addon.id, keep=addon.version)
-    return path, True
-
-
-def prune_snapshots(guid, keep):
-    """Keeps only the given version of an addon (the one about to be replaced)."""
-    base = SNAPSHOT_DIR / guid
-    for child in base.iterdir() if base.is_dir() else []:
-        if child.name != keep:
-            shutil.rmtree(child, ignore_errors=True)
-
-
-# --- Comparison ------------------------------------------------------------------------------------------------
-
-def read_tree(root):
-    root = Path(root)
-    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()} \
-        if root.is_dir() else {}
-
-
-def classes_in(text):
-    """(name, modded, parent) of every class declared in a script."""
-    return [(m.group(2), bool(m.group(1)), m.group(3) or "") for m in CLASS_RE.finditer(text)]
-
-
-def compare(old_dir, new_dir):
-    old_files, new_files = read_tree(Path(old_dir) / "files"), read_tree(Path(new_dir) / "files")
-    old_index = set((Path(old_dir) / "index.txt").read_text(encoding="utf-8").splitlines())
-    new_index = set((Path(new_dir) / "index.txt").read_text(encoding="utf-8").splitlines())
-    added = sorted(set(new_files) - set(old_files))
-    removed = sorted(set(old_files) - set(new_files))
-    modified = sorted(p for p in set(old_files) & set(new_files) if old_files[p] != new_files[p])
-
-    changed_classes = {}
-    for path in added + removed + modified:
-        if not path.endswith(".c"):
-            continue
-        for source in (old_files.get(path), new_files.get(path)):
-            if source:
-                for name, modded, parent in classes_in(source.decode("utf-8", errors="replace")):
-                    changed_classes.setdefault(name, {"modded": modded, "files": set()})["files"].add(path)
-
-    def by_folder(paths):
-        counts = {}
-        for p in paths:
-            key = "/".join(p.split("/")[:2])
-            counts[key] = counts.get(key, 0) + 1
-        return dict(sorted(counts.items(), key=lambda kv: -kv[1]))
-
-    return {
-        "text_files": {"added": len(added), "removed": len(removed), "modified": len(modified)},
-        "by_folder": {"added": by_folder(added), "removed": by_folder(removed), "modified": by_folder(modified)},
-        "scripts": {"added": [p for p in added if p.endswith(".c")], "removed": [p for p in removed if p.endswith(".c")],
-                    "modified": [p for p in modified if p.endswith(".c")]},
-        "other_files": {"added": len(new_index - old_index), "removed": sorted(old_index - new_index)},
-        "changed_classes": {k: {"modded": v["modded"], "files": sorted(v["files"])} for k, v in changed_classes.items()},
-        "_changed_paths": added + modified,
-        "_new_index": new_index,
-        "_old_index": old_index,
-    }
-
-
 def base_game_paths():
     paths = set()
     for pak in (GAME_PATH / "addons").rglob("*.pak"):
@@ -313,56 +220,6 @@ def base_game_paths():
         except Exception:  # noqa: BLE001 - an unreadable pak only reduces the check
             pass
     return paths
-
-
-# --- Cross-reference with the GDC code -------------------------------------------------------------------------
-
-def gdc_code_index(projects):
-    """Classes the GDC code modifies or inherits from, and the resource references of its files."""
-    uses = {}      # class name -> list of (file, "modded"/"inherits")
-    refs = {}      # resource path (lowercase) -> list of files
-    for project in projects.values():
-        for path in Path(project["folder"]).rglob("*"):
-            if not path.is_file() or not path.name.lower().endswith(GDC_TEXT_EXTENSIONS):
-                continue
-            text = path.read_text(encoding="utf-8", errors="replace")
-            rel = path.relative_to(REPO).as_posix()
-            if path.suffix == ".c":
-                for name, modded, parent in classes_in(text):
-                    if modded:
-                        uses.setdefault(name, []).append((rel, "modded"))
-                    elif parent:
-                        uses.setdefault(parent, []).append((rel, "inherits"))
-            for _, resource in RESOURCE_REF_RE.findall(text):
-                refs.setdefault(resource.lower(), set()).add(rel)
-    return uses, refs
-
-
-def exposure(new_dir, uses, refs):
-    """What GDC relies on in an addon, from its current files only: classes GDC modifies or inherits from, and
-    resources GDC references. Tells whether an old version is worth fetching when no copy was kept."""
-    new_dir = Path(new_dir)
-    classes = {}
-    for path in (new_dir / "files").rglob("*.c"):
-        for name, _, _ in classes_in(path.read_text(encoding="utf-8", errors="replace")):
-            classes.setdefault(name, path.relative_to(new_dir / "files").as_posix())
-    index = {p.lower() for p in (new_dir / "index.txt").read_text(encoding="utf-8").splitlines()}
-    used_classes = [{"class": name, "addon_file": classes[name], "gdc_files": sorted({f for f, _ in uses[name]})}
-                    for name in sorted(uses) if name in classes]
-    used_resources = sorted(resource for resource in refs if resource in index)
-    return {"classes": used_classes, "resources": len(used_resources), "resource_examples": used_resources[:10]}
-
-
-def cross_reference(diff, uses, refs):
-    touched = []
-    for name, info in diff["changed_classes"].items():
-        for gdc_file, how in uses.get(name, []):
-            touched.append({"class": name, "gdc_file": gdc_file, "how": how, "addon_files": info["files"]})
-    new_lower = {p.lower() for p in diff["_new_index"]}
-    old_lower = {p.lower() for p in diff["_old_index"]}
-    broken = [{"resource": resource, "gdc_files": sorted(files)}
-              for resource, files in refs.items() if resource in old_lower and resource not in new_lower]
-    return touched, broken
 
 
 # --- Checks ----------------------------------------------------------------------------------------------------
@@ -445,6 +302,7 @@ def cmd_scope(_args):
 
 
 def cmd_before(_args):
+    """The sync plan for the supervised addons. The old versions are kept with the addon_snapshot tool."""
     _, workbench, game, scope = context()
     updates, additions, notes = sync.build_plan(game, workbench)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
@@ -452,12 +310,8 @@ def cmd_before(_args):
     for source, wb in updates:
         if source.id not in scope:
             continue
-        if scope[source.id]["local"]:
-            print(f"  update  {wb.name} {wb.version} -> {source.version} (GDC addon, not kept)")
-            planned.append({"guid": wb.id, "name": wb.name, "from": wb.version, "to": source.version})
-            continue
-        path, created = take_snapshot(wb)
-        print(f"  kept    {wb.name} {wb.version} -> {path}" + ("" if created else " (already kept)"))
+        kind = "GDC addon" if scope[source.id]["local"] else "kept" if wb.version in kept_versions(wb.id) else "NOT KEPT"
+        print(f"  update  {wb.name} {wb.version} -> {source.version} ({kind})")
         planned.append({"guid": wb.id, "name": wb.name, "from": wb.version, "to": source.version})
     for source, _ in additions:
         print(f"  new     {source.name} {source.version} (added by the sync)")
@@ -468,14 +322,18 @@ def cmd_before(_args):
                                     "planned": planned, "notes": notes}, indent=1), encoding="utf-8")
     out_of_scope = [s.name for s, _ in updates if s.id not in scope]
     print(f"\n{len(planned)} supervised addon(s) will change, {len(out_of_scope)} other(s): {', '.join(out_of_scope) or '-'}")
+    print(f"Snapshots (addon_snapshot): {emcp_config.snapshot_dir()}")
+
+
+def kept_versions(guid):
+    """Versions of an addon kept by the addon_snapshot tool."""
+    return {version for version, _, _ in snapshots_of(guid)}
 
 
 def cmd_after(args):
     projects, workbench, game, scope = context()
     state = load_state()
     previous = state.get("versions", {})
-    uses, refs = gdc_code_index(projects)
-    game_paths = None
     changed = []
     for entry in sorted(scope.values(), key=lambda e: e["name"].lower()):
         wb = workbench.get(entry["guid"])
@@ -487,29 +345,8 @@ def cmd_after(args):
         # Changelog of the installed version as published, or a link to it (ACE: GitHub release)
         server_data = json.loads((Path(wb.path) / "ServerData.json").read_text(encoding="utf-8-sig"))
         item["installed_changelog"] = ((server_data.get("revision") or {}).get("changelog") or "").strip()
-        old_dir = snapshot_path(wb.id, old_version)
-        if entry["local"]:
-            # Our own addons: their history is in git and CHANGELOG.md, and their code would match itself
-            item["diff"] = None
-            item["note"] = "GDC addon: see CHANGELOG.md and git log"
-            changed.append(item)
-            continue
-        new_dir = WORK_DIR / "current" / wb.id
-        shutil.rmtree(new_dir, ignore_errors=True)
-        extract_text_files(wb.path, new_dir)
-        item["gdc_exposure"] = exposure(new_dir, uses, refs)
-        if (old_dir / "index.txt").is_file():
-            diff = compare(old_dir, new_dir)
-            touched, broken = cross_reference(diff, uses, refs)
-            if game_paths is None:
-                game_paths = base_game_paths()
-            # Changed files that replace or modify a base game file (prefabs, configs, layouts)
-            item["base_game_overrides_changed"] = sorted(p for p in diff["_changed_paths"] if p.lower() in game_paths)
-            item.update(diff={k: v for k, v in diff.items() if not k.startswith("_")}, gdc_touched=touched,
-                        gdc_broken_refs=broken, compared_files=str(new_dir), kept_files=str(old_dir))
-        else:
-            item["diff"] = None
-            item["note"] = f"no kept copy of {old_version}: no file comparison possible"
+        # Our own addons: their history is in git and CHANGELOG.md
+        item["old_kept"] = None if entry["local"] else old_version in kept_versions(wb.id)
         changed.append(item)
 
     new_entries = [e["name"] for e in scope.values() if e["guid"] not in previous and e["source"] != "missing"]
@@ -526,14 +363,10 @@ def cmd_after(args):
     out.write_text(json.dumps(report, indent=1, default=sorted), encoding="utf-8")
 
     for item in changed:
-        diff = item["diff"]
-        summary = (f"{diff['text_files']['modified']} modified, {diff['text_files']['added']} added, "
-                   f"{diff['text_files']['removed']} removed text files; {len(item['gdc_touched'])} GDC class link(s), "
-                   f"{len(item['gdc_broken_refs'])} broken GDC reference(s)") if diff else item["note"]
-        if "gdc_exposure" in item:
-            exp = item["gdc_exposure"]
-            summary += f"; GDC relies on {len(exp['classes'])} class(es), {exp['resources']} resource(s)"
-        print(f"  changed {item['name']}: {item['from']} -> {item['to']}  ({summary})")
+        kept = {None: "GDC addon", True: "old version kept", False: "old version NOT kept"}[item["old_kept"]]
+        print(f"  changed {item['name']}: {item['from']} -> {item['to']}  ({kept}; needed by {', '.join(item['roots'])})")
+    for name in report["new_in_scope"]:
+        print(f"  new     {name}")
     for issue in report["checks"]:
         print(f"  check   {issue['addon']}: {issue['check']} - {issue['detail']}")
     if not previous:
@@ -541,45 +374,7 @@ def cmd_after(args):
     print(f"\n{len(scope)} supervised, {len(changed)} changed, {len(report['checks'])} check issue(s). Report: {out}")
 
 
-def conflict_key(item):
-    if "method" in item:
-        return f"method {item['class']}.{item['method']}"
-    return f"file {item['path']} {'+'.join(item['addons'])}"
-
-
-def scope_sources(projects, workbench, scope):
-    import mod_conflicts
-
-    sources = []
-    for entry in scope.values():
-        if entry["local"] and entry["guid"] in projects:
-            sources.append(mod_conflicts.Source(entry["guid"], entry["name"], projects[entry["guid"]]["folder"], False))
-        elif entry["guid"] in workbench:
-            sources.append(mod_conflicts.Source(entry["guid"], entry["name"], workbench[entry["guid"]].path, True))
-    return sources
-
-
 SERVER_CONFIG = REPO / "GDC_AR_Missions" / "_ServerConfigs" / "addons.json"
-
-
-def server_order(config_file, projects, workbench, game, extra=()):
-    """Load order of a server config's mod list ({"mods": [{"modId": ...}]}), as the game resolves it, with extra
-    GUIDs (a candidate) appended. Returns (GUIDs, {GUID: top-level modId bringing it}, label)."""
-    import mod_conflicts
-
-    # A full server config ({"game": {"mods": ...}}) or a bare mod list ({"mods": ...}, the repo's addons.json)
-    data = json.loads(Path(config_file).read_text(encoding="utf-8-sig"))
-    mods = data["mods"] if "mods" in data else data.get("game", {}).get("mods", [])
-
-    def dependencies(guid):
-        if guid in projects:
-            return projects[guid]["dependencies"]
-        addon = workbench.get(guid) or game.get(guid)
-        return addon.dependencies if addon else []
-
-    order, brought_by = mod_conflicts.resolve_order([m["modId"] for m in mods] + list(extra), dependencies,
-                                                    ignored=sync.VANILLA_IDS)
-    return order, brought_by, str(Path(config_file).relative_to(REPO)) if REPO in Path(config_file).parents else str(config_file)
 
 
 # --- Load order rule (MM Tools ServerMods.conf) ---------------------------------------------------------------
@@ -608,9 +403,7 @@ class OrderRule:
         return addon.dependencies if addon else []
 
     def closure(self, guids):
-        import mod_conflicts
-
-        return set(mod_conflicts.resolve_order(list(guids), self.dependencies, ignored=sync.VANILLA_IDS)[0])
+        return set(resolve_order(list(guids), self.dependencies, ignored=sync.VANILLA_IDS)[0])
 
     def name(self, guid):
         if guid in self.projects:
@@ -630,8 +423,6 @@ class OrderRule:
         mods only: entries that are dependencies of other entries are dropped, except the pinned ones (PSCore and the
         lobby), placed right after GDC Core. The global list (full_list) holds every mod, dependencies included, in the
         resolved load order."""
-        import mod_conflicts
-
         ids = [e["modId"] for e in entries]
         by_id = {e["modId"]: e for e in entries}
         gdc = set(self.sequence) | self.missions
@@ -645,7 +436,7 @@ class OrderRule:
                       or not any(g in self.closure([o]) - {o} for o in others if o != g)]
         top = others + [g for g in self.expected_sequence(ids) if g in ids] + [g for g in ids if g in self.missions]
         if full_list:
-            top = mod_conflicts.resolve_order(top, self.dependencies, ignored=sync.VANILLA_IDS)[0]
+            top = resolve_order(top, self.dependencies, ignored=sync.VANILLA_IDS)[0]
         result = []
         for g in top:
             entry = dict(by_id.get(g, {"modId": g}))
@@ -656,11 +447,9 @@ class OrderRule:
     def check_list(self, entries, full_list=False):
         """Problems of a mod list against the rule, as sentences. The global list (full_list) holds every mod without
         fixed versions: the pinned mods' versions are checked in mission lists only."""
-        import mod_conflicts
-
         ids = [e["modId"] for e in entries]
         problems = []
-        order, _ = mod_conflicts.resolve_order(ids, self.dependencies, ignored=sync.VANILLA_IDS)
+        order, _ = resolve_order(ids, self.dependencies, ignored=sync.VANILLA_IDS)
         # Pinned mods count only when listed by hand: a lobby brought by GDC RL-CVON is not checked
         present = [g for g in self.expected_sequence(ids) if g in order]
         if [g for g in order if g in present] != present:
@@ -747,18 +536,10 @@ def cmd_order(args):
     return 1 if issues else 0
 
 
-def mission_tests_order():
-    import mod_conflicts
-
-    return mod_conflicts.load_order(Path(sync.MY_GAMES) / "GDCAutoServer" / "logs")
-
-
 def cmd_candidate(args):
-    """Preventive supervision of an addon that is not in the modset yet: its dependencies, what it changes in the
-    game, and the conflicts it would create with the modset (GDC included). Local use only, nothing is published."""
-    import mod_conflicts
-
-    projects, workbench, game, scope = context()
+    """Preventive supervision of an addon that is not in the modset yet: its dependencies and what it changes in the
+    game. The conflicts it would create come from the mod_conflicts tool. Local use only, nothing is published."""
+    _, workbench, game, scope = context()
     folder = Path(args.folder)
     if not (folder / "ServerData.json").is_file():
         print(f"{folder}: no ServerData.json, not a downloaded addon folder")
@@ -792,29 +573,19 @@ def cmd_candidate(args):
     game_paths = base_game_paths()
     footprint = []
     for addon in new_addons.values():
-        source = mod_conflicts.Source(addon.id, addon.name, addon.path, True)
-        modded = sorted({cls for cls, _, _, _ in mod_conflicts.method_overrides(source)})
-        scripts = [p for p in source.entries() if p.endswith(".c")]
-        replaced = sorted(path for lower, (path, _) in source.entries().items()
-                          if lower in game_paths and not lower.endswith(".meta"))
+        entries = [e for pak in addon_paks(addon.path) for e in read_index(pak)]
+        scripts = [e for e in entries if e.path.lower().endswith(".c")]
+        modded = sorted({m.group(1) for e in scripts
+                         for m in MODDED_CLASS.finditer(read_file(e).decode("utf-8", errors="replace"))})
+        replaced = sorted(e.path for e in entries if e.path.lower() in game_paths)
         footprint.append({"name": addon.name, "version": addon.version, "scripts": len(scripts),
                           "modded_classes": modded, "base_game_files": replaced})
 
-    sources = scope_sources(projects, workbench, scope)
-    sources += [mod_conflicts.Source(a.id, a.name, a.path, True) for a in new_addons.values()]
-    # As if the candidate were added at the end of the server's mod list
-    order, _, log_name = server_order(SERVER_CONFIG, projects, workbench, game, extra=[candidate.id])
-    result = mod_conflicts.find_conflicts(sources, order, load_config().get("families", {}))
-    newcomers = {a.name for a in new_addons.values()}
-    conflicts = {"methods": [m for m in result["methods"] if newcomers & {a["name"] for a in m["addons"]}],
-                 "files": [f for f in result["files"] if newcomers & set(f["addons"])]}
-    order_known = candidate.id in order
-
     report = {"candidate": {"guid": candidate.id, "name": candidate.name, "version": candidate.version,
                             "gproj_id": gproj_id_of(candidate.path), "folder": str(folder)},
-              "dependencies": deps, "footprint": footprint, "conflicts": conflicts,
-              "load_order_known": order_known, "load_order_log": log_name}
+              "dependencies": deps, "footprint": footprint}
     out = WORK_DIR / f"candidate_{candidate.id}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
 
     print(f"Candidate: {candidate.name} {candidate.version} ({candidate.id}, project ID '{report['candidate']['gproj_id']}')")
@@ -823,109 +594,15 @@ def cmd_candidate(args):
     if deps["missing"]:
         print(f"  MISSING dependencies (download them next to the candidate): {', '.join(deps['missing'])}")
     for item in footprint:
-        print(f"  footprint {item['name']}: {item['scripts']} scripts, {len(item['modded_classes'])} modded classes, "
+        print(f"  footprint {item['name']}: {item['scripts']} scripts, {len(item['modded_classes'])} modded classes"
+              f" ({', '.join(item['modded_classes'][:10])}{'...' if len(item['modded_classes']) > 10 else ''}), "
               f"{len(item['base_game_files'])} base game files replaced or modified")
-    for item in conflicts["methods"]:
-        names = ", ".join(a["name"] + ("" if a["calls_super"] else " [no super]") for a in item["addons"])
-        print(f"  method  {item['class']}.{item['method']}: {names}"
-              + (f" -> never run: {', '.join(item['never_run'])}" if item["never_run"] else ""))
-    for item in conflicts["files"]:
-        detail = (f"{item['property_count']} propert(y/ies)" if item["kind"] == "same property"
-                  else f"{len(item['files'])} files" if "files" in item else "whole file")
-        print(f"  file    {item['path']} ({item['kind']}, {detail}): {', '.join(item['addons'])}"
-              + (f" -> {item['wins']} wins" if item["wins"] else ""))
-    for item in conflicts["methods"]:
-        advice = item["advice"]
-        if advice["kind"] == "load first":
-            print(f"  to keep all in {item['method']}: load {advice['addon']} before {', '.join(advice['before'])}")
-        else:
-            print(f"  {item['method']}: no order keeps all ({', '.join(advice['addons'])} skip super)")
     ids = ",".join(a.id for a in new_addons.values())
-    print(f"\n  Load order: candidate appended to {log_name}. Compile test with it (Workbench closed):\n"
+    print(f"\n  Conflicts: mod_conflicts tool, server_config {SERVER_CONFIG}, mods [\"{folder}\"]")
+    print("  Compile test with it (Workbench closed):\n"
           f"  powershell -ExecutionPolicy Bypass -File Tools/MissionTests/run_mission_test.ps1 -Compile "
           f"-ExtraAddonsDir \"{folder.parent}\" -ExtraAddons \"{ids}\"")
-    print(f"\n{len(conflicts['methods'])} method conflict(s), {len(conflicts['files'])} file conflict(s). Details: {out}")
-    return 0
-
-
-def cmd_conflicts(args):
-    """Conflicts between supervised addons (see mod_conflicts.py). Run after the MissionTests compile test,
-    whose server log gives the load order."""
-    import mod_conflicts
-
-    projects, workbench, game, scope = context()
-    sources = scope_sources(projects, workbench, scope)
-    config_file = Path(args.server_config) if args.server_config else SERVER_CONFIG
-    order, brought_by, log_name = server_order(config_file, projects, workbench, game)
-    # Every addon the server loads counts, not only GDC's dependencies (server-side extras such as spectator or
-    # map tools are loaded in every session too)
-    known = {s.guid for s in sources}
-    for guid in order:
-        addon = workbench.get(guid) or game.get(guid)
-        if guid not in known and addon:
-            sources.append(mod_conflicts.Source(guid, addon.name, addon.path, True))
-            known.add(guid)
-    result_extra = sorted(s.name for s in sources if s.guid not in scope)
-    rule = OrderRule(projects, workbench, game)
-    result = mod_conflicts.find_conflicts(sources, order, load_config().get("families", {}),
-                                          depends_on=lambda a, b: b in rule.closure([a]) - {a})
-    result.update(load_order_log=log_name, load_order_count=len(order), outside_scope=result_extra)
-    names = {s.guid: s.name for s in sources}
-    name_to_guid = {v: k for k, v in names.items()}
-    for item in result["methods"]:
-        # Which entry of the mod list brings each addon: that is the line to move in the list
-        item["brought_by"] = {a["name"]: names.get(brought_by.get(name_to_guid.get(a["name"], ""), ""), "")
-                              for a in item["addons"]}
-    # Conflicts not seen at the last supervision
-    known = set(load_state().get("known_conflicts", []))
-    for item in result["methods"] + result["files"]:
-        item["new"] = conflict_key(item) not in known
-
-    out = WORK_DIR / "conflicts.json"
-    out.write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding="utf-8")
-    report_file = WORK_DIR / "report.json"
-    if report_file.is_file():
-        report = json.loads(report_file.read_text(encoding="utf-8"))
-        report["conflicts"] = result
-        report_file.write_text(json.dumps(report, indent=1, default=sorted), encoding="utf-8")
-
-    print(f"Load order: {len(order)} addons resolved from {log_name}")
-    if result_extra:
-        print(f"Also loaded by this server list (outside the supervised scope): {', '.join(result_extra)}")
-    for item in result["methods"]:
-        names = ", ".join(a["name"] + ("" if a["calls_super"] else " [no super]") for a in item["addons"])
-        verdict = (f"never run: {', '.join(item['never_run'])}" if item["never_run"] else "no override lost") \
-            if item["order_known"] else "load order unknown"
-        print(f"  method  {'NEW ' if item['new'] else ''}{item['class']}.{item['method']}: {names} -> {verdict}")
-        advice = item["advice"]
-        if advice["kind"] == "load first":
-            state = {True: "already the case", False: "NOT the case", None: "order unknown"}[advice["satisfied"]]
-            print(f"          to keep all: load {advice['addon']} before {', '.join(advice['before'])} ({state})")
-        elif advice["kind"] == "replaces its dependency":
-            print(f"          {advice['addon']} depends on {', '.join(advice['dependency'])} and replaces it on purpose: "
-                  f"no order changes it, only {advice['addon']} itself")
-        else:
-            print(f"          no order keeps all ({', '.join(advice['addons'])} skip super): choose one, or a compatibility patch")
-    for item in result["files"]:
-        detail = (f"{item['property_count']} propert(y/ies)" if item["kind"] == "same property"
-                  else f"{len(item['files'])} files" if "files" in item else "whole file")
-        print(f"  file    {'NEW ' if item['new'] else ''}{item['path']} ({item['kind']}, {detail}): {', '.join(item['addons'])}"
-              + (f" -> {item['wins']} wins" if item["wins"] else ""))
-    print(f"\n{len(result['methods'])} method conflict(s), {len(result['files'])} file conflict(s). Details: {out}")
-
-
-def cmd_keep(args):
-    """Keeps an addon folder downloaded elsewhere (an old version fetched from the Workshop) as its snapshot."""
-    folder = Path(args.folder)
-    data = json.loads((folder / "ServerData.json").read_text(encoding="utf-8-sig"))
-    addon = sync.Addon(folder.name, str(folder), data)
-    if not addon.is_complete():
-        print(f"{addon.name} {addon.version}: incomplete download (missing manifest), not kept")
-        return 1
-    path = snapshot_path(addon.id, addon.version)
-    shutil.rmtree(path, ignore_errors=True)
-    extract_text_files(addon.path, path)
-    print(f"  kept    {addon.name} {addon.version} -> {path}")
+    print(f"\nDetails: {out}")
     return 0
 
 
@@ -937,10 +614,8 @@ def cmd_save(args):
                          for e in scope.values() if e["source"] != "missing"}
     if args.artifact_url:
         state["artifact_url"] = args.artifact_url
-    conflicts_file = WORK_DIR / "conflicts.json"
-    if conflicts_file.is_file():
-        conflicts = json.loads(conflicts_file.read_text(encoding="utf-8"))
-        state["known_conflicts"] = sorted(conflict_key(i) for i in conflicts["methods"] + conflicts["files"])
+    # Known conflicts are kept as the mod_conflicts output, in supervision/conflicts.txt
+    state.pop("known_conflicts", None)
     STATE_FILE.write_text(json.dumps(state, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"State saved: {len(state['versions'])} versions, {STATE_FILE}")
 
@@ -955,10 +630,6 @@ def main():
     after = sub.add_parser("after")
     after.add_argument("--output", help="report.json path (default: in the work folder)")
     after.set_defaults(func=cmd_after)
-    conflicts = sub.add_parser("conflicts")
-    conflicts.add_argument("--server-config", help="server mod list giving the load order (default: the global "
-                           "GDC_AR_Missions/_ServerConfigs/addons.json; a mission's server config for that mission)")
-    conflicts.set_defaults(func=cmd_conflicts)
     order = sub.add_parser("order")
     order.add_argument("files", nargs="*", help="server mod lists or server configs (default: the repo's _ServerConfigs lists)")
     order.add_argument("--apply", action="store_true", help="rewrite the repo's lists by the rule before checking them")
@@ -966,9 +637,6 @@ def main():
     candidate = sub.add_parser("candidate")
     candidate.add_argument("folder", help="downloaded folder of the candidate addon (its dependencies may sit next to it)")
     candidate.set_defaults(func=cmd_candidate)
-    keep = sub.add_parser("keep")
-    keep.add_argument("folder", help="downloaded addon folder (with ServerData.json and its .pak)")
-    keep.set_defaults(func=cmd_keep)
     save = sub.add_parser("save")
     save.add_argument("--artifact-url", help="URL of the published report page")
     save.set_defaults(func=cmd_save)
