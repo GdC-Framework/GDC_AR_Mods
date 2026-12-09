@@ -92,12 +92,12 @@ class GDC_MMCheckRule
 }
 
 //------------------------------------------------------------------------------------------------
-//! An addon GDC missions must not load (rule 2.4), with the reason; its knowledge base sheet: gdc-excluded-addons.
+//! An addon GDC missions should not load (rule 2.4), with the reason; its knowledge base sheet: gdc-excluded-addons.
 class GDC_MMCheckExcludedAddon
 {
 	string m_sGUID;
 	string m_sName;
-	string m_sOnlyWith;					//!< excluded only when the mission places an entity of this class; empty: always
+	string m_sOnlyWith;					//!< reported only when the mission places an entity of this class; empty: always
 	protected ref array<string> m_aReason;	//!< English, French; one sentence ending with a full stop
 
 	//------------------------------------------------------------------------------------------------
@@ -122,14 +122,16 @@ class GDC_MMCheckCatalog
 	protected static ref array<ref GDC_MMCheckExcludedAddon> s_aExcludedAddons;
 
 	//------------------------------------------------------------------------------------------------
-	//! \return addons GDC missions must not load (rule 2.4); keep the sheet gdc-excluded-addons in step. Empty for now:
-	//! add one with s_aExcludedAddons.Insert(new GDC_MMCheckExcludedAddon(guid, name, onlyWithClass, english, french))
+	//! \return addons GDC missions should not load (rule 2.4); keep the sheet gdc-excluded-addons in step
 	static array<ref GDC_MMCheckExcludedAddon> GetExcludedAddons()
 	{
 		if (s_aExcludedAddons)
 			return s_aExcludedAddons;
 
 		s_aExcludedAddons = {};
+		s_aExcludedAddons.Insert(new GDC_MMCheckExcludedAddon("69A510CE600D1126", "Anarchy Map Markers & Drawings", "PS_GameModeCoop",
+			"possible incompatibility with Reforger Lobby.",
+			"possible incompatibilité avec Reforger Lobby."));
 		return s_aExcludedAddons;
 	}
 
@@ -300,11 +302,11 @@ class GDC_MMCheckCatalog
 			"load the addon of the prefab and reopen the world, without saving it before; if the entity stays without prefab, restore its layer from git.",
 			"chargez l'addon du prefab et rouvrez le monde, sans l'enregistrer avant ; si l'entité reste sans prefab, restaurez son calque depuis git.");
 
-		rule = Declare("2.4", GDC_MMCheckOrigin.GDC, GDC_EMMCheckSeverity.ERROR, GDC_EMMCheckFamily.GDC);
-		rule.SetTitle("Excluded addon loaded", "Addon exclu chargé");
+		rule = Declare("2.4", GDC_MMCheckOrigin.GDC, GDC_EMMCheckSeverity.WARNING, GDC_EMMCheckFamily.GDC);
+		rule.SetTitle("Discouraged addon loaded", "Addon déconseillé chargé");
 		rule.SetDescription(
-			"No addon excluded from GDC missions is loaded.",
-			"Aucun addon exclu des missions GDC n'est chargé.");
+			"No addon discouraged in GDC missions is loaded.",
+			"Aucun addon déconseillé dans les missions GDC n'est chargé.");
 		rule.SetProblem(
 			"%1 is loaded: %2",
 			"%1 est chargé : %2");

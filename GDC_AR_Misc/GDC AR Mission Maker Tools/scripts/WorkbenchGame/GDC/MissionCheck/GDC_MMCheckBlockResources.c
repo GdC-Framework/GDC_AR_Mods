@@ -50,7 +50,7 @@ class GDC_MMCheckBlockResources : GDC_MMCheckBlock
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! 2.4: an excluded addon among the loaded ones; one excluded only with a class counts when the mission places one
+	//! 2.4: a discouraged addon among the loaded ones; one discouraged only with a class counts when the mission places one
 	protected void CheckExcludedAddons()
 	{
 		array<string> loaded = {};

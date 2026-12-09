@@ -59,7 +59,7 @@ The knowledge base explains the rules whose reason is not obvious: evidence, wor
 | 2.1 | Missing resource | Every resource a property of the mission points to exists in the loaded addons. | error | vanilla |
 | 2.2 | [MM library proxy used](../GDC_AR_MissionCheck_KB/gdc-mm-library-proxy.md) | No entity or property uses a Prefab Library item instead of its real prefab. | error | GDC |
 | 2.3 | Entity without its prefab | No AI group, character or vehicle is placed without its prefab. | error | vanilla |
-| 2.4 | [Excluded addon loaded](../GDC_AR_MissionCheck_KB/gdc-excluded-addons.md) | No addon excluded from GDC missions is loaded. | error | GDC |
+| 2.4 | [Discouraged addon loaded](../GDC_AR_MissionCheck_KB/gdc-excluded-addons.md) | No addon discouraged in GDC missions is loaded. | warning | GDC |
 
 ### 3. Players and slots
 

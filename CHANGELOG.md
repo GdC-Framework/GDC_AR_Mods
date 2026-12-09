@@ -57,7 +57,11 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
-### 1.7.0 - non publiée
+### 1.7.1 - 2026-12-09
+
+- CHANGED: license set to Arma Public License Share Alike (APL-SA).
+
+### 1.7.0 - 2026-12-09
 
 - REMOVED: the library's own recheck of TILW mission events at the game start (added in 1.5.1). TILW does it itself, provided the lobby is loaded before GDC AR Lib in the server mods (with Reforger Lobby: Reforger Lobby, then GDC RL Fixes, then GDC AR Lib).
 
@@ -157,8 +161,8 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 - FIXED: Check Mission rules 5.8 and 5.13 no longer report a flag read inverted ("NOT flag", Invert Term). Such a condition is true until the flag is set: a deliberate way to run an event from the start.
 - CHANGED: the mission skeleton targets the original Reforger Lobby and writes the GDC game mode settings: no hard freeze, no automatic switch from briefing to game, unclaimed slots kept, base game group menu kept, chat open. Check Mission (rule 4.3) reports a mission whose game mode differs.
 - FIXED: the Loadout Editor button now shows an icon (a suitcase) for every user. Its custom icon was not published, so the button only showed its name.
-- REMOVED: Check Mission rule 4.2 (TILW vehicle crew that never spawns): with GDC AR Lib 1.7.0 and GDC RL Fixes, TILW_VehicleCrewComponent works again under Reforger Lobby. Rule numbers are kept.
-- REMOVED: Check Mission no longer flags Anarchy Map Markers & Drawings (rule 2.4): GDC no longer uses it.
+- REMOVED: Check Mission rule 4.2 (TILW vehicle crew that never spawns): with GDC RL Fixes listed before GDC AR Lib, TILW_VehicleCrewComponent works again under Reforger Lobby. Rule numbers are kept.
+- CHANGED: Check Mission rule 2.4 is now a warning, "Discouraged addon loaded". It reports Anarchy Map Markers & Drawings in Reforger Lobby missions: possible incompatibility with Reforger Lobby.
 
 ### 1.0.0 - 2026-11-21
 

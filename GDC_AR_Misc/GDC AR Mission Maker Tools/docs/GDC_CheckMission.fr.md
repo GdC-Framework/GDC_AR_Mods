@@ -59,7 +59,7 @@ La base de connaissance explique les règles dont la raison n'est pas évidente 
 | 2.1 | Ressource introuvable | Chaque ressource visée par une propriété de la mission existe dans les addons chargés. | erreur | vanilla |
 | 2.2 | [Proxy de bibliothèque MM utilisé](../GDC_AR_MissionCheck_KB/gdc-mm-library-proxy.fr.md) | Aucune entité ni propriété n'utilise un élément de la Prefab Library au lieu de son vrai prefab. | erreur | GDC |
 | 2.3 | Entité sans son prefab | Aucun groupe d'IA, personnage ou véhicule n'est posé sans son prefab. | erreur | vanilla |
-| 2.4 | [Addon exclu chargé](../GDC_AR_MissionCheck_KB/gdc-excluded-addons.fr.md) | Aucun addon exclu des missions GDC n'est chargé. | erreur | GDC |
+| 2.4 | [Addon déconseillé chargé](../GDC_AR_MissionCheck_KB/gdc-excluded-addons.fr.md) | Aucun addon déconseillé dans les missions GDC n'est chargé. | avertissement | GDC |
 
 ### 3. Joueurs et slots
 
