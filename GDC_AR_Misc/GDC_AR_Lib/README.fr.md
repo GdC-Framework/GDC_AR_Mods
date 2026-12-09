@@ -52,7 +52,6 @@ Fréquences des radios courte et longue portée, définies par slot sur les grou
 ## Autres fonctionnalités
 
 - **Artillerie IA :** `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, tirs de mortier servi par des IA, déclenchés par un flag de mission TILW.
-- **TILW avec n'importe quel lobby :** TILW n'accède au lobby que s'il est compilé après Reforger Lobby Community, et jamais sous le Reforger Lobby d'origine. La bibliothèque lui donne à la place le mode de jeu de base : équipages de véhicules, générateurs au début de la partie, relance des conditions au début de la partie et remise à l'heure de départ marchent avec n'importe quel lobby. Les tickets du lobby restent indisponibles.
 - **`GDC_FollowNearestPlayerEntity` :** place une entité sur le joueur le plus proche d'une référence, à intervalle réglable.
 - **`GDC_ForceGroupActiveLODComponent` :** garde un groupe d'IA en simulation complète, quelle que soit la distance aux joueurs.
 - **GDC Import Loading Screens :** plugin du Resource Manager qui importe les écrans de chargement préparés dans `_Media` vers GDC Core.

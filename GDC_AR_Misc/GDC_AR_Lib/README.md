@@ -52,7 +52,6 @@ Short-range and long-range radio frequencies, set per slot on playable groups (`
 ## Other features
 
 - **AI artillery:** `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, mortar fire served by AI, triggered by a TILW mission flag.
-- **TILW with any lobby:** TILW only reaches the lobby when it is compiled after Reforger Lobby Community, and never under the original Reforger Lobby. The library gives it the base game mode instead, so vehicle crews, spawners at the game start, the game start recheck and the start time reset work with any lobby. Lobby tickets stay unavailable.
 - **`GDC_FollowNearestPlayerEntity`:** places an entity on the player closest to a reference, at an adjustable interval.
 - **`GDC_ForceGroupActiveLODComponent`:** keeps an AI group in full simulation, regardless of its distance from players.
 - **GDC Import Loading Screens:** Resource Manager plugin that imports the loading screens prepared in `_Media` into GDC Core.

@@ -4,7 +4,7 @@
 //! TILW features that wait for the game start (game mode state GAME), on their test world
 //! (worlds/tanin69/_Tests/GDC_Tilw_AutoTest.ent, Arland), with either lobby (run_mission_test.ps1 -Lobby).
 //! They depend on TILW_Lobby.GetOnGameStateChange(), whose lobby code is compiled out when TILW loads before the lobby
-//! and under the original Reforger Lobby: GDC AR Lib replaces it with a fallback on the base game mode (GDC_TILW_Lobby.c).
+//! and under the original Reforger Lobby unless GDC RL Fixes (which defines PS_LOBBY) is compiled before it.
 //! Before the game: the pregame crew is in its vehicle, the other crew, the spawned prefab and the game start event
 //! wait. The clock is then moved 3 h forward, as a long briefing would. At the game start: crew, prefab and event
 //! are there, and TILW has put the clock back to its starting time.

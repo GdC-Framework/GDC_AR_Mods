@@ -8,7 +8,7 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 
 ### Avant la bascule
 
-- Publier GDC Core 2.8.0, GDC AR Lib 1.7.0, GDC RL Fixes 1.0.0, GDC Mission Maker Tools 1.1.0 (ouvrir d'abord MM Tools dans le Workbench pour indexer `Configs/GDC MM/ServerMods.conf`, écrit à la main, et vérifier que `ServerTemplate.json` part dans le paquet : voir « Build des données » sous GDC Mission Maker Tools) et GDC Missions.
+- Publier GDC Core 2.8.0, GDC AR Lib 1.7.0, GDC RL Fixes 1.0.0, GDC Mission Maker Tools 1.1.0 (après publication, vérifier que `ServerTemplate.json` est dans le paquet : voir « Build des données » sous GDC Mission Maker Tools) et GDC Missions (d'abord trier les changements non commités de la copie de travail, et ne plus publier `.vscode/settings.json`).
 - Séance de test avec des joueurs sur le serveur de test :
   - bascule briefing → partie : pas de moment sans voix, pas de double voix ; CVON déplace chaque joueur de son salon TeamSpeak habituel vers le salon CVON ;
   - quelqu'un parle avec la touche de voix du jeu dans le lobby, les autres en TeamSpeak ouvert : gêne de la double voix ;
@@ -55,7 +55,7 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 
 | Mod | Origine relevée dans le code |
 |---|---|
-| TILW | `GDC_ArtilleryFireSupportComponent` (module d'artillerie IA) : déclenchement par flag de mission ; `GDC_TILW_Lobby` (repli de `TILW_Lobby` sur le mode de jeu de base) |
+| TILW | `GDC_ArtilleryFireSupportComponent` (module d'artillerie IA) : déclenchement par flag de mission |
 | Coalition VON | `GDC_SCR_GroupsManagerComponent_SlotRadios` (radios par slot) |
 
 ### Appui feu
@@ -104,8 +104,8 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
 
 Build de MM Tools en 1.9.0.42 (`mod_build` de gdc-enfusion-mcp, Workbench sans interface) : 33 fichiers, 4 erreurs.
 
-- **`Configs/GDC MM/ServerTemplate.json` n'est pas dans le paquet.** Erreur « Resource build failed. Resource file is not registered » : le fichier n'a pas de `.meta`. Le paquet construit ne contient que `MissionSkeleton.conf` et `ServerMods.conf` dans ce dossier. Or le plugin Server Config lit ce modèle (`GDC_MMServerModsConfig.m_sServerTemplate`) : une fois MM Tools publié, il ne le trouverait pas chez les autres MM. À corriger avant la publication de la 1.1.0 : ouvrir MM Tools dans le Workbench pour qu'il enregistre le fichier (création du `.meta`), le commiter, puis refaire un build pour vérifier.
-- **Trois références « Wrong GUID/name » dans `Configs/GDC MM/MissionSkeleton.conf`** : `{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et` (Reforger Lobby, aussi dans TILW), `{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et` (TILW) et `{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et` (Reforger Lobby). Les GUID sont justes : ces prefabs viennent de mods dont MM Tools ne dépend pas (son `.gproj` ne déclare que le jeu de base), ce qui est voulu, puisqu'il ne doit pas dépendre de RL. Elles ne se résolvent que dans un projet de mission qui charge ces mods. À décider : accepter ces erreurs au build (et les noter comme attendues), ou ne garder dans le squelette que les chemins et laisser le plugin les résoudre.
+- **`Configs/GDC MM/ServerTemplate.json` n'a pas de `.meta`.** Erreur « Resource build failed. Resource file is not registered » au build sans interface, qui ne met pas le fichier dans son paquet. Ouvrir MM Tools dans le Workbench ne l'enregistre pas (09/12/2026). Décision (09/12/2026) : publier la 1.1.0 sans `.meta`. D'autres mods publiés contiennent des `.json` sans GUID (Deko Hacking `Json/AudioConfig.json`, GDC Missions 1.22.2 `.vscode/settings.json`), et le plugin lit le modèle par son chemin. Après la publication et la synchro du Workbench, chercher `ServerTemplate.json` dans la copie téléchargée de MM Tools (`addon_search`). S'il manque : `wb_resource_register` (Workbench ouvert sur MM Tools), commiter le `.meta`, publier une 1.1.1.
+- **Trois références « Wrong GUID/name » dans `Configs/GDC MM/MissionSkeleton.conf`**, attendues (décision du 09/12/2026) : `{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et` (Reforger Lobby, aussi dans TILW), `{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et` (TILW) et `{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et` (Reforger Lobby). Les GUID sont justes : ces prefabs viennent de mods dont MM Tools ne dépend pas (son `.gproj` ne déclare que le jeu de base), ce qui est voulu, puisqu'il ne doit pas dépendre de RL. Elles ne se résolvent que dans un projet de mission qui charge ces mods.
 
 ### Bibliothèques MM (« Update MM Libraries »)
 

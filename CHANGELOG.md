@@ -8,7 +8,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663710CD8BEB01D4/changelog)
 
-### 2.8.0 - non publiée
+### 2.8.0 - 2026-12-09
 
 - ADDED: dead players hear the living around their spectator camera. Under Reforger Lobby a dead player keeps his corpse, and Coalition VON cut every voice of a dead listener: he heard nobody until the end of the game. Direct voice only, once the camera has left the body; no radios. Needs Coalition VON 3.2.6 or later.
 - FIXED: COALITION Squad Interface color teams work again under Reforger Lobby. The lobby's game mode skips CSI's player registration: no player had CSI data, and clicking a color did nothing. Every player is now registered when connecting, whatever the lobby.
@@ -59,8 +59,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 ### 1.7.0 - non publiée
 
-- FIXED: TILW features that wait for the lobby work again under Reforger Lobby: vehicle crews (TILW_VehicleCrewComponent), prefab spawners without pregame spawn at the game start, mission events are rechecked at the game start, and the clock goes back to the mission start time. TILW's lobby code was compiled out (original Reforger Lobby, or TILW loaded before Reforger Lobby Community); the library now gives TILW the base game mode instead, whatever the lobby. Lobby tickets stay unavailable.
-- REMOVED: the 1.5.1 game start recheck, now done by TILW itself.
+- REMOVED: the library's own recheck of TILW mission events at the game start (added in 1.5.1). TILW does it itself, provided the lobby is loaded before GDC AR Lib in the server mods (with Reforger Lobby: Reforger Lobby, then GDC RL Fixes, then GDC AR Lib).
 
 ### 1.6.0 - 2026-12-01
 
@@ -191,7 +190,9 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 ## GDC RL Fixes
 
-### 1.0.0 - non publiée
+[Historique sur le Workshop](https://reforger.armaplatform.com/workshop/67DDBE71BC69D657/changelog)
+
+### 1.0.0 - 2026-12-09
 
 - FIXED: opening a world in the World Editor with Reforger Lobby no longer stops on a NULL pointer for groups with "Set all characters playable" ticked, and their members show again in the editor (Reforger Lobby issue #78).
 - ADDED: TILW's Reforger Lobby features work with the original Reforger Lobby: respawn tickets, respawn of dead players, removal of open slots, lobby map markers per faction. List this addon with Reforger Lobby, before GDC AR Lib, in the server mods; otherwise the server log says that these TILW features are off.
