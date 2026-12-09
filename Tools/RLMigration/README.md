@@ -4,6 +4,8 @@ Note de référence : pourquoi GDC quitte Reforger Lobby Community (RLC, 0315131
 
 `migrate_missions.py` a écrit les réglages GDC du mode de jeu dans les 24 missions du dépôt et leur liste de mods (05/12/2026).
 
+Publiés le 09/12/2026 : GDC RL Fixes 1.0.0, GDC Core 2.8.0, GDC AR Lib 1.7.1 et GDC Mission Maker Tools 1.1.0.
+
 ## Pourquoi
 
 Community (Wayward_S0n) est figé depuis sa 1.8.23 du 29/08/2026, sans code publié : ses failles ne seront jamais corrigées. RL (Seskel) est actif, publie son code avec un peu de retard sur la branche `RamboKZ` de [JiraF4/PlayableSelector](https://github.com/JiraF4/PlayableSelector), et a corrigé ces failles, documentées dans son `PS_PlayableControllerComponent.c` (journal `[PS_AntiCheat]` des tentatives en plus). Les deux dépendent de PSCore.
@@ -26,7 +28,7 @@ Coalition Lobby a été écarté pour l'instant (01/12/2026) : il impose un autr
 
 - Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : ni GDC Core ni GDC AR Lib ne l'apportent. Il est listé dans la config serveur de chaque mission RL avec **PSCore, les deux avec une version fixée** (PSCore sort avec chaque version de RL), plus GDC RL Fixes sans version. Ordre : GDC Core → PSCore → RL → GDC RL Fixes → GDC AR Lib → GDC Equipment. La règle est dans `Configs/GDC MM/ServerMods.conf` (MM Tools), lue par le plugin Server Config et par `Tools/ModSync/mod_supervision.py`.
 - Montée de version de la paire : validée lors de la supervision des mods.
-- Pas de contournement de RL dans GDC RL Fixes (tanin69, 04/12/2026). On suit le fonctionnement de RL : un véhicule d'IA qui roule dès le début de la partie apparaît au passage en partie (repli TILW de GDC AR Lib 1.7.0) ; un véhicule qui doit rouler pendant le gel prend `m_bEnableMoveOnFreeze` ; caisses, objets et infanterie peuvent apparaître avant la partie.
+- Pas de contournement de RL dans GDC RL Fixes (tanin69, 04/12/2026). On suit le fonctionnement de RL : un véhicule d'IA qui roule dès le début de la partie apparaît au passage en partie (code lobby de TILW, compilé grâce à GDC RL Fixes) ; un véhicule qui doit rouler pendant le gel prend `m_bEnableMoveOnFreeze` ; caisses, objets et infanterie peuvent apparaître avant la partie.
 - Valeurs GDC écrites dans chaque mission plutôt que de remplacer le prefab de RL (tanin69, 05/12/2026). Le squelette de mission de MM Tools les écrit, la règle 4.3 de Check Mission les contrôle.
 
 | Réglage | Community | RL par défaut | Valeur GDC |
@@ -47,13 +49,13 @@ Coalition Lobby a été écarté pour l'instant (01/12/2026) : il impose un autr
   - Une dépendance non listée prend sa dernière version.
 - **Différences de RL.**
   - RL ne définit pas `PS_LOBBY` (Community le définit). Le code lobby de TILW (tickets, réapparition, places non prises, marqueurs) ne compile qu'avec GDC RL Fixes.
-  - `TILW_Lobby.GetGameMode` et `GetOnGameStateChange` sont remplacés par GDC AR Lib 1.7.0, quel que soit le lobby.
+  - GDC AR Lib ne corrige rien de TILW (décision du 09/12/2026 : ce n'est pas son rôle). Avec GDC RL Fixes listé avant la Lib, TILW fait seul tout ce qui attend le début de la partie : équipages, générateurs, relance des conditions, heure de départ. Si TILW est compilé avant GDC RL Fixes, son code lobby manque, et GDC RL Fixes l'écrit en erreur dans le log du serveur.
   - RL refuse le démarrage d'un moteur tant que le gel n'est pas fini, lobby et briefing compris (`OnBeforeEngineStart`), sauf `m_bEnableMoveOnFreeze`. Un véhicule d'IA apparu avant la partie ne peut pas partir et son équipage descend (Davay : 18 s).
 - **Défauts communs aux deux lobbies.**
   - `PS_GameModeCoop.OnPlayerConnected` n'appelle pas `super`, dans les deux lobbies. GDC Core 2.7.0 inscrit les joueurs dans CVON par `GetOnPlayerConnected()`.
   - `TILW_SetFactionTicketCount` perd le compteur d'une faction absente de *Faction Respawn Count* : *Edit Respawn Tickets* ne fait rien. Il faut déclarer chaque faction concernée (règle 4.12 de Check Mission). Pas signalé à Til (défaut mineur).
-- **Tests sous RL 1.6.121** (`Tools/MissionTests`, `-Lobby RL`) : `Voice` 13/13, `Support` 78/78, `Teleport`, `Tilw` 21/21 (avec GDC RL Fixes), Check Mission Tests 340/340.
-- **Mine sous Community** : *El Golpe Reforged* (ProjectMine3), avec sa config serveur (GDC Core, GDC RL-CVON, GDC AR Lib, ProjectMine3, OpsTrack, sans version), compile et démarre sur le serveur dédié local avec GDC Core 2.8.0 et GDC AR Lib 1.7.0, avec les mêmes erreurs qu'avec Core 2.6.0 et Lib 1.5.1 (05/12/2026, sans joueur).
+- **Tests sous RL 1.6.121** (`Tools/MissionTests`, `-Lobby RL`) : `Voice` 13/13, `Support` 78/78, `Teleport`, `Tilw` 21/21 (avec GDC RL Fixes, sans correctif de TILW dans la Lib, 09/12/2026), Check Mission Tests 330/330 (09/12/2026).
+- **Mine sous Community** : *El Golpe Reforged* (ProjectMine3), avec sa config serveur (GDC Core, GDC RL-CVON, GDC AR Lib, ProjectMine3, OpsTrack, sans version), compile et démarre sur le serveur dédié local avec GDC Core 2.8.0 et GDC AR Lib 1.7.0, avec les mêmes erreurs qu'avec Core 2.6.0 et Lib 1.5.1 (05/12/2026, sans joueur). C'était la 1.7.0 d'alors, avec un repli de `TILW_Lobby` retiré avant publication : essai non refait avec la Lib publiée. Sous Community, le pont GDC RL-CVON amène le lobby avant la Lib, donc avant TILW, ce qui suffit au code lobby de TILW (scénario Tilw 14/14 le 05/12/2026).
 
 ## Voix sous RL
 
