@@ -151,7 +151,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Page sur le Workshop](https://reforger.armaplatform.com/workshop/6AC540B09694CF5F-GDCMissionMakerTools)
 
-### 1.1.0 - à publier
+### 1.1.0 - 2026-12-09
 
 - ADDED: the MM Markers library includes the GDC AR Lib icon markers.
 - ADDED: Check Mission rule 4.11 (warning): under Reforger Lobby, a TILW spawner whose vehicle crew has waypoints spawns it before the game. Reforger Lobby refuses engines before the game: the crew gets out after about 20 s and never gets back in.
