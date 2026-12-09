@@ -9,6 +9,7 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 ### Avant la bascule
 
 - Publier GDC Missions (Core 2.8.0, Lib 1.7.1, RL Fixes 1.0.0 et MM Tools 1.1.0 publiés le 09/12/2026). D'abord trier les changements non commités de la copie de travail, et ne plus publier `.vscode/settings.json`.
+- Reforger Lobby 1.6.122 est sorti (vu le 09/12/2026) ; les configs serveur fixent la 1.6.121. Valider la paire RL et PSCore à la prochaine supervision des mods, puis relancer Server Config sur les missions.
 - Séance de test avec des joueurs sur le serveur de test :
   - bascule briefing → partie : pas de moment sans voix, pas de double voix ; CVON déplace chaque joueur de son salon TeamSpeak habituel vers le salon CVON ;
   - quelqu'un parle avec la touche de voix du jeu dans le lobby, les autres en TeamSpeak ouvert : gêne de la double voix ;
@@ -26,7 +27,7 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 
 ### Messages et documentation
 
-- Mine et Skip : leurs addons déclarent Community, ce qui empêche leurs missions de passer sous RL. Les republier sans cette dépendance, avec les réglages GDC du mode de jeu (dont `m_bDisableChat` à 0).
+- Mine et Skip : leurs addons déclarent Community, ce qui empêche leurs missions de passer sous RL. Les republier sans cette dépendance, avec les réglages GDC du mode de jeu (dont `m_bDisableChat` à 0). ProjectMine3 1.5.10 (09/12/2026) dépend toujours de Community.
 - Tous les Mission Makers :
   - cocher GDC RL Fixes avec RL dans « Open with Addons », jamais avec Community (deux lobbies : le jeu ne démarre pas) ;
   - écrire la config serveur avec Server Config (une mission sous Community est refusée : elle garde sa config) ;
