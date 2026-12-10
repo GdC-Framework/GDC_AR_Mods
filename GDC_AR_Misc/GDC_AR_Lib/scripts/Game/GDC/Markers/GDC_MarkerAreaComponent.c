@@ -76,7 +76,8 @@ class GDC_MarkerAreaComponent : ScriptComponent
 			LineDrawCommand outline = new LineDrawCommand();
 			outline.m_iColor = m_OutlineColor.PackToInt();
 			outline.m_fWidth = m_fOutlineWidth;
-			outline.m_bShouldEnclose = shape.IsClosed();
+			// A closed outline of 2 points (A-B-A) is not drawn by the engine: draw it as a line
+			outline.m_bShouldEnclose = shape.IsClosed() && m_aPoints.Count() >= 3;
 			outline.m_Vertices = m_aScreenVertices;
 			commands.Insert(outline);
 		}
