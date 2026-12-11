@@ -9,6 +9,7 @@ Le **GDC Loadout Editor** est un outil du World Editor qui permet de modifier le
 - sait répartir automatiquement une liste d'objets (chargeurs, grenades, soins…) dans l'équipement porté ;
 - affiche le poids total du loadout et le remplissage de chaque équipement ;
 - ajoute en un clic les chargeurs de rechange de chaque arme ;
+- liste, comme un arsenal, l'équipement des mods chargés qui convient à chaque slot du personnage (catalogue) ;
 - fonctionne avec les prefabs vanilla, RHS ou GDC, pourvu qu'ils soient dans un projet modifiable.
 
 L'outil est fourni par l'addon **GDC Mission Maker Tools**. Il n'ajoute rien au jeu : il modifie uniquement des prefabs dans le Workbench. Inutile d'ajouter cet addon en dépendance d'une mission : chargez-le pour éditer, en le cochant dans « Open With Addons » au lancement du Workbench.
@@ -168,7 +169,30 @@ Cliquez sur **Add Magazines**. Une boîte de dialogue demande le nombre de charg
 | **Handgun** | arme de poing (emplacement secondaire) | 2 |
 | **Others** | autres armes, lance-roquettes par exemple (roquettes) | 0 |
 
-La boîte garde les derniers nombres choisis jusqu'à la fermeture du Workbench. Cliquez sur **Add** : pour chaque arme, l'outil compte les chargeurs déjà dans l'inventaire qui vont dans l'arme, et ajoute ce qui manque, avec **le chargeur engagé dans l'arme**. Ils sont rangés comme avec **Distribute Items** (pochettes à chargeurs d'abord). Un nouveau clic n'ajoute rien tant que le compte est atteint. Une arme sans chargeur par défaut est signalée dans la console : ajoutez ses chargeurs à la main.
+La boîte garde les derniers nombres choisis jusqu'à la fermeture du Workbench. Cliquez sur **Add** : pour chaque arme, l'outil compte les chargeurs déjà dans l'inventaire qui vont dans l'arme, et ajoute ce qui manque, avec **le chargeur engagé dans l'arme**. Ils sont rangés comme avec **Distribute Items** (pochettes à chargeurs d'abord). Un nouveau clic n'ajoute rien tant que le compte est atteint. Une arme sans chargeur par défaut est signalée dans la console : choisissez ses chargeurs dans le catalogue (vue **MAGAZINES**).
+
+## Catalogue
+
+La section **Catalog** liste, comme un arsenal, les prefabs des mods chargés qui conviennent aux slots du personnage chargé :
+
+| Vue | Liste | Convient quand |
+|---|---|---|
+| **WORN** | les vêtements, pour chaque slot de tenue | même zone du corps que le slot (gilet pour `VEST`, casque pour `HAT`…) |
+| **WEAPONS** | les armes et grenades, pour chaque emplacement d'arme | même type d'emplacement (principal, secondaire, grenade) |
+| **EQUIPMENT** | les objets de chaque emplacement d'équipement | type d'objet accepté par l'emplacement (jumelles, montre) |
+| **MAGAZINES** | les chargeurs, pour chaque arme du panneau | même puits de chargeur que l'arme ; celui engagé dans l'arme est marqué `loaded in the weapon` |
+| **ITEMS** | tous les autres objets (soins, radios, outils…) | toujours |
+
+1. Choisissez la vue dans **Catalog View**, et tapez si besoin des mots dans **Catalog Filter** (par exemple `alice`, `m16 tracer`) : seuls les prefabs dont le chemin contient tous les mots sont listés.
+2. Cliquez sur **Search Catalog**. La première recherche parcourt les mods (de quelques secondes à une minute avec de gros mods), puis ce parcours est gardé jusqu'à la fermeture du Workbench. Les résultats indiquent le slot, le prefab et son poids ; le prefab actuel d'un slot est marqué `current`. 150 résultats au plus sont listés : la console donne le total, ajoutez des mots au filtre pour le réduire.
+3. Cochez **Use** sur les résultats voulus (un `✔` apparaît dans le titre), et réglez **Count** pour les chargeurs et les objets.
+4. Cliquez sur **Use Picked** :
+   - les vêtements, armes et équipements remplacent celui de leur slot. Quand un vêtement est remplacé, les objets qu'il contenait sont rangés dans le nouveau, comme avec **Refresh Containers** suivi de **Distribute Items** ;
+   - les chargeurs et objets sont ajoutés à l'inventaire, comme avec **Distribute Items**.
+
+Vérifiez le résultat, puis cliquez sur **Apply**.
+
+**Catalog Folders** fixe les dossiers parcourus dans chaque mod (par défaut `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Cochez **Catalog Rescan** pour parcourir à nouveau les mods à la prochaine recherche, après avoir chargé un mod ou créé des prefabs. Les prefabs de base (`..._base`) et les personnages ne sont pas listés.
 
 ## Boutons
 
@@ -181,6 +205,8 @@ La boîte garde les derniers nombres choisis jusqu'à la fermeture du Workbench.
 | **Fix Overflow** | Déplace les objets des rangements au-delà de leurs limites vers ceux qui ont de la place ; ceux qui ne tiennent nulle part vont dans **Items To Distribute**. |
 | **Add Magazines** | Demande le nombre de chargeurs de rechange voulu pour chaque arme, puis ajoute ceux qui manquent. |
 | **Apply** | Applique les modifications au prefab, puis propose de sauvegarder le monde. |
+| **Search Catalog** | Liste les prefabs qui conviennent au personnage pour la vue choisie. |
+| **Use Picked** | Met sur le loadout les résultats cochés du catalogue. |
 
 ## Sécurités
 

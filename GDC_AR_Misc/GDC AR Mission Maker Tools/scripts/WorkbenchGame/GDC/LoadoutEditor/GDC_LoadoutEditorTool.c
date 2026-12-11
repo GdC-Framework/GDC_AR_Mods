@@ -35,6 +35,24 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	//! Counts asked by 'Add Magazines', kept for the next click during the Workbench session.
 	protected ref GDC_LoadoutMagazinesDialog m_MagazinesDialog;
 
+	[Attribute(defvalue: "0", uiwidget: UIWidgets.ComboBox, desc: "What 'Search Catalog' lists: gear fitting the worn slots, weapon slots or equipment slots of the character, magazines fitting its weapons, or any other item.", enums: ParamEnumArray.FromEnum(GDC_ELoadoutCatalogView), category: "Catalog")]
+	protected GDC_ELoadoutCatalogView m_eCatalogView;
+
+	[Attribute(desc: "Words the prefab path must contain, separated by spaces (e.g. 'alice', 'm16 tracer'). Empty lists everything that fits.", category: "Catalog")]
+	protected string m_sCatalogFilter;
+
+	[Attribute(defvalue: "Prefabs/Characters,Prefabs/Weapons,Prefabs/Items", desc: "Folders scanned in every loaded addon, comma-separated", category: "Catalog")]
+	protected string m_sCatalogFolders;
+
+	[Attribute(defvalue: "0", desc: "Scan the addons again at the next search, for prefabs created or addons loaded since the last scan (the scan is kept for the Workbench session)", category: "Catalog")]
+	protected bool m_bCatalogRescan;
+
+	[Attribute(desc: "Results of 'Search Catalog'. Tick 'Use' on the ones wanted, then press 'Use Picked'.", category: "Catalog")]
+	protected ref array<ref GDC_LoadoutCatalogPick> m_aCatalog;
+
+	//! Most catalog results shown in the panel; how many fit in all is printed
+	protected static const int CATALOG_LIMIT = 150;
+
 	//! Inventory entries left empty are removed (only those defined in the edited prefab itself; inherited ones are emptied).
 	protected static const bool REMOVE_EMPTY_ENTRIES = true;
 
@@ -61,6 +79,12 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	protected ref array<string> m_aWeaponLabels = {};
 	protected ref array<string> m_aGadgetKeys = {};
 	protected ref array<ref GDC_LoadoutContainer> m_aContainerBindings = {};
+
+	// Hidden state of the catalog results, by position: view, slot (worn slot name, weapon slot key, equipment slot name), title parts.
+	protected ref array<int> m_aCatalogViews = {};
+	protected ref array<string> m_aCatalogTargets = {};
+	protected ref array<string> m_aCatalogLabels = {};
+	protected ref array<string> m_aCatalogDetails = {};
 
 	//! Weight limit of the loaded character's inventory, 0 when none.
 	protected float m_fMaxWeight;
@@ -323,7 +347,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			ResourceName magazine = FindMagazineFor(weapon.m_Prefab);
 			if (magazine.IsEmpty())
 			{
-				report.Insert(string.Format("%1 has no default magazine: add its magazines by hand.", weaponName));
+				report.Insert(string.Format("%1 has no default magazine: pick one with the Catalog (view MAGAZINES).", weaponName));
 				continue;
 			}
 
@@ -349,10 +373,23 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			PrintWarnings("magazines added. Review the containers, then press 'Apply'.");
 	}
 
-	//! The magazine the weapon is loaded with.
+	//! The magazine the weapon is loaded with; otherwise the first fitting magazine of the catalog, when it was scanned.
 	protected ResourceName FindMagazineFor(ResourceName weapon)
 	{
-		return GDC_LoadoutAnalysis.ReadDefaultMagazine(weapon);
+		ResourceName magazine = GDC_LoadoutAnalysis.ReadDefaultMagazine(weapon);
+		if (!magazine.IsEmpty())
+			return magazine;
+
+		GDC_LoadoutCatalog catalog = GDC_LoadoutCatalog.GetBuilt();
+		if (!catalog)
+			return ResourceName.Empty;
+
+		array<GDC_LoadoutCatalogEntry> magazines = {};
+		catalog.FindMagazines(weapon, new array<string>(), magazines);
+		if (magazines.IsEmpty())
+			return ResourceName.Empty;
+
+		return magazines[0].m_Prefab;
 	}
 
 	//! Writes the panel changes into the loaded prefab file.
@@ -403,6 +440,240 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		// the tool only changes the prefab in memory: the file is written by the Workbench save
 		if (m_bPrefabModified)
 			OfferSave();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	// Catalog
+	//------------------------------------------------------------------------------------------------
+
+	//! Lists the prefabs of the loaded addons fitting the slots of the character, for the view chosen.
+	//! The addons are scanned once per Workbench session (a few seconds to a minute with large mods).
+	[ButtonAttribute("Search Catalog")]
+	protected void SearchCatalog()
+	{
+		if (!PreparePanel())
+			return;
+
+		string folders = m_sCatalogFolders;
+		if (folders.Trim().IsEmpty())
+			folders = GDC_LoadoutCatalog.DEFAULT_FOLDERS;
+
+		GDC_LoadoutCatalog catalog = GDC_LoadoutCatalog.GetBuilt();
+		bool scan = m_bCatalogRescan || !catalog || catalog.GetFolders() != folders;
+		if (scan)
+		{
+			m_Progress = new WBProgressDialog("GDC Loadout Editor", Workbench.GetModule(WorldEditor));
+			m_Progress.SetMainTitle("Scanning the addons for the catalog");
+			m_Progress.SetActionTitle("Searching prefabs");
+			catalog = GDC_LoadoutCatalog.Get(folders, true, m_Progress);
+			m_Progress = null;
+			m_bCatalogRescan = false;
+			Print(string.Format("[GDC LoadoutEditor] catalog: %1 prefabs scanned in %2, %3 can be carried by a character.", catalog.m_iScanned, folders, catalog.m_aEntries.Count()));
+		}
+
+		array<ref GDC_LoadoutCatalogMatch> matches = {};
+		int total;
+		catalog.Match(m_eCatalogView, m_Prefab, m_aWorn, m_aWeapons, m_aGadgets, m_sCatalogFilter, CATALOG_LIMIT, matches, total);
+
+		if (!m_aCatalog)
+			m_aCatalog = {};
+
+		m_aCatalog.Clear();
+		m_aCatalogViews.Clear();
+		m_aCatalogTargets.Clear();
+		m_aCatalogLabels.Clear();
+		m_aCatalogDetails.Clear();
+		foreach (GDC_LoadoutCatalogMatch match : matches)
+		{
+			m_aCatalog.Insert(GDC_LoadoutCatalogPick.Create(match.m_sSlotLabel, match.m_Prefab, match.m_sDetails));
+			m_aCatalogViews.Insert(match.m_eView);
+			m_aCatalogTargets.Insert(match.m_sTarget);
+			m_aCatalogLabels.Insert(match.m_sSlotLabel);
+			m_aCatalogDetails.Insert(match.m_sDetails);
+		}
+
+		UpdatePropertyPanel();
+
+		string view = typename.EnumToString(GDC_ELoadoutCatalogView, m_eCatalogView);
+		if (total == 0)
+			Print(string.Format("[GDC LoadoutEditor] catalog %1: nothing fits this character with the filter '%2'.", view, m_sCatalogFilter), LogLevel.WARNING);
+		else if (total > matches.Count())
+			Print(string.Format("[GDC LoadoutEditor] catalog %1: %2 prefabs fit, the first %3 are listed. Add words to 'Catalog Filter' to narrow the list.", view, total, matches.Count()), LogLevel.WARNING);
+		else
+			Print(string.Format("[GDC LoadoutEditor] catalog %1: %2 prefabs fit. Tick 'Use' on the ones wanted, then press 'Use Picked'.", view, total));
+	}
+
+	//! Puts the ticked catalog results on the loadout: worn gear, weapons and equipment replace the one of their slot,
+	//! magazines and items are added to the inventory like 'Distribute Items'. Items carried by replaced gear move to the new gear.
+	[ButtonAttribute("Use Picked")]
+	protected void UsePicked()
+	{
+		if (!PreparePanel())
+			return;
+
+		if (!RestoreCatalog())
+		{
+			Print("[GDC LoadoutEditor] the catalog results no longer match the last search (entries added or removed). Press 'Search Catalog' again.", LogLevel.ERROR);
+			return;
+		}
+
+		array<ref GDC_LoadoutItem> toPlace = {};
+		array<string> report = {};
+		bool wornChanged;
+		int used;
+		foreach (int index, GDC_LoadoutCatalogPick pick : m_aCatalog)
+		{
+			if (!pick.m_bUse || pick.m_Prefab.IsEmpty())
+				continue;
+
+			pick.m_bUse = false;
+			used++;
+			string target = m_aCatalogTargets[index];
+			string prefabName = GDC_LoadoutUtils.ShortName(pick.m_Prefab);
+			switch (m_aCatalogViews[index])
+			{
+				case GDC_ELoadoutCatalogView.WORN:
+				{
+					GDC_LoadoutWornSlot wornSlot = FindWornSlot(target);
+					if (!wornSlot)
+					{
+						report.Insert(string.Format("%1: worn slot '%2' not found, press 'Search Catalog' again.", prefabName, target));
+						break;
+					}
+
+					if (wornSlot.m_Prefab != pick.m_Prefab)
+					{
+						wornSlot.m_Prefab = pick.m_Prefab;
+						wornChanged = true;
+					}
+
+					report.Insert(string.Format("%1 worn in %2.", prefabName, target));
+					break;
+				}
+
+				case GDC_ELoadoutCatalogView.WEAPONS:
+				{
+					GDC_LoadoutWeaponSlot weaponSlot = FindWeaponSlot(target);
+					if (!weaponSlot)
+					{
+						report.Insert(string.Format("%1: weapon slot not found, press 'Search Catalog' again.", prefabName));
+						break;
+					}
+
+					weaponSlot.m_Prefab = pick.m_Prefab;
+					report.Insert(string.Format("%1 in %2.", prefabName, GDC_LoadoutAnalysis.BaseLabel(weaponSlot.m_sLabel)));
+					break;
+				}
+
+				case GDC_ELoadoutCatalogView.EQUIPMENT:
+				{
+					GDC_LoadoutGadgetSlot gadgetSlot = FindGadgetSlot(target);
+					if (!gadgetSlot)
+					{
+						report.Insert(string.Format("%1: equipment slot '%2' not found, press 'Search Catalog' again.", prefabName, target));
+						break;
+					}
+
+					gadgetSlot.m_Prefab = pick.m_Prefab;
+					report.Insert(string.Format("%1 in %2.", prefabName, target));
+					break;
+				}
+
+				default:
+				{
+					int count = Math.Max(pick.m_iCount, 1);
+					toPlace.Insert(GDC_LoadoutItem.Create(pick.m_Prefab, count));
+					report.Insert(string.Format("%1 x %2 added to the inventory.", count, prefabName));
+					break;
+				}
+			}
+		}
+
+		if (used == 0)
+		{
+			Print("[GDC LoadoutEditor] tick 'Use' on the catalog results to put on the loadout first.", LogLevel.WARNING);
+			return;
+		}
+
+		if (wornChanged)
+		{
+			// as 'Refresh Containers', then the items of the replaced gear are placed in the new one
+			GDC_LoadoutStorageTree.CollectNodes(m_aWorn, m_aNodes);
+			if (m_aMissingPrefabs.IsEmpty())
+			{
+				GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes, toPlace, report);
+			}
+			else
+			{
+				GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes);
+				report.Insert("some prefabs of this loadout cannot be loaded (missing addon), so the items of the replaced gear were not moved.");
+			}
+		}
+
+		if (!toPlace.IsEmpty())
+			GDC_LoadoutStorageTree.Distribute(toPlace, m_aContainers, m_aNodes, m_sDistributionOrder, new GDC_LoadoutItemCache(), report);
+
+		UpdateLabels();
+		StoreBindings();
+		UpdatePropertyPanel();
+
+		foreach (string line : report)
+		{
+			Print("[GDC LoadoutEditor] " + line);
+		}
+
+		PrintWarnings("catalog picks used. Review the loadout, then press 'Apply'.");
+	}
+
+	//! Restores the hidden fields of the catalog results; false when entries were added or removed since the search.
+	protected bool RestoreCatalog()
+	{
+		if (!m_aCatalog || m_aCatalog.Count() != m_aCatalogTargets.Count())
+			return false;
+
+		foreach (int index, GDC_LoadoutCatalogPick pick : m_aCatalog)
+		{
+			if (!pick)
+				return false;
+
+			pick.m_sLabel = m_aCatalogLabels[index];
+			pick.m_sDetails = m_aCatalogDetails[index];
+		}
+
+		return true;
+	}
+
+	protected GDC_LoadoutWornSlot FindWornSlot(string slotName)
+	{
+		foreach (GDC_LoadoutWornSlot slot : m_aWorn)
+		{
+			if (slot && slot.m_sSlotName == slotName)
+				return slot;
+		}
+
+		return null;
+	}
+
+	protected GDC_LoadoutWeaponSlot FindWeaponSlot(string key)
+	{
+		foreach (GDC_LoadoutWeaponSlot slot : m_aWeapons)
+		{
+			if (slot && slot.m_sKey == key)
+				return slot;
+		}
+
+		return null;
+	}
+
+	protected GDC_LoadoutGadgetSlot FindGadgetSlot(string slotName)
+	{
+		foreach (GDC_LoadoutGadgetSlot slot : m_aGadgets)
+		{
+			if (slot && slot.m_sSlotName == slotName)
+				return slot;
+		}
+
+		return null;
 	}
 
 	protected void OfferSave()

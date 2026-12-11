@@ -9,6 +9,7 @@ The **GDC Loadout Editor** is a World Editor tool to edit the loadout of a chara
 - can automatically distribute a list of items (magazines, grenades, medical supplies...) into the worn gear;
 - shows the total weight of the loadout and how full each piece of gear is;
 - adds the spare magazines of each weapon in one click;
+- lists, like an arsenal, the gear of the loaded mods that fits each slot of the character (catalog);
 - works with vanilla, RHS or GDC prefabs, as long as they are in an editable project.
 
 The tool is provided by the **GDC Mission Maker Tools** addon. It adds nothing to the game: it only edits prefabs in the Workbench. There is no need to add this addon as a dependency of a mission: load it to edit, by ticking it in "Open With Addons" when starting the Workbench.
@@ -168,7 +169,30 @@ Click **Add Magazines**. A dialog asks how many spare magazines each weapon shou
 | **Handgun** | handgun (secondary slot) | 2 |
 | **Others** | other weapons, launchers for example (rockets) | 0 |
 
-The dialog keeps the last counts until Workbench is closed. Click **Add**: for each weapon, the tool counts the magazines already in the inventory that fit it, and adds what is missing, with **the magazine the weapon is loaded with**. They are placed like **Distribute Items** (magazine pouches first). Clicking again adds nothing as long as the count is reached. A weapon without a default magazine is reported in the console: add its magazines by hand.
+The dialog keeps the last counts until Workbench is closed. Click **Add**: for each weapon, the tool counts the magazines already in the inventory that fit it, and adds what is missing, with **the magazine the weapon is loaded with**. They are placed like **Distribute Items** (magazine pouches first). Clicking again adds nothing as long as the count is reached. A weapon without a default magazine is reported in the console: pick its magazines with the catalog (**MAGAZINES** view).
+
+## Catalog
+
+The **Catalog** section lists, like an arsenal, the prefabs of the loaded mods that fit the slots of the loaded character:
+
+| View | Lists | Fits when |
+|---|---|---|
+| **WORN** | clothing, for each worn slot | same body area as the slot (vest for `VEST`, helmet for `HAT`...) |
+| **WEAPONS** | weapons and throwables, for each weapon slot | same slot type (primary, secondary, grenade) |
+| **EQUIPMENT** | items for each equipment slot | item type accepted by the slot (binoculars, watch) |
+| **MAGAZINES** | magazines, for each weapon of the panel | same magazine well as the weapon; the one loaded in the weapon is marked `loaded in the weapon` |
+| **ITEMS** | every other item (medical supplies, radios, tools...) | always |
+
+1. Choose the **Catalog View**, and if needed type words in **Catalog Filter** (for example `alice`, `m16 tracer`): only prefabs whose path contains every word are listed.
+2. Click **Search Catalog**. The first search scans the mods (from a few seconds to a minute with large mods), then the scan is kept until the Workbench is closed. Results show the slot, the prefab and its weight; the current prefab of a slot is marked `current`. At most 150 results are listed: the console gives the total, add words to the filter to narrow it.
+3. Tick **Use** on the wanted results (a `✔` appears in the title), and set **Count** for magazines and items.
+4. Click **Use Picked**:
+   - clothing, weapons and equipment replace the current one of their slot. When a clothing item is replaced, the items it carried are placed in the new gear, as with **Refresh Containers** followed by **Distribute Items**;
+   - magazines and items are added to the inventory, like **Distribute Items**.
+
+Check the result, then click **Apply**.
+
+**Catalog Folders** sets the folders scanned in each mod (default `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Tick **Catalog Rescan** to scan again at the next search, after loading a mod or creating prefabs. Base prefabs (`..._base`) and characters are not listed.
 
 ## Buttons
 
@@ -181,6 +205,8 @@ The dialog keeps the last counts until Workbench is closed. Click **Add**: for e
 | **Fix Overflow** | Moves the items of the storages over their limits to storages with room; those that fit nowhere go to **Items To Distribute**. |
 | **Add Magazines** | Asks how many spare magazines each weapon should have, then adds the missing ones. |
 | **Apply** | Applies the changes to the prefab, then offers to save the world. |
+| **Search Catalog** | Lists the prefabs fitting the character for the chosen view. |
+| **Use Picked** | Puts the ticked catalog results on the loadout. |
 
 ## Safeguards
 

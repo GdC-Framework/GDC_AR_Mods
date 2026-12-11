@@ -313,6 +313,25 @@ class GDC_LoadoutAnalysis
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! \return class of the MagazineWell of a magazine, or of the first muzzle of a weapon; empty if none
+	static string ReadMagazineWell(ResourceName prefab)
+	{
+		if (prefab.IsEmpty())
+			return string.Empty;
+
+		return GetWell(prefab, new map<string, string>());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return whether the magazine fits the weapon: its MagazineWell inherits the one of the weapon's first muzzle
+	static bool MagazineFits(ResourceName magazine, ResourceName weapon)
+	{
+		typename weaponWell = ReadMagazineWell(weapon).ToType();
+		typename magazineWell = ReadMagazineWell(magazine).ToType();
+		return weaponWell && magazineWell && magazineWell.IsInherited(weaponWell);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! \return the magazine a weapon is loaded with (MagazineTemplate of its first muzzle), empty if none
 	static ResourceName ReadDefaultMagazine(ResourceName weapon)
 	{
@@ -371,7 +390,7 @@ class GDC_LoadoutAnalysis
 
 	//------------------------------------------------------------------------------------------------
 	//! \return the label without what Check appended ("Weapon slot 0 (primary)")
-	protected static string BaseLabel(string label)
+	static string BaseLabel(string label)
 	{
 		int separator = label.IndexOf(GDC_LoadoutUtils.SEPARATOR);
 		if (separator < 0)

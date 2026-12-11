@@ -10,6 +10,9 @@ class GDC_LoadoutUtils
 	static const string ICON_WARNING = "⚠";
 	static const string ICON_AUTOMATIC = "🟡";
 
+	//! Catalog results ticked for 'Use Picked'
+	static const string ICON_PICKED = "✔";
+
 	//! Dialog icons, shown at the start of the text: Workbench dialogs have no icon option.
 	static const string DIALOG_WARNING = "⚠️";
 	static const string DIALOG_INFORMATION = "ℹ️";
@@ -513,6 +516,64 @@ class GDC_LoadoutFillBar
 		GDC_LoadoutFillBar bar = new GDC_LoadoutFillBar();
 		bar.m_sText = text;
 		return bar;
+	}
+}
+
+//! Title "✔ SLOT  ·  prefab file name  ·  details" for catalog results, the mark showing the picked ones.
+class GDC_LoadoutCatalogTitle : BaseContainerCustomTitle
+{
+	override bool _WB_GetCustomTitle(BaseContainer source, out string title)
+	{
+		string label;
+		source.Get("m_sLabel", label);
+
+		ResourceName prefab;
+		source.Get("m_Prefab", prefab);
+
+		string details;
+		source.Get("m_sDetails", details);
+
+		bool use;
+		source.Get("m_bUse", use);
+
+		title = GDC_LoadoutUtils.Upper(label) + GDC_LoadoutUtils.SEPARATOR + GDC_LoadoutUtils.ShortName(prefab);
+		if (!details.IsEmpty())
+			title += GDC_LoadoutUtils.SEPARATOR + details;
+
+		if (use)
+			title = GDC_LoadoutUtils.ICON_PICKED + " " + title;
+
+		return true;
+	}
+}
+
+//! A catalog result: tick 'Use' then press 'Use Picked' to put the prefab on the loadout.
+[BaseContainerProps(), GDC_LoadoutCatalogTitle()]
+class GDC_LoadoutCatalogPick
+{
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sLabel;
+
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sDetails;
+
+	[Attribute(defvalue: "0", desc: "Put this prefab on the loadout at the next 'Use Picked'. Worn gear, weapons and equipment replace the current one of their slot; magazines and items are added to the inventory.")]
+	bool m_bUse;
+
+	[Attribute(defvalue: "1", desc: "Copies added to the inventory (magazines and items only)", params: "1 inf 1")]
+	int m_iCount;
+
+	[Attribute(desc: "Prefab found by the catalog", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "et")]
+	ResourceName m_Prefab;
+
+	static GDC_LoadoutCatalogPick Create(string label, ResourceName prefab, string details)
+	{
+		GDC_LoadoutCatalogPick pick = new GDC_LoadoutCatalogPick();
+		pick.m_sLabel = label;
+		pick.m_Prefab = prefab;
+		pick.m_sDetails = details;
+		pick.m_iCount = 1;
+		return pick;
 	}
 }
 
