@@ -86,6 +86,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	protected ref array<string> m_aCatalogTargets = {};
 	protected ref array<string> m_aCatalogLabels = {};
 	protected ref array<string> m_aCatalogDetails = {};
+	protected ref array<ResourceName> m_aCatalogPrefabs = {};
 
 	//! Weight limit of the loaded character's inventory, 0 when none.
 	protected float m_fMaxWeight;
@@ -374,23 +375,10 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			PrintWarnings("magazines added. Review the containers, then press 'Apply'.");
 	}
 
-	//! The magazine the weapon is loaded with; otherwise the first fitting magazine of the catalog, when it was scanned.
+	//! The magazine the weapon is loaded with.
 	protected ResourceName FindMagazineFor(ResourceName weapon)
 	{
-		ResourceName magazine = GDC_LoadoutAnalysis.ReadDefaultMagazine(weapon);
-		if (!magazine.IsEmpty())
-			return magazine;
-
-		GDC_LoadoutCatalog catalog = GDC_LoadoutCatalog.GetBuilt();
-		if (!catalog)
-			return ResourceName.Empty;
-
-		array<GDC_LoadoutCatalogEntry> magazines = {};
-		catalog.FindMagazines(weapon, new array<string>(), magazines);
-		if (magazines.IsEmpty())
-			return ResourceName.Empty;
-
-		return magazines[0].m_Prefab;
+		return GDC_LoadoutAnalysis.ReadDefaultMagazine(weapon);
 	}
 
 	//! Writes the panel changes into the loaded prefab file.
@@ -484,6 +472,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		m_aCatalogTargets.Clear();
 		m_aCatalogLabels.Clear();
 		m_aCatalogDetails.Clear();
+		m_aCatalogPrefabs.Clear();
 		foreach (GDC_LoadoutCatalogMatch match : matches)
 		{
 			m_aCatalog.Insert(GDC_LoadoutCatalogPick.Create(match.m_sSlotLabel, match.m_Prefab, match.m_sDetails));
@@ -491,6 +480,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			m_aCatalogTargets.Insert(match.m_sTarget);
 			m_aCatalogLabels.Insert(match.m_sSlotLabel);
 			m_aCatalogDetails.Insert(match.m_sDetails);
+			m_aCatalogPrefabs.Insert(match.m_Prefab);
 		}
 
 		UpdatePropertyPanel();
@@ -514,7 +504,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 
 		if (!RestoreCatalog())
 		{
-			Print("[GDC LoadoutEditor] the catalog results no longer match the last search (entries added or removed). Press 'Search Catalog' again.", LogLevel.ERROR);
+			Print("[GDC LoadoutEditor] the catalog results no longer match the last search (entries added, removed or changed). Press 'Search Catalog' again.", LogLevel.ERROR);
 			return;
 		}
 
@@ -561,8 +551,19 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 						break;
 					}
 
+					// the magazines of the previous weapon stay in the inventory: say so when the new one does not take them
+					ResourceName previous = weaponSlot.m_Prefab;
+					int previousMagazines = GDC_LoadoutAnalysis.CountSpareMagazines(weaponSlot, m_aContainers, new map<string, string>());
 					weaponSlot.m_Prefab = pick.m_Prefab;
 					report.Insert(string.Format("%1 in %2.", prefabName, GDC_LoadoutAnalysis.BaseLabel(weaponSlot.m_sLabel)));
+					int keptMagazines = GDC_LoadoutAnalysis.CountSpareMagazines(weaponSlot, m_aContainers, new map<string, string>());
+					// -1 when the new weapon takes no magazine: none of them fits
+					int notFitting = previousMagazines;
+					if (keptMagazines > 0)
+						notFitting -= keptMagazines;
+
+					if (previousMagazines > 0 && notFitting > 0)
+						report.Insert(string.Format("%1 spare magazines of %2 stay in the inventory and do not fit %3: remove them if they are no longer needed.", notFitting, GDC_LoadoutUtils.ShortName(previous), prefabName));
 					break;
 				}
 
@@ -626,15 +627,17 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		PrintWarnings("catalog picks used. Review the loadout, then press 'Apply'.");
 	}
 
-	//! Restores the hidden fields of the catalog results; false when entries were added or removed since the search.
+	//! Restores the hidden fields of the catalog results; false when entries were added, removed or changed since the
+	//! search. Results are matched by position, so each one must still hold the prefab found at that position: a result
+	//! removed then another added would otherwise apply to the wrong slot.
 	protected bool RestoreCatalog()
 	{
-		if (!m_aCatalog || m_aCatalog.Count() != m_aCatalogTargets.Count())
+		if (!m_aCatalog || m_aCatalog.Count() != m_aCatalogTargets.Count() || m_aCatalog.Count() != m_aCatalogPrefabs.Count())
 			return false;
 
 		foreach (int index, GDC_LoadoutCatalogPick pick : m_aCatalog)
 		{
-			if (!pick)
+			if (!pick || pick.m_Prefab != m_aCatalogPrefabs[index])
 				return false;
 
 			pick.m_sLabel = m_aCatalogLabels[index];

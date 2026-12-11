@@ -192,7 +192,7 @@ The **Catalog** section lists, like an arsenal, the prefabs of the loaded mods t
 
 Check the result, then click **Apply**.
 
-**Catalog Folders** sets the folders scanned in each mod (default `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Tick **Catalog Rescan** to scan again at the next search, after loading a mod or creating prefabs. Base prefabs (`..._base`) and characters are not listed.
+**Catalog Folders** sets the folders scanned in each mod (default `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Tick **Catalog Rescan** to scan again at the next search, after loading a mod or creating prefabs. Characters are not listed, nor base and preview prefabs, recognised by their file name only (ending in `_base`, or containing `preview`): a base prefab named otherwise is listed. When **Use Picked** replaces a weapon, the magazines of the previous one stay in the inventory: the console lists those that do not fit the new weapon.
 
 ## Buttons
 

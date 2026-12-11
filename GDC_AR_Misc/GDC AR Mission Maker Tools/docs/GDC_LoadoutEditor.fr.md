@@ -192,7 +192,7 @@ La section **Catalog** liste, comme un arsenal, les prefabs des mods chargés qu
 
 Vérifiez le résultat, puis cliquez sur **Apply**.
 
-**Catalog Folders** fixe les dossiers parcourus dans chaque mod (par défaut `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Cochez **Catalog Rescan** pour parcourir à nouveau les mods à la prochaine recherche, après avoir chargé un mod ou créé des prefabs. Les prefabs de base (`..._base`) et les personnages ne sont pas listés.
+**Catalog Folders** fixe les dossiers parcourus dans chaque mod (par défaut `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Cochez **Catalog Rescan** pour parcourir à nouveau les mods à la prochaine recherche, après avoir chargé un mod ou créé des prefabs. Les personnages ne sont pas listés, ni les prefabs de base et d'aperçu, reconnus à leur seul nom de fichier (terminé par `_base`, ou contenant `preview`) : un prefab de base nommé autrement est listé. Quand **Use Picked** remplace une arme, les chargeurs de l'ancienne restent dans l'inventaire : la console liste ceux qui ne vont pas dans la nouvelle.
 
 ## Boutons
 
