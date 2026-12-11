@@ -136,7 +136,7 @@ When containers show `❗` (over capacity, overweight, item not accepted or too 
 2. the items taken out are placed in the storages with room, following **Distribution Order**, like **Distribute Items** (matching pouches first). Put `Back` first in **Distribution Order** to fill the backpack first;
 3. items that fit nowhere are moved to **Items To Distribute**: remove some, or change the gear and click **Distribute Items**.
 
-Storages within their limits are not touched. The console lists each move, for example `2 x Mag_STANAG: VEST > pouch -> BACK`.
+When gear is over its weight limit because of the pouches attached to it, the pouches give way first; the items of the gear itself only move when they exceed the limit by themselves. Storages within their limits are not touched. The console lists each move, for example `2 x Mag_STANAG: VEST > pouch -> BACK`.
 
 > **Note** — **Fix Overflow** fixes overfull storages, not an overweight character: moving items does not lower the total weight. When the total is over the character's limit, the console says so: remove items.
 

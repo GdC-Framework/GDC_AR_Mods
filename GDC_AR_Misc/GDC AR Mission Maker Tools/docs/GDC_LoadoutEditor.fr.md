@@ -136,7 +136,7 @@ Quand des conteneurs affichent `❗` (trop pleins, trop lourds, objet refusé ou
 2. les objets retirés sont rangés dans les rangements qui ont de la place, dans l'ordre de **Distribution Order**, comme avec **Distribute Items** (pochettes compatibles d'abord). Mettez `Back` en premier dans **Distribution Order** pour remplir le sac d'abord ;
 3. les objets qui ne tiennent nulle part vont dans **Items To Distribute** : retirez-en, ou changez d'équipement et cliquez sur **Distribute Items**.
 
-Les rangements dans leurs limites ne sont pas modifiés. La console liste chaque déplacement, par exemple `2 x Mag_STANAG: VEST > pouch -> BACK`.
+Quand un équipement dépasse son poids maximum à cause des pochettes qui y sont accrochées, ce sont les pochettes qui cèdent d'abord ; les objets de l'équipement lui-même ne bougent que s'ils dépassent la limite à eux seuls. Les rangements dans leurs limites ne sont pas modifiés. La console liste chaque déplacement, par exemple `2 x Mag_STANAG: VEST > pouch -> BACK`.
 
 > **Remarque** — **Fix Overflow** règle les rangements trop pleins, pas un personnage trop lourd : déplacer des objets ne change pas le poids total. Quand le total dépasse la limite du personnage, la console le signale : il faut retirer des objets.
 

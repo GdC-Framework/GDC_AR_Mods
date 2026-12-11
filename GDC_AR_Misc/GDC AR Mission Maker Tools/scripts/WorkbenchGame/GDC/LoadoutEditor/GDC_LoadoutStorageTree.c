@@ -1407,14 +1407,20 @@ class GDC_LoadoutStorageTree
 		unplaced = 0;
 		array<ResourceName> takenPrefabs = {};
 		array<string> takenFrom = {};
-		foreach (GDC_LoadoutContainer container : containers)
-		{
-			if (!container)
-				continue;
 
-			GDC_LoadoutStorageNode node = FindByPath(nodes, container.m_sNodePath, container.m_iTargetPurpose);
-			if (node)
-				TakeOutOverflow(container, node, containers, nodes, itemCache, takenPrefabs, takenFrom);
+		// the pouches attached to a gear come before it, the deepest first: when the gear's turn comes, the weight its
+		// pouches add is already within its limit, and its own items only move if they exceed it by themselves
+		for (int depth = MAX_DEPTH + 1; depth >= 0; depth--)
+		{
+			foreach (GDC_LoadoutContainer container : containers)
+			{
+				if (!container)
+					continue;
+
+				GDC_LoadoutStorageNode node = FindByPath(nodes, container.m_sNodePath, container.m_iTargetPurpose);
+				if (node && NodeDepth(node, nodes) == depth)
+					TakeOutOverflow(container, node, containers, nodes, itemCache, takenPrefabs, takenFrom);
+			}
 		}
 
 		if (takenPrefabs.IsEmpty())
@@ -1506,7 +1512,7 @@ class GDC_LoadoutStorageTree
 				}
 			}
 
-			// the excess comes from the pouches attached below: they are handled with their own container
+			// empty: what is left of the weight excess is in the pouches attached below, whose content fits their own limits
 			if (last < 0)
 				break;
 
@@ -1541,7 +1547,45 @@ class GDC_LoadoutStorageTree
 		}
 
 		GDC_LoadoutStorageNode parent = FindByPath(nodes, node.m_sParentPath, 0);
-		return parent && parent.m_fMaxWeight > 0 && SubtreeWeight(parent, containers, itemCache) > parent.m_fMaxWeight;
+		if (!parent || parent.m_fMaxWeight <= 0 || SubtreeWeight(parent, containers, itemCache) <= parent.m_fMaxWeight)
+			return false;
+
+		// the gear holding this pouch is over its weight limit: the pouch gives way only when the gear's own items fit
+		// within the limit; otherwise the gear sheds its own items at its turn, and the pouch keeps its content
+		return OwnWeight(parent, containers, itemCache) <= parent.m_fMaxWeight;
+	}
+
+	//! Weight of the items in the storage itself, without the gear attached below it.
+	protected static float OwnWeight(
+		notnull GDC_LoadoutStorageNode node,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull GDC_LoadoutItemCache itemCache)
+	{
+		float total;
+		foreach (GDC_LoadoutContainer container : containers)
+		{
+			if (container && GDC_LoadoutUtils.SamePath(container.m_sNodePath, node.m_sPath))
+				total += itemCache.UsedWeight(container);
+		}
+
+		return total;
+	}
+
+	//! Number of storages above this one: 0 for worn gear, 1 for a pouch attached to it...
+	protected static int NodeDepth(notnull GDC_LoadoutStorageNode node, notnull array<ref GDC_LoadoutStorageNode> nodes)
+	{
+		int depth;
+		GDC_LoadoutStorageNode current = node;
+		while (depth <= MAX_DEPTH && !current.m_sParentPath.IsEmpty())
+		{
+			current = FindByPath(nodes, current.m_sParentPath, 0);
+			if (!current)
+				break;
+
+			depth++;
+		}
+
+		return depth;
 	}
 
 	//! Takes count copies of the entry at index out of the container, the entry is removed once empty.
