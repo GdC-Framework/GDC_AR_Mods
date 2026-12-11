@@ -13,6 +13,8 @@ Correctifs du Reforger Lobby d'origine (RL), en attendant leur correction par se
 
 - **Fonctions de lobby de TILW** : TILW ne compile son code pour RL (tickets de réapparition, réapparition des morts, suppression des places non prises, marqueurs du lobby par faction) que si `PS_LOBBY` est défini, ce que seul Reforger Lobby Community fait. Ce mod le définit. TILW doit être compilé après lui : c'est le cas quand GDC AR Lib est listé après ce mod. Sinon, le log du serveur l'indique (« GDC RL Fixes | TILW was compiled before Reforger Lobby »), et seules ces fonctions manquent : équipages, générateurs et relance au début de la partie restent assurés par GDC AR Lib. Pour les tickets TILW, la faction doit être déclarée dans le mode de jeu (*Faction Respawn Count*, 0 ticket au départ) : TILW ne garde pas les tickets d'une faction absente de cette liste.
 
+- **Interface en russe** : au démarrage d'une partie, RL passe en russe la langue de la machine qui héberge la partie, pour écrire ses statistiques, et ne remet pas la langue d'origine. Dans le Workbench ou chez un joueur qui héberge, toute l'interface (lobby, briefing) passe alors en russe ; sur un serveur dédié, seul le serveur change de langue. Ce mod remet aussitôt la langue d'origine. Le fichier de statistiques de RL (envoyé seulement si le serveur a un `StatSender_Config.json`, ce qui n'est pas le cas chez GDC) n'est plus écrit en russe.
+
 Quand RL aura corrigé un défaut, retirer son correctif ; quand il n'en reste aucun, ne plus charger ce mod.
 
 ## Licence

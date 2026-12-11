@@ -200,6 +200,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/67DDBE71BC69D657/changelog)
 
+### 1.0.2 - 2026-12-11
+
+- FIXED: lobby was forced on russian language in workbench
+
 ### 1.0.0 - 2026-12-09
 
 - FIXED: opening a world in the World Editor with Reforger Lobby no longer stops on a NULL pointer for groups with "Set all characters playable" ticked, and their members show again in the editor (Reforger Lobby issue #78).
