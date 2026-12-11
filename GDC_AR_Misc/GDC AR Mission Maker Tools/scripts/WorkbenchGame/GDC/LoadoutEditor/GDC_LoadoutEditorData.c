@@ -57,6 +57,40 @@ class GDC_LoadoutUtils
 		return true;
 	}
 
+	//! Cells of the fill bars of the Inventory containers
+	static const int FILL_BAR_CELLS = 20;
+	static const string FILL_BAR_FULL = "█";
+	static const string FILL_BAR_EMPTY = "░";
+
+	//! "██████████░░░░░░░░░░": ratio 0.5, capped at a full bar. A non-zero fill shows at least one cell and a bar
+	//! is full only when the limit is reached.
+	static string FillBar(float ratio)
+	{
+		int cells = Math.Round(Math.Clamp(ratio, 0, 1) * FILL_BAR_CELLS);
+		if (ratio > 0 && cells == 0)
+			cells = 1;
+		else if (ratio < 1 && cells == FILL_BAR_CELLS)
+			cells = FILL_BAR_CELLS - 1;
+
+		string bar;
+		for (int cell = 0; cell < FILL_BAR_CELLS; cell++)
+		{
+			if (cell < cells)
+				bar += FILL_BAR_FULL;
+			else
+				bar += FILL_BAR_EMPTY;
+		}
+
+		return bar;
+	}
+
+	//! "54 %": string.Format only replaces %1 to %9, so the percent sign is appended
+	static string PercentText(float ratio)
+	{
+		int percent = Math.Round(ratio * 100);
+		return percent.ToString() + " %";
+	}
+
 	static string ItemCountText(int count)
 	{
 		if (count == 1)
@@ -352,6 +386,10 @@ class GDC_LoadoutContainer
 	[Attribute(uiwidget: UIWidgets.None)]
 	string m_sNodePath;
 
+	//! Read-only fill bar shown above the items, rebuilt with the title.
+	[Attribute(desc: "Fill of the container (the fullest of volume, slots and weight), updated by the buttons of the tool. Press 'Refresh Containers' after editing the items by hand.")]
+	ref GDC_LoadoutFillBar m_Fill;
+
 	[Attribute(desc: "Items spawned in this container")]
 	ref array<ref GDC_LoadoutItem> m_aItems;
 
@@ -445,6 +483,36 @@ class GDC_LoadoutContainer
 		}
 
 		return total;
+	}
+}
+
+//! One line of the Summary category: weight and fill of the loadout, read-only.
+[BaseContainerProps(), SCR_BaseContainerCustomTitleField("m_sText")]
+class GDC_LoadoutSummaryLine
+{
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sText;
+
+	static GDC_LoadoutSummaryLine Create(string text)
+	{
+		GDC_LoadoutSummaryLine line = new GDC_LoadoutSummaryLine();
+		line.m_sText = text;
+		return line;
+	}
+}
+
+//! Fill bar of an Inventory container: "██████████░░░░░░░░░░  54 %  volume", read-only (only its title shows).
+[BaseContainerProps(), SCR_BaseContainerCustomTitleField("m_sText")]
+class GDC_LoadoutFillBar
+{
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sText;
+
+	static GDC_LoadoutFillBar Create(string text)
+	{
+		GDC_LoadoutFillBar bar = new GDC_LoadoutFillBar();
+		bar.m_sText = text;
+		return bar;
 	}
 }
 
