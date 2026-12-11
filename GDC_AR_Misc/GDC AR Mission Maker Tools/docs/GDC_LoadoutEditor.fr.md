@@ -10,6 +10,7 @@ Le **GDC Loadout Editor** est un outil du World Editor qui permet de modifier le
 - affiche le poids total du loadout et le remplissage de chaque équipement ;
 - ajoute en un clic les chargeurs de rechange de chaque arme ;
 - liste, comme un arsenal, l'équipement des mods chargés qui convient à chaque slot du personnage (catalogue) ;
+- copie un loadout sur plusieurs autres prefabs d'un coup ;
 - fonctionne avec les prefabs vanilla, RHS ou GDC, pourvu qu'ils soient dans un projet modifiable.
 
 L'outil est fourni par l'addon **GDC Mission Maker Tools**. Il n'ajoute rien au jeu : il modifie uniquement des prefabs dans le Workbench. Inutile d'ajouter cet addon en dépendance d'une mission : chargez-le pour éditer, en le cochant dans « Open With Addons » au lancement du Workbench.
@@ -194,6 +195,22 @@ Vérifiez le résultat, puis cliquez sur **Apply**.
 
 **Catalog Folders** fixe les dossiers parcourus dans chaque mod (par défaut `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Cochez **Catalog Rescan** pour parcourir à nouveau les mods à la prochaine recherche, après avoir chargé un mod ou créé des prefabs. Les prefabs de base (`..._base`) et les personnages ne sont pas listés.
 
+## Copier un loadout sur d'autres prefabs
+
+La section **Copy** écrit le loadout du panneau dans d'autres prefabs de personnage, par exemple pour donner le même équipement à tous les fusiliers d'une mission.
+
+1. Ajoutez les prefabs cibles dans **Copy Targets** (bouton **+**). Ils doivent être modifiables, comme le prefab chargé.
+2. Cochez les parties à copier : **Copy Worn**, **Copy Weapons**, **Copy Equipment**, **Copy Inventory**.
+3. Cliquez sur **Copy To Targets**, vérifiez la liste dans la confirmation, puis **Copy**.
+
+Comment chaque partie est copiée :
+
+- tenue, armes et équipements : slot par slot, d'après le nom du slot. Un slot que la cible n'a pas est signalé dans la console ;
+- inventaire : l'inventaire de la cible est remplacé par celui du panneau, conteneur par conteneur. Les objets dont la pochette n'est pas sur l'équipement de la cible sont rangés à nouveau, comme avec **Distribute Items** ;
+- sans **Copy Inventory**, les cibles gardent leurs objets ; ceux dont le rangement disparaît avec le nouvel équipement y sont rangés.
+
+Le panneau est copié **tel qu'il est affiché**, avec ses modifications pas encore appliquées : cliquez aussi sur **Apply** pour les écrire dans le prefab chargé. Toute la copie s'annule en un seul **Ctrl+Z**. Comme avec **Apply**, l'outil propose ensuite de sauvegarder le monde.
+
 ## Boutons
 
 | Bouton | Rôle |
@@ -207,6 +224,7 @@ Vérifiez le résultat, puis cliquez sur **Apply**.
 | **Apply** | Applique les modifications au prefab, puis propose de sauvegarder le monde. |
 | **Search Catalog** | Liste les prefabs qui conviennent au personnage pour la vue choisie. |
 | **Use Picked** | Met sur le loadout les résultats cochés du catalogue. |
+| **Copy To Targets** | Écrit le loadout du panneau dans les prefabs de **Copy Targets**. |
 
 ## Sécurités
 
@@ -216,6 +234,7 @@ L'outil refuse ou demande confirmation dans les cas suivants :
 - **Mod manquant** : si des prefabs du loadout ne peuvent pas être chargés (mod RHS non chargé par exemple), la console les liste au Load et **Apply est bloqué**.
 - **Écriture inhabituelle** : si Apply ferait perdre plus de la moitié de l'inventaire, vider plusieurs slots de tenue ou mettre le même objet dans plusieurs slots, une confirmation est demandée (**Cancel** par défaut).
 - **Prefab modifié ailleurs** : si le prefab a changé depuis le Load (modifié à la main par exemple), Apply refuse d'écrire ; faites **Load** et recommencez.
+- **Copie** : les cibles en lecture seule, le prefab chargé lui-même et les cibles dont l'équipement vient d'un mod non chargé sont ignorés et listés dans la console ; les autres sont quand même écrits. La copie est refusée en mode Edit Prefab : ouvrez un monde.
 
 Tous les messages de l'outil dans la console commencent par `[GDC LoadoutEditor]`.
 

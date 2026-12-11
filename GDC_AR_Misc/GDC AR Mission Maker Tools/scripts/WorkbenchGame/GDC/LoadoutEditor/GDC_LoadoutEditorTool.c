@@ -50,6 +50,21 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	[Attribute(desc: "Results of 'Search Catalog'. Tick 'Use' on the ones wanted, then press 'Use Picked'.", category: "Catalog")]
 	protected ref array<ref GDC_LoadoutCatalogPick> m_aCatalog;
 
+	[Attribute(desc: "Character prefabs receiving the loadout of the panel with 'Copy To Targets'", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "et", category: "Copy")]
+	protected ref array<ResourceName> m_aCopyTargets;
+
+	[Attribute(defvalue: "1", desc: "Copy the clothing (worn slots)", category: "Copy")]
+	protected bool m_bCopyWorn;
+
+	[Attribute(defvalue: "1", desc: "Copy the weapons and throwables (weapon slots)", category: "Copy")]
+	protected bool m_bCopyWeapons;
+
+	[Attribute(defvalue: "1", desc: "Copy the equipment slots (binoculars, watch...)", category: "Copy")]
+	protected bool m_bCopyEquipment;
+
+	[Attribute(defvalue: "1", desc: "Replace the inventory of the targets by the one of the panel. Unticked, the targets keep their items (moved to the new gear when their storage disappears).", category: "Copy")]
+	protected bool m_bCopyInventory;
+
 	//! Most catalog results shown in the panel; how many fit in all is printed
 	protected static const int CATALOG_LIMIT = 150;
 
@@ -422,7 +437,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		SetProgressStep("Preparing the prefab", 0);
 
 		m_bPrefabModified = false;
-		bool applied = ApplyTo(m_Prefab);
+		bool applied = ApplyTo(m_Prefab, m_LoadedSnapshot, m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, m_aWarnings);
 		if (applied)
 		{
 			SetProgressStep("Reloading the loadout", 1);
@@ -439,7 +454,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 
 		// the tool only changes the prefab in memory: the file is written by the Workbench save
 		if (m_bPrefabModified)
-			OfferSave();
+			OfferSave(GDC_LoadoutUtils.ShortName(m_Prefab));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -676,20 +691,164 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		return null;
 	}
 
-	protected void OfferSave()
+	//------------------------------------------------------------------------------------------------
+	// Copy
+	//------------------------------------------------------------------------------------------------
+
+	//! Writes the loadout of the panel, for the parts ticked in Copy, into each target prefab. The panel is copied as
+	//! shown: press 'Apply' too for the loaded prefab itself. One undo step (Ctrl+Z) for all targets.
+	[ButtonAttribute("Copy To Targets")]
+	protected void CopyToTargets()
 	{
-		string message = string.Format("The loadout was applied to %1, but the file is not saved yet.\n\n'Save world' saves the world and the modified prefab (like Ctrl+S, other unsaved changes of the world are saved too).", GDC_LoadoutUtils.ShortName(m_Prefab));
+		if (!PreparePanel())
+			return;
+
+		GDC_LoadoutCopyOptions options = new GDC_LoadoutCopyOptions();
+		options.m_bWorn = m_bCopyWorn;
+		options.m_bWeapons = m_bCopyWeapons;
+		options.m_bEquipment = m_bCopyEquipment;
+		options.m_bInventory = m_bCopyInventory;
+		options.m_sDistributionOrder = m_sDistributionOrder;
+		if (options.IsEmpty())
+		{
+			Print("[GDC LoadoutEditor] tick at least one part to copy in the Copy category.", LogLevel.WARNING);
+			return;
+		}
+
+		if (!m_aMissingPrefabs.IsEmpty())
+		{
+			ShowError(string.Format("%1 prefabs used by this loadout cannot be loaded (e.g. %2), probably because their addon is not loaded in this Workbench session.\n\nLoad the missing addon, then press 'Load' before copying this loadout.", m_aMissingPrefabs.Count(), GDC_LoadoutUtils.ShortName(m_aMissingPrefabs[0])));
+			return;
+		}
+
+		if (!m_API || m_API.IsPrefabEditMode())
+		{
+			ShowError("Copy To Targets writes other prefabs: open a world (not a prefab in Edit Prefab mode) first.");
+			return;
+		}
+
+		array<ResourceName> targets = {};
+		array<string> refused = {};
+		if (m_aCopyTargets)
+		{
+			foreach (ResourceName candidate : m_aCopyTargets)
+			{
+				if (candidate.IsEmpty() || targets.Contains(candidate))
+					continue;
+
+				if (GDC_LoadoutUtils.SamePath(candidate, m_Prefab))
+				{
+					refused.Insert(string.Format("%1: it is the loaded prefab, press 'Apply' for it.", GDC_LoadoutUtils.ShortName(candidate)));
+					continue;
+				}
+
+				string absolutePath;
+				string reason;
+				if (!FindWritableFile(candidate, absolutePath, reason))
+				{
+					refused.Insert(string.Format("%1: read-only, %2.", GDC_LoadoutUtils.ShortName(candidate), reason));
+					continue;
+				}
+
+				targets.Insert(candidate);
+			}
+		}
+
+		foreach (string refusal : refused)
+		{
+			Print("[GDC LoadoutEditor] not copied to " + refusal, LogLevel.WARNING);
+		}
+
+		if (targets.IsEmpty())
+		{
+			Print("[GDC LoadoutEditor] add editable character prefabs to 'Copy Targets' first.", LogLevel.WARNING);
+			return;
+		}
+
+		string names;
+		foreach (ResourceName listed : targets)
+		{
+			names += "- " + GDC_LoadoutUtils.ShortName(listed) + "\n";
+		}
+
+		string question = string.Format("Copy the %1 of %2 (as shown in the panel) to %3 prefabs?\n\n%4\nTheir current %1 are replaced. One Ctrl+Z undoes the whole copy until the world is saved.", options.Describe(), GDC_LoadoutUtils.ShortName(m_Prefab), targets.Count(), names);
+		if (Workbench.ScriptDialog("GDC Loadout Editor - copy", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_QUESTION, question), new GDC_LoadoutCopyDialog()) == 0)
+			return;
+
+		m_Progress = new WBProgressDialog("GDC Loadout Editor", Workbench.GetModule(WorldEditor));
+		m_bPrefabModified = false;
+
+		bool manageAction = !m_API.IsDoingEditAction();
+		if (manageAction)
+			m_API.BeginEntityAction("GDC Loadout Editor - copy");
+
+		array<string> copied = {};
+		array<string> failed = {};
+		foreach (int index, ResourceName target : targets)
+		{
+			string targetName = GDC_LoadoutUtils.ShortName(target);
+			float progress = index;
+			SetProgressStep(string.Format("Copying to %1", targetName), progress / targets.Count());
+
+			GDC_LoadoutAnalysis analysis = GDC_LoadoutAnalysis.ReadPrefab(target);
+			if (!analysis)
+			{
+				failed.Insert(string.Format("%1: not a character prefab.", targetName));
+				continue;
+			}
+
+			if (!analysis.m_aMissing.IsEmpty())
+			{
+				failed.Insert(string.Format("%1: %2 prefabs of its loadout cannot be loaded (missing addon, e.g. %3).", targetName, analysis.m_aMissing.Count(), GDC_LoadoutUtils.ShortName(analysis.m_aMissing[0])));
+				continue;
+			}
+
+			array<string> report = {};
+			GDC_LoadoutCopy.Merge(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, analysis, options, report);
+			foreach (string line : report)
+			{
+				Print(string.Format("[GDC LoadoutEditor] %1: %2", targetName, line), LogLevel.WARNING);
+			}
+
+			if (ApplyTo(target, analysis.m_Snapshot, analysis.m_aWorn, analysis.m_aWeapons, analysis.m_aGadgets, analysis.m_aContainers, analysis.m_aWarnings))
+				copied.Insert(targetName);
+			else
+				failed.Insert(string.Format("%1: see the errors above.", targetName));
+		}
+
+		if (manageAction)
+			m_API.EndEntityAction();
+
+		m_Progress = null;
+
+		foreach (string failure : failed)
+		{
+			Print("[GDC LoadoutEditor] not copied to " + failure, LogLevel.ERROR);
+		}
+
+		Print(string.Format("[GDC LoadoutEditor] loadout copied to %1 of %2 prefabs.", copied.Count(), targets.Count()));
+		if (!failed.IsEmpty())
+			ShowError(string.Format("%1 prefabs could not be written. See the console log for details.", failed.Count()));
+
+		if (m_bPrefabModified)
+			OfferSave(SCR_StringHelper.Join(", ", copied));
+	}
+
+	//! \param written names of the modified prefabs, for the message
+	protected void OfferSave(string written)
+	{
+		string message = string.Format("The loadout was applied to %1, but the files are not saved yet.\n\n'Save world' saves the world and the modified prefabs (like Ctrl+S, other unsaved changes of the world are saved too).", written);
 		if (Workbench.ScriptDialog("GDC Loadout Editor - save", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_QUESTION, message), new GDC_LoadoutSaveDialog()) == 0)
 		{
-			Print(string.Format("[GDC LoadoutEditor] %1 is modified but NOT saved. Save the world (Ctrl+S) to write the file.", m_Prefab.GetPath()), LogLevel.WARNING);
+			Print(string.Format("[GDC LoadoutEditor] %1 modified but NOT saved. Save the world (Ctrl+S) to write the files.", written), LogLevel.WARNING);
 			return;
 		}
 
 		WorldEditor worldEditor = Workbench.GetModule(WorldEditor);
 		if (worldEditor && worldEditor.Save())
-			Print(string.Format("[GDC LoadoutEditor] world saved, %1 written.", m_Prefab.GetPath()));
+			Print(string.Format("[GDC LoadoutEditor] world saved, %1 written.", written));
 		else
-			ShowError(string.Format("Saving failed. Save the world with Ctrl+S to write %1.", m_Prefab.GetPath()));
+			ShowError(string.Format("Saving failed. Save the world with Ctrl+S to write %1.", written));
 	}
 
 	protected void SetProgressStep(string action, float progress)
@@ -1073,7 +1232,17 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	// Writing
 	//------------------------------------------------------------------------------------------------
 
-	protected bool ApplyTo(ResourceName target)
+	//! Writes a loadout (the panel, or a copy of it merged into another prefab's loadout) into the target prefab.
+	//! \param snapshot the target prefab as read before the loadout was edited: the write stops if the prefab changed since
+	//! \param warnings remarks on the loadout, printed after the write
+	protected bool ApplyTo(
+		ResourceName target,
+		notnull GDC_LoadoutSnapshot snapshot,
+		notnull array<ref GDC_LoadoutWornSlot> worn,
+		notnull array<ref GDC_LoadoutWeaponSlot> weapons,
+		notnull array<ref GDC_LoadoutGadgetSlot> gadgets,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull array<string> warnings)
 	{
 		if (!m_API)
 		{
@@ -1088,7 +1257,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		IEntitySource prefab = AcquirePrefabSource(target);
 		bool success;
 		if (prefab)
-			success = WriteChanges(prefab, target);
+			success = WriteChanges(prefab, target, snapshot, worn, weapons, gadgets, containers, warnings);
 
 		m_WriteResource = null;
 
@@ -1132,13 +1301,21 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		return prefab;
 	}
 
-	protected bool WriteChanges(notnull IEntitySource prefab, ResourceName target)
+	protected bool WriteChanges(
+		notnull IEntitySource prefab,
+		ResourceName target,
+		notnull GDC_LoadoutSnapshot snapshot,
+		notnull array<ref GDC_LoadoutWornSlot> worn,
+		notnull array<ref GDC_LoadoutWeaponSlot> weapons,
+		notnull array<ref GDC_LoadoutGadgetSlot> gadgets,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull array<string> warnings)
 	{
 		GDC_LoadoutSnapshot current = new GDC_LoadoutSnapshot();
 		if (!GDC_LoadoutPrefabIO.Read(prefab, target, current))
 			return false;
 
-		string difference = m_LoadedSnapshot.Compare(current);
+		string difference = snapshot.Compare(current);
 		if (!difference.IsEmpty())
 		{
 			Print(string.Format("[GDC LoadoutEditor] the prefab changed since it was loaded (%1). Press 'Load' and redo your changes.", difference), LogLevel.ERROR);
@@ -1147,7 +1324,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 
 		GDC_LoadoutPlan plan = new GDC_LoadoutPlan();
 		array<string> errors = {};
-		if (!GDC_LoadoutPrefabIO.Plan(current, m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, REMOVE_EMPTY_ENTRIES, plan, errors))
+		if (!GDC_LoadoutPrefabIO.Plan(current, worn, weapons, gadgets, containers, REMOVE_EMPTY_ENTRIES, plan, errors))
 		{
 			foreach (string planError : errors)
 			{
@@ -1160,7 +1337,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 
 		if (plan.IsEmpty())
 		{
-			Print(string.Format("[GDC LoadoutEditor] %1 already matches the panel.", target.GetPath()));
+			Print(string.Format("[GDC LoadoutEditor] %1 already has this loadout.", target.GetPath()));
 			return true;
 		}
 
@@ -1178,7 +1355,11 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			Print("[GDC LoadoutEditor]   " + change);
 		}
 
-		PrintWarnings(string.Empty);
+		foreach (string warning : warnings)
+		{
+			Print("[GDC LoadoutEditor] " + warning, LogLevel.WARNING);
+		}
+
 		return true;
 	}
 }

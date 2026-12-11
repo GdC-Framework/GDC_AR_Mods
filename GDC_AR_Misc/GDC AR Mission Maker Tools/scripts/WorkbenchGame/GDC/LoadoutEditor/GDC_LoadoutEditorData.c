@@ -577,6 +577,22 @@ class GDC_LoadoutCatalogPick
 	}
 }
 
+//! Confirmation before copying the loadout onto other prefabs; Cancel is the default button.
+class GDC_LoadoutCopyDialog
+{
+	[ButtonAttribute("Copy")]
+	protected int ButtonCopy()
+	{
+		return 1;
+	}
+
+	[ButtonAttribute("Cancel", true)]
+	protected int ButtonCancel()
+	{
+		return 0;
+	}
+}
+
 //! Offered after Apply: the tool changes the prefab in memory, the Workbench save writes the file.
 class GDC_LoadoutSaveDialog
 {

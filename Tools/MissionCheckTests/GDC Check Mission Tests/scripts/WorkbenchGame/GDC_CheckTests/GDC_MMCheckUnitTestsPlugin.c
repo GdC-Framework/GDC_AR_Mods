@@ -211,7 +211,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Loadout Editor: magazines, catalog and summary.
+	//! Loadout Editor: magazines, catalog, summary and copy.
 	protected void TestLoadoutEditor()
 	{
 		GDC_LoadoutAnalysis rifleman = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
@@ -278,6 +278,21 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		string halfBar = GDC_LoadoutUtils.FillBar(0.5);
 		string almostFull = GDC_LoadoutUtils.FillBar(0.99);
 		Check("editor.fill_bar", halfBar.StartsWith("██████████░") && !almostFull.EndsWith("█") && GDC_LoadoutUtils.FillBar(1.5) == GDC_LoadoutUtils.FillBar(1) && GDC_LoadoutUtils.PercentText(0.54) == "54 %", halfBar);
+
+		GDC_LoadoutCopyOptions options = new GDC_LoadoutCopyOptions();
+		array<string> report = {};
+		GDC_LoadoutAnalysis same = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
+		GDC_LoadoutCopy.Merge(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, same, options, report);
+		GDC_LoadoutPlan samePlan = PlanOf(same);
+		Check("editor.copy_same", samePlan && samePlan.IsEmpty(), PlanDetail(samePlan, report));
+
+		report.Clear();
+		GDC_LoadoutAnalysis unarmed = GDC_LoadoutAnalysis.ReadPrefab(UNARMED);
+		GDC_LoadoutCopy.Merge(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, unarmed, options, report);
+		GDC_LoadoutPlan unarmedPlan = PlanOf(unarmed);
+		bool copied = unarmedPlan && !unarmedPlan.IsEmpty() && unarmed.GetPrimaryWeapon() == rifle
+			&& unarmed.GetPrimarySpareMagazines() == 6 && CountItems(unarmed) == CountItems(rifleman);
+		Check("editor.copy_other", copied, string.Format("items %1 / %2, %3", CountItems(unarmed), CountItems(rifleman), PlanDetail(unarmedPlan, report)));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -304,6 +319,43 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		}
 
 		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Changes Apply would write into the prefab for the loadout, null on error
+	protected static GDC_LoadoutPlan PlanOf(GDC_LoadoutAnalysis loadout)
+	{
+		if (!loadout)
+			return null;
+
+		GDC_LoadoutPlan plan = new GDC_LoadoutPlan();
+		array<string> errors = {};
+		if (!GDC_LoadoutPrefabIO.Plan(loadout.m_Snapshot, loadout.m_aWorn, loadout.m_aWeapons, loadout.m_aGadgets, loadout.m_aContainers, true, plan, errors))
+			return null;
+
+		return plan;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static string PlanDetail(GDC_LoadoutPlan plan, notnull array<string> report)
+	{
+		if (!plan)
+			return "plan failed";
+
+		return string.Format("%1 changes (%2), report: %3", plan.m_aChanges.Count(), SCR_StringHelper.Join(" | ", plan.m_aChanges), SCR_StringHelper.Join(" | ", report));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static int CountItems(GDC_LoadoutAnalysis loadout)
+	{
+		int count;
+		foreach (GDC_LoadoutContainer container : loadout.m_aContainers)
+		{
+			if (container)
+				count += container.CountItems();
+		}
+
+		return count;
 	}
 
 	//------------------------------------------------------------------------------------------------
