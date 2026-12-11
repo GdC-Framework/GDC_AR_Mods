@@ -7,6 +7,7 @@ Le **GDC Loadout Editor** est un outil du World Editor qui permet de modifier le
 - affiche tout le loadout sur un seul panneau, avec les noms des slots et des prefabs ;
 - montre chaque poche, pochette ou sac avec sa capacité réelle (volume, emplacements, poids) et signale ce qui ne rentrera pas en jeu ;
 - sait répartir automatiquement une liste d'objets (chargeurs, grenades, soins…) dans l'équipement porté ;
+- affiche le poids total du loadout et le remplissage de chaque équipement ;
 - fonctionne avec les prefabs vanilla, RHS ou GDC, pourvu qu'ils soient dans un projet modifiable.
 
 L'outil est fourni par l'addon **GDC Mission Maker Tools**. Il n'ajoute rien au jeu : il modifie uniquement des prefabs dans le Workbench. Inutile d'ajouter cet addon en dépendance d'une mission : chargez-le pour éditer, en le cochant dans « Open With Addons » au lancement du Workbench.
@@ -65,6 +66,15 @@ VEST > m67_2 (Pouch_Filbe_M67_Base)  ·  1 item, 1 / 1 slots
 - à gauche, le rangement : l'équipement porté (en majuscules), la pochette et son prefab ;
 - après le point, le contenu et la capacité.
 
+Sous le titre, la ligne **Fill** montre le remplissage du conteneur, pour la plus remplie de ses limites (volume, emplacements ou poids) :
+
+```
+██████████░░░░░░░░░░  54 %  volume
+❗ ████████████████████  115 %  volume
+```
+
+La barre n'est pas modifiable : elle est mise à jour par chaque bouton de l'outil. Après une modification des objets à la main, cliquez sur **Refresh Containers**. Le placement automatique, les rangements absents de l'équipement actuel et ceux dont la capacité est inconnue affichent `no fill` et la raison.
+
 Il existe deux sortes de rangements :
 
 | Type | Exemples | Capacité affichée | Ce qui compte en jeu |
@@ -81,8 +91,8 @@ Les derniers conteneurs de la liste sont particuliers :
 
 | Icône | Message | Signification |
 |---|---|---|
-| ❗ | `OVER CAPACITY` | Trop d'objets pour le volume ou le nombre d'emplacements : le surplus ne sera pas créé. |
-| ❗ | `OVERWEIGHT` | Le poids maximum du rangement est dépassé (le contenu des pochettes accrochées compte). |
+| ❗ | `OVER CAPACITY +240 (+15 %)`, `OVER CAPACITY +2 items` | Trop d'objets pour le volume ou le nombre d'emplacements, avec l'excédent : le surplus ne sera pas créé. |
+| ❗ | `OVERWEIGHT +1.2 kg` | Le poids maximum du rangement est dépassé, avec l'excédent (le contenu des pochettes accrochées compte). |
 | ❗ | `NOT ACCEPTED: <objet>` | Ce type d'objet n'est pas accepté par cette pochette (un chargeur dans une pochette à grenade par exemple). |
 | ❗ | `TOO LARGE: <objet>` | L'objet est plus grand que ce que le rangement accepte. |
 | ⚠ | `NOT ON CURRENT GEAR` | Le rangement visé n'existe pas sur l'équipement porté. |
@@ -117,6 +127,23 @@ La section **Automatic Distribution** permet de ranger une liste d'objets sans c
 Pour chaque objet, l'outil cherche d'abord une **pochette à emplacements** libre qui accepte ce type d'objet (une grenade va dans une pochette à grenade), puis un **rangement à volume** qui a encore la place, en respectant le volume, le poids et la taille maximum. Ce qui ne rentre nulle part est mis en **AUTOMATIC PLACEMENT** et signalé dans la console. La liste **Items To Distribute** est vidée une fois la répartition faite.
 
 Vérifiez le résultat dans **Inventory**, puis cliquez sur **Apply**.
+
+## Résumé
+
+La section **Summary** affiche le poids et le remplissage du loadout, mis à jour par chaque bouton :
+
+```
+TOTAL  ·  22.9 / 80.0 kg
+PARTS  ·  worn 10.8, weapons 3.9, equip. 1.6, inv. 6.6 kg
+VEST  ·  Vest_ALICE_rifleman
+  └ 2.0 + 2.5 kg  ·  volume 26 %
+```
+
+- la première ligne compare le poids total à la limite de l'inventaire du personnage ; `❗ ... OVERWEIGHT +4.0 kg` quand elle est dépassée ;
+- puis deux lignes par équipement porté qui a de la place de rangement : l'équipement et son prefab, puis son propre poids + le poids de ce qu'il porte, et son remplissage (volume, ou emplacements pour les pochettes à emplacements). `❗` signale un équipement au-delà de sa capacité ;
+- une dernière ligne compte les conteneurs en alerte, détaillés dans **Inventory**.
+
+Les pochettes accrochées à un équipement comptent dans le poids de cet équipement, pas à part. Après une modification à la main dans le panneau (quantités, prefabs), cliquez sur **Refresh Containers** pour mettre le résumé à jour.
 
 ## Boutons
 
