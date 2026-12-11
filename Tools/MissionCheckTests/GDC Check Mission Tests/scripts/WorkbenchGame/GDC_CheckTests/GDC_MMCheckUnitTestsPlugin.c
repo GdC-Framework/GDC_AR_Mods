@@ -225,6 +225,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		string halfBar = GDC_LoadoutUtils.FillBar(0.5);
 		string almostFull = GDC_LoadoutUtils.FillBar(0.99);
 		Check("editor.fill_bar", halfBar.StartsWith("██████████░") && !almostFull.EndsWith("█") && GDC_LoadoutUtils.FillBar(1.5) == GDC_LoadoutUtils.FillBar(1) && GDC_LoadoutUtils.PercentText(0.54) == "54 %", halfBar);
+		Check("editor.excess_rounded_up", GDC_LoadoutUtils.ExcessKg(0.04) == "0.1 kg" && GDC_LoadoutUtils.ExcessKg(1.2) == "1.2 kg", GDC_LoadoutUtils.ExcessKg(0.04));
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -28,7 +28,7 @@ class GDC_LoadoutSummary
 		{
 			totalLine = string.Format("TOTAL%1%2 / %3", GDC_LoadoutUtils.SEPARATOR, Num(total), Kg(maxWeight));
 			if (total > maxWeight)
-				totalLine = GDC_LoadoutUtils.ICON_OVER_LIMIT + " " + totalLine + "  OVERWEIGHT +" + Kg(total - maxWeight);
+				totalLine = GDC_LoadoutUtils.ICON_OVER_LIMIT + " " + totalLine + "  OVERWEIGHT +" + GDC_LoadoutUtils.ExcessKg(total - maxWeight);
 		}
 
 		outLines.Insert(totalLine);
@@ -66,21 +66,32 @@ class GDC_LoadoutSummary
 	{
 		float carried, usedVolume, capacity;
 		int usedSlots, slotCount;
-		bool hasStorage;
+		bool hasStorage, inAlert;
 		foreach (GDC_LoadoutContainer container : containers)
 		{
 			if (!container)
 				continue;
 
 			GDC_LoadoutStorageNode node = GDC_LoadoutStorageTree.FindByPath(nodes, container.m_sNodePath, container.m_iTargetPurpose);
-			if (!node || !node.IsGeneral() || !GDC_LoadoutUtils.SamePath(node.m_sRootSlot, wornSlot.m_sSlotName))
+			if (!node || !GDC_LoadoutUtils.SamePath(node.m_sRootSlot, wornSlot.m_sSlotName))
+				continue;
+
+			// the gear is marked as soon as one of its containers is (titles are refreshed before the summary)
+			if (container.m_sLabel.StartsWith(GDC_LoadoutUtils.ICON_OVER_LIMIT))
+				inAlert = true;
+
+			if (!node.IsGeneral())
 				continue;
 
 			hasStorage = true;
 			carried += cache.UsedWeight(container);
 			if (node.m_bSlotBased)
 			{
-				usedSlots += container.CountItems();
+				// the items placed in the slots, as in the container title: refused items do not fill a slot
+				array<string> itemTypes = {};
+				cache.CollectTypes(container, itemTypes);
+				array<string> refused = {};
+				usedSlots += node.FitSlots(itemTypes, refused);
 				slotCount += node.m_aSlotTypes.Count();
 			}
 			else if (node.m_bCapacityKnown)
@@ -103,7 +114,7 @@ class GDC_LoadoutSummary
 			details.Insert(string.Format("slots %1 / %2", usedSlots, slotCount));
 
 		string nameLine = GDC_LoadoutUtils.Upper(wornSlot.m_sSlotName) + GDC_LoadoutUtils.SEPARATOR + GDC_LoadoutUtils.ShortName(wornSlot.m_Prefab);
-		if ((capacity > 0 && usedVolume > capacity) || (slotCount > 0 && usedSlots > slotCount))
+		if (inAlert || (capacity > 0 && usedVolume > capacity))
 			nameLine = GDC_LoadoutUtils.ICON_OVER_LIMIT + " " + nameLine;
 
 		outLines.Insert(nameLine);
