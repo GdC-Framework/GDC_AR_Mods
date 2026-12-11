@@ -16,7 +16,7 @@ Le code de sortie vaut 0 quand tout passe. Le résumé de chaque lancement est g
 | Étape | Contenu |
 |---|---|
 | Contrôles statiques | `check_kb.py` (fiches de la base de connaissance) ; `rules_doc.py --check` (liste des contrôles du mode d'emploi à jour) ; fins de ligne LF ; textes français au vouvoiement ; textes français différents des anglais |
-| Tests unitaires | plugin `GDC_MMCheckUnitTestsPlugin` : catalogue (chaque règle complète dans les deux langues, description comprise, mêmes `%1 %2 %3`, numéros et titres uniques, règles « comportement d'addon » vérifiées et dotées d'une fiche) ; aides de texte (accents, majuscules, accords) ; résolution des ressources (règle 2.1) ; addons exclus (2.4, avec des listes simulées) ; analyse de loadout (arme principale, chargeurs de rechange, débordement, prefabs introuvables, poids, rangements absents) |
+| Tests unitaires | plugin `GDC_MMCheckUnitTestsPlugin` : catalogue (chaque règle complète dans les deux langues, description comprise, mêmes `%1 %2 %3`, numéros et titres uniques, règles « comportement d'addon » vérifiées et dotées d'une fiche) ; aides de texte (accents, majuscules, accords) ; résolution des ressources (règle 2.1) ; addons exclus (2.4, avec des listes simulées) ; analyse de loadout (arme principale, chargeurs de rechange, débordement, prefabs introuvables, poids, rangements absents) ; éditeur de loadouts (résumé, barre de remplissage, chargeur par défaut) |
 | Sondes moteur | plugin `GDC_MMCheckEngineProbePlugin` (`-probe=terms`, `loop`, `nullarray`, un lancement chacune) : les comportements du moteur et de TILW sur lesquels reposent les règles 5.6 et 5.7 ; plugin `GDC_MMCheckNavmeshProbePlugin` sur `T_Clean` : le tracé vers le bas trouve le sol et un toit, rien sous un point en l'air (règle 6.5) |
 | `T_Clean` | monde complet et propre : aucun constat |
 | `T_Faulty`, en anglais puis en français | un cas piégé par règle : chaque règle attendue sort le bon nombre de fois, avec la bonne gravité, sur la bonne entité ; le rapport est dans la bonne langue |
@@ -47,4 +47,4 @@ Chaque lancement vérifie aussi l'absence d'erreur de script dans le log, donc l
 
 ## Recette manuelle
 
-Reste à faire dans le Workbench, ce que la ligne de commande ne couvre pas : les fenêtres de Check Mission (réglages, résultat, boutons), le clic sur les liens de la Log Console, l'éditeur de loadouts (affichage, *Refresh Containers*, répartition, *Apply*).
+Reste à faire dans le Workbench, ce que la ligne de commande ne couvre pas : les fenêtres de Check Mission (réglages, résultat, boutons), le clic sur les liens de la Log Console, l'éditeur de loadouts (affichage, *Refresh Containers*, répartition, *Fix Overflow*, *Add Magazines*, *Apply*).

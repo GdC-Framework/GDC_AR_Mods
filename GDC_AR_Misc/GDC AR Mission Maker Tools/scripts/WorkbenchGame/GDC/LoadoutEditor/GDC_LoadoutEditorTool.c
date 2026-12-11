@@ -29,6 +29,12 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	[Attribute(defvalue: "Vest,ArmoredVest,Jacket,Pants,Back", desc: "Gear filled first by 'Distribute Items', comma-separated slot names. Other storages come after.", category: "Automatic Distribution")]
 	protected string m_sDistributionOrder;
 
+	[Attribute(desc: "Weight and fill of the loadout, updated by every button. Under each gear: its own weight + the weight it carries, then its fill. Press 'Refresh Containers' after editing the panel by hand.", category: "Summary")]
+	protected ref array<ref GDC_LoadoutSummaryLine> m_aSummary;
+
+	//! Counts asked by 'Add Magazines', kept for the next click during the Workbench session.
+	protected ref GDC_LoadoutMagazinesDialog m_MagazinesDialog;
+
 	//! Inventory entries left empty are removed (only those defined in the edited prefab itself; inherited ones are emptied).
 	protected static const bool REMOVE_EMPTY_ENTRIES = true;
 
@@ -55,6 +61,9 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	protected ref array<string> m_aWeaponLabels = {};
 	protected ref array<string> m_aGadgetKeys = {};
 	protected ref array<ref GDC_LoadoutContainer> m_aContainerBindings = {};
+
+	//! Weight limit of the loaded character's inventory, 0 when none.
+	protected float m_fMaxWeight;
 
 	//! Prefab that failed to load, not retried until the field changes.
 	protected ResourceName m_FailedPrefab;
@@ -207,6 +216,145 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		PrintWarnings("items distributed. Review the containers, then press 'Apply'.");
 	}
 
+	//! Moves the items beyond the limits of their storage to storages with room, following 'Distribution Order'.
+	//! Items that fit nowhere go to 'Items To Distribute'. Storages within their limits are not touched.
+	[ButtonAttribute("Fix Overflow")]
+	protected void FixOverflow()
+	{
+		if (!PreparePanel())
+			return;
+
+		if (!m_aItemsToDistribute)
+			m_aItemsToDistribute = {};
+
+		GDC_LoadoutItemCache itemCache = new GDC_LoadoutItemCache();
+		array<string> report = {};
+		int unplaced;
+		int taken = GDC_LoadoutStorageTree.FixOverflow(m_aContainers, m_aNodes, m_sDistributionOrder, itemCache, m_aItemsToDistribute, report, unplaced);
+
+		UpdateLabels();
+		StoreBindings();
+		UpdatePropertyPanel();
+
+		foreach (string line : report)
+		{
+			Print("[GDC LoadoutEditor] " + line);
+		}
+
+		if (unplaced > 0)
+			Print(string.Format("[GDC LoadoutEditor] %1 items fit in no storage and wait in 'Items To Distribute': remove some, or change the gear and press 'Distribute Items'.", unplaced), LogLevel.WARNING);
+
+		float wornWeight, weaponsWeight, equipmentWeight, inventoryWeight;
+		float total = GDC_LoadoutAnalysis.ComputeWeights(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, itemCache, wornWeight, weaponsWeight, equipmentWeight, inventoryWeight);
+		if (m_fMaxWeight > 0 && total > m_fMaxWeight)
+		{
+			float over = total - m_fMaxWeight;
+			Print(string.Format("[GDC LoadoutEditor] the character is still %1 kg over its weight limit: moving items does not lower it, remove some.", over.ToString(-1, 1)), LogLevel.WARNING);
+		}
+
+		if (taken == 0)
+			PrintWarnings("no storage over its limits: nothing moved.");
+		else
+			PrintWarnings(string.Format("%1 items moved out of storages over their limits. Review the containers, then press 'Apply'.", taken));
+	}
+
+	//! Tops up the spare magazines of each weapon to the counts asked in a dialog, with the magazine the weapon
+	//! is loaded with, and spreads them like 'Distribute Items'. Magazines already in the inventory count.
+	[ButtonAttribute("Add Magazines")]
+	protected void AddMagazines()
+	{
+		if (!PreparePanel())
+			return;
+
+		bool hasWeapon;
+		foreach (GDC_LoadoutWeaponSlot armed : m_aWeapons)
+		{
+			if (armed && !armed.m_Prefab.IsEmpty() && !GDC_LoadoutAnalysis.IsGrenadeSlot(armed))
+			{
+				hasWeapon = true;
+				break;
+			}
+		}
+
+		if (!hasWeapon)
+		{
+			Print("[GDC LoadoutEditor] the character has no weapon: no magazine to add.", LogLevel.WARNING);
+			return;
+		}
+
+		if (!m_MagazinesDialog)
+			m_MagazinesDialog = new GDC_LoadoutMagazinesDialog();
+
+		string question = string.Format("Spare magazines wanted for each weapon of %1.\n\nMagazines already in the inventory count: only the missing ones are added, with the magazine the weapon is loaded with.", GDC_LoadoutUtils.ShortName(m_Prefab));
+		if (Workbench.ScriptDialog("GDC Loadout Editor - add magazines", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_QUESTION, question), m_MagazinesDialog) == 0)
+			return;
+
+		array<ref GDC_LoadoutItem> toPlace = {};
+		array<string> report = {};
+		map<string, string> wells = new map<string, string>();
+		foreach (GDC_LoadoutWeaponSlot weapon : m_aWeapons)
+		{
+			if (!weapon || weapon.m_Prefab.IsEmpty() || GDC_LoadoutAnalysis.IsGrenadeSlot(weapon))
+				continue;
+
+			int wanted = m_MagazinesDialog.m_iOthers;
+			if (GDC_LoadoutAnalysis.IsPrimarySlot(weapon))
+				wanted = m_MagazinesDialog.m_iPrimary;
+			else if (GDC_LoadoutAnalysis.GetSlotType(weapon) == "secondary")
+				wanted = m_MagazinesDialog.m_iHandgun;
+
+			if (wanted <= 0)
+				continue;
+
+			string weaponName = GDC_LoadoutUtils.ShortName(weapon.m_Prefab);
+			int carried = GDC_LoadoutAnalysis.CountSpareMagazines(weapon, m_aContainers, wells);
+			if (carried < 0)
+			{
+				report.Insert(string.Format("%1 takes no magazine.", weaponName));
+				continue;
+			}
+
+			if (carried >= wanted)
+			{
+				report.Insert(string.Format("%1 already has %2 spare magazines.", weaponName, carried));
+				continue;
+			}
+
+			ResourceName magazine = FindMagazineFor(weapon.m_Prefab);
+			if (magazine.IsEmpty())
+			{
+				report.Insert(string.Format("%1 has no default magazine: add its magazines by hand.", weaponName));
+				continue;
+			}
+
+			toPlace.Insert(GDC_LoadoutItem.Create(magazine, wanted - carried));
+			report.Insert(string.Format("%1: %2 x %3 added (%4 spare magazines).", weaponName, wanted - carried, GDC_LoadoutUtils.ShortName(magazine), wanted));
+		}
+
+		if (!toPlace.IsEmpty())
+			GDC_LoadoutStorageTree.Distribute(toPlace, m_aContainers, m_aNodes, m_sDistributionOrder, new GDC_LoadoutItemCache(), report);
+
+		UpdateLabels();
+		StoreBindings();
+		UpdatePropertyPanel();
+
+		foreach (string line : report)
+		{
+			Print("[GDC LoadoutEditor] " + line);
+		}
+
+		if (toPlace.IsEmpty())
+			PrintWarnings("no magazine added.");
+		else
+			PrintWarnings("magazines added. Review the containers, then press 'Apply'.");
+	}
+
+	//! The magazine the weapon is loaded with.
+	protected ResourceName FindMagazineFor(ResourceName weapon)
+	{
+		return GDC_LoadoutAnalysis.ReadDefaultMagazine(weapon);
+	}
+
 	//! Writes the panel changes into the loaded prefab file.
 	[ButtonAttribute("Apply")]
 	protected void Apply()
@@ -332,6 +480,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		m_aGadgets = analysis.m_aGadgets;
 		m_aNodes = analysis.m_aNodes;
 		m_aContainers = analysis.m_aContainers;
+		m_fMaxWeight = analysis.m_fMaxWeight;
 
 		if (!m_aItemsToDistribute)
 			m_aItemsToDistribute = {};
@@ -419,6 +568,24 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			m_aWeapons = {};
 
 		GDC_LoadoutAnalysis.Check(m_aContainers, m_aNodes, m_aWeapons, m_aWarnings, null);
+		UpdateSummary();
+	}
+
+	protected void UpdateSummary()
+	{
+		if (!m_aSummary)
+			m_aSummary = {};
+
+		m_aSummary.Clear();
+		if (!m_aWorn || !m_aWeapons || !m_aGadgets || !m_aContainers)
+			return;
+
+		array<string> lines = {};
+		GDC_LoadoutSummary.Build(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, m_aNodes, m_fMaxWeight, lines);
+		foreach (string line : lines)
+		{
+			m_aSummary.Insert(GDC_LoadoutSummaryLine.Create(line));
+		}
 	}
 
 	protected void PrintWarnings(string doneMessage)
@@ -621,6 +788,8 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		target.m_sTargetStorage = source.m_sTargetStorage;
 		target.m_iTargetPurpose = source.m_iTargetPurpose;
 		target.m_sNodePath = source.m_sNodePath;
+		if (source.m_Fill)
+			target.m_Fill = GDC_LoadoutFillBar.Create(source.m_Fill.m_sText);
 
 		array<int> sourceIndices = {};
 		if (source.m_aSourceIndices)

@@ -9,6 +9,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 	protected static const string CHARACTERS = "Prefabs/GDC_CheckTests/Characters/";
 	protected static const ResourceName RIFLEMAN = "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et";
 	protected static const ResourceName UNARMED = "{2F912ED6E399FF47}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Unarmed.et";
+	protected static const ResourceName MAGAZINE = "{D8F2CA92583B23D3}Prefabs/Weapons/Magazines/Magazine_556x45_STANAG_30rnd_M855_M856_Last_5Tracer.et";
 
 	protected int m_iFailures;
 
@@ -20,6 +21,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		TestResourceStates();
 		TestExcludedAddons();
 		TestLoadouts();
+		TestLoadoutEditor();
 		Print(string.Format("%1 END %2", PREFIX, m_iFailures), LogLevel.NORMAL);
 		Workbench.Exit(0);
 	}
@@ -205,6 +207,29 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		Check("loadout.not_on_gear", notOnGear && notOnGear.m_aNotOnGear.Count() == 1 && notOnGear.m_aOverLimit.IsEmpty(), LoadoutDetail(notOnGear));
 
 		Check("loadout.not_a_character", GDC_LoadoutAnalysis.ReadPrefab("{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et") == null);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Loadout Editor: magazines and summary.
+	protected void TestLoadoutEditor()
+	{
+		GDC_LoadoutAnalysis rifleman = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
+		Check("editor.read", rifleman != null);
+		if (!rifleman)
+			return;
+
+		ResourceName rifle = rifleman.GetPrimaryWeapon();
+		ResourceName magazine = GDC_LoadoutAnalysis.ReadDefaultMagazine(rifle);
+		Check("editor.default_magazine", magazine == MAGAZINE, magazine);
+
+		array<string> lines = {};
+		GDC_LoadoutSummary.Build(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, rifleman.m_aNodes, rifleman.m_fMaxWeight, lines);
+		string summary = SCR_StringHelper.Join(" | ", lines);
+		Check("editor.summary", lines.Count() >= 4 && lines[0].StartsWith("TOTAL") && lines[0].Contains("80.0 kg") && summary.Contains("VEST" + GDC_LoadoutUtils.SEPARATOR) && summary.Contains("└ "), summary);
+
+		string halfBar = GDC_LoadoutUtils.FillBar(0.5);
+		string almostFull = GDC_LoadoutUtils.FillBar(0.99);
+		Check("editor.fill_bar", halfBar.StartsWith("██████████░") && !almostFull.EndsWith("█") && GDC_LoadoutUtils.FillBar(1.5) == GDC_LoadoutUtils.FillBar(1) && GDC_LoadoutUtils.PercentText(0.54) == "54 %", halfBar);
 	}
 
 	//------------------------------------------------------------------------------------------------
