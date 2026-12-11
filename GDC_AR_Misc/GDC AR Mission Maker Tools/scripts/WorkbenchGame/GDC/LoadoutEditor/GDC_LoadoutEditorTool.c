@@ -29,6 +29,9 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	[Attribute(defvalue: "Vest,ArmoredVest,Jacket,Pants,Back", desc: "Gear filled first by 'Distribute Items', comma-separated slot names. Other storages come after.", category: "Automatic Distribution")]
 	protected string m_sDistributionOrder;
 
+	[Attribute(desc: "Weight and fill of the loadout, updated by every button. Under each gear: its own weight + the weight it carries, then its fill. Press 'Refresh Containers' after editing the panel by hand.", category: "Summary")]
+	protected ref array<ref GDC_LoadoutSummaryLine> m_aSummary;
+
 	//! Inventory entries left empty are removed (only those defined in the edited prefab itself; inherited ones are emptied).
 	protected static const bool REMOVE_EMPTY_ENTRIES = true;
 
@@ -55,6 +58,9 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	protected ref array<string> m_aWeaponLabels = {};
 	protected ref array<string> m_aGadgetKeys = {};
 	protected ref array<ref GDC_LoadoutContainer> m_aContainerBindings = {};
+
+	//! Weight limit of the loaded character's inventory, 0 when none.
+	protected float m_fMaxWeight;
 
 	//! Prefab that failed to load, not retried until the field changes.
 	protected ResourceName m_FailedPrefab;
@@ -332,6 +338,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		m_aGadgets = analysis.m_aGadgets;
 		m_aNodes = analysis.m_aNodes;
 		m_aContainers = analysis.m_aContainers;
+		m_fMaxWeight = analysis.m_fMaxWeight;
 
 		if (!m_aItemsToDistribute)
 			m_aItemsToDistribute = {};
@@ -419,6 +426,24 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			m_aWeapons = {};
 
 		GDC_LoadoutAnalysis.Check(m_aContainers, m_aNodes, m_aWeapons, m_aWarnings, null);
+		UpdateSummary();
+	}
+
+	protected void UpdateSummary()
+	{
+		if (!m_aSummary)
+			m_aSummary = {};
+
+		m_aSummary.Clear();
+		if (!m_aWorn || !m_aWeapons || !m_aGadgets || !m_aContainers)
+			return;
+
+		array<string> lines = {};
+		GDC_LoadoutSummary.Build(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, m_aNodes, m_fMaxWeight, lines);
+		foreach (string line : lines)
+		{
+			m_aSummary.Insert(GDC_LoadoutSummaryLine.Create(line));
+		}
 	}
 
 	protected void PrintWarnings(string doneMessage)
@@ -621,6 +646,8 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		target.m_sTargetStorage = source.m_sTargetStorage;
 		target.m_iTargetPurpose = source.m_iTargetPurpose;
 		target.m_sNodePath = source.m_sNodePath;
+		if (source.m_Fill)
+			target.m_Fill = GDC_LoadoutFillBar.Create(source.m_Fill.m_sText);
 
 		array<int> sourceIndices = {};
 		if (source.m_aSourceIndices)
