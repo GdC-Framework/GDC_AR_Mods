@@ -532,6 +532,31 @@ class GDC_LoadoutSaveDialog
 	}
 }
 
+//! Counts asked by 'Add Magazines': spare magazines wanted per weapon, those already carried included. Add is the default button.
+class GDC_LoadoutMagazinesDialog
+{
+	[Attribute(defvalue: "6", desc: "Spare magazines wanted for the primary weapon (weapon slot 0)", params: "0 50 1")]
+	int m_iPrimary = 6;
+
+	[Attribute(defvalue: "2", desc: "Spare magazines wanted for the handgun (secondary slot)", params: "0 50 1")]
+	int m_iHandgun = 2;
+
+	[Attribute(defvalue: "0", desc: "Spare magazines or rockets wanted for the other weapons (launchers...)", params: "0 50 1")]
+	int m_iOthers = 0;
+
+	[ButtonAttribute("Add", true)]
+	protected int ButtonAdd()
+	{
+		return 1;
+	}
+
+	[ButtonAttribute("Cancel")]
+	protected int ButtonCancel()
+	{
+		return 0;
+	}
+}
+
 //! Confirmation before emptying the inventory; Cancel is the default button.
 class GDC_LoadoutClearDialog
 {

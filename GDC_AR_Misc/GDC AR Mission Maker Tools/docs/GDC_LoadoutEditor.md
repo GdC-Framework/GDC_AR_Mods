@@ -8,6 +8,7 @@ The **GDC Loadout Editor** is a World Editor tool to edit the loadout of a chara
 - shows each pocket, pouch or backpack with its real capacity (volume, slots, weight) and flags what will not fit in game;
 - can automatically distribute a list of items (magazines, grenades, medical supplies...) into the worn gear;
 - shows the total weight of the loadout and how full each piece of gear is;
+- adds the spare magazines of each weapon in one click;
 - works with vanilla, RHS or GDC prefabs, as long as they are in an editable project.
 
 The tool is provided by the **GDC Mission Maker Tools** addon. It adds nothing to the game: it only edits prefabs in the Workbench. There is no need to add this addon as a dependency of a mission: load it to edit, by ticking it in "Open With Addons" when starting the Workbench.
@@ -157,6 +158,18 @@ VEST  ·  Vest_ALICE_rifleman
 
 The pouches attached to the gear count in the weight of the gear, not separately. After editing the panel by hand (quantities, prefabs), click **Refresh Containers** to update the summary.
 
+## Adding magazines
+
+Click **Add Magazines**. A dialog asks how many spare magazines each weapon should have:
+
+| Field | Weapons | Default |
+|---|---|---|
+| **Primary** | primary weapon (weapon slot 0) | 6 |
+| **Handgun** | handgun (secondary slot) | 2 |
+| **Others** | other weapons, launchers for example (rockets) | 0 |
+
+The dialog keeps the last counts until Workbench is closed. Click **Add**: for each weapon, the tool counts the magazines already in the inventory that fit it, and adds what is missing, with **the magazine the weapon is loaded with**. They are placed like **Distribute Items** (magazine pouches first). Clicking again adds nothing as long as the count is reached. A weapon without a default magazine is reported in the console: add its magazines by hand.
+
 ## Buttons
 
 | Button | Role |
@@ -166,6 +179,7 @@ The pouches attached to the gear count in the weight of the gear, not separately
 | **Clear Inventory** | Empties the whole inventory of the panel, after confirmation. |
 | **Distribute Items** | Distributes the items of **Items To Distribute** into the gear. |
 | **Fix Overflow** | Moves the items of the storages over their limits to storages with room; those that fit nowhere go to **Items To Distribute**. |
+| **Add Magazines** | Asks how many spare magazines each weapon should have, then adds the missing ones. |
 | **Apply** | Applies the changes to the prefab, then offers to save the world. |
 
 ## Safeguards

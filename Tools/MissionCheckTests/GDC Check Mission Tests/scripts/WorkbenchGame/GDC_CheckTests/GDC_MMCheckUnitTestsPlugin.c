@@ -9,6 +9,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 	protected static const string CHARACTERS = "Prefabs/GDC_CheckTests/Characters/";
 	protected static const ResourceName RIFLEMAN = "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et";
 	protected static const ResourceName UNARMED = "{2F912ED6E399FF47}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Unarmed.et";
+	protected static const ResourceName MAGAZINE = "{D8F2CA92583B23D3}Prefabs/Weapons/Magazines/Magazine_556x45_STANAG_30rnd_M855_M856_Last_5Tracer.et";
 
 	protected int m_iFailures;
 
@@ -209,13 +210,17 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Loadout Editor: summary and fill bars.
+	//! Loadout Editor: magazines and summary.
 	protected void TestLoadoutEditor()
 	{
 		GDC_LoadoutAnalysis rifleman = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
 		Check("editor.read", rifleman != null);
 		if (!rifleman)
 			return;
+
+		ResourceName rifle = rifleman.GetPrimaryWeapon();
+		ResourceName magazine = GDC_LoadoutAnalysis.ReadDefaultMagazine(rifle);
+		Check("editor.default_magazine", magazine == MAGAZINE, magazine);
 
 		array<string> lines = {};
 		GDC_LoadoutSummary.Build(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, rifleman.m_aNodes, rifleman.m_fMaxWeight, lines);

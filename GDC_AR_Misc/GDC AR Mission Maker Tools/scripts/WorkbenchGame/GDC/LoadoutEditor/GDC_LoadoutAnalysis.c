@@ -5,6 +5,7 @@ class GDC_LoadoutAnalysis
 {
 	static const string NO_SPARE_MAGAZINE = "⚠ NO SPARE MAGAZINE"; //!< GDC_LoadoutUtils.ICON_WARNING
 	protected static const string MAGAZINE_WELL = "MagazineWell";
+	protected static const string MAGAZINE_TEMPLATE = "MagazineTemplate";
 	protected static const string PRIMARY_WEAPON_INDEX = ":0"; //!< key suffix of the primary weapon slot (WeaponSlotIndex 0)
 
 	ref GDC_LoadoutSnapshot m_Snapshot = new GDC_LoadoutSnapshot();
@@ -278,6 +279,97 @@ class GDC_LoadoutAnalysis
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! \return whether the slot is the primary weapon slot (weapon slot index 0), filled or not
+	static bool IsPrimarySlot(notnull GDC_LoadoutWeaponSlot weapon)
+	{
+		return weapon.m_sKey.EndsWith(PRIMARY_WEAPON_INDEX) && !IsGrenadeSlot(weapon);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return whether the slot holds grenades or throwables (CharacterGrenadeSlotComponent)
+	static bool IsGrenadeSlot(notnull GDC_LoadoutWeaponSlot weapon)
+	{
+		string className = weapon.m_sKey;
+		int separator = className.IndexOf(":");
+		if (separator >= 0)
+			className = className.Substring(0, separator);
+
+		typename slotType = className.ToType();
+		return slotType && slotType.IsInherited(CharacterGrenadeSlotComponent);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return WeaponSlotType of the slot ("primary", "secondary", "grenade"...), read from its label
+	//! "Weapon slot 2 (secondary)" built by GDC_LoadoutPrefabIO.ReadWeapons
+	static string GetSlotType(notnull GDC_LoadoutWeaponSlot weapon)
+	{
+		string label = BaseLabel(weapon.m_sLabel);
+		int opening = label.LastIndexOf("(");
+		int closing = label.LastIndexOf(")");
+		if (opening < 0 || closing <= opening)
+			return string.Empty;
+
+		return label.Substring(opening + 1, closing - opening - 1);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return the magazine a weapon is loaded with (MagazineTemplate of its first muzzle), empty if none
+	static ResourceName ReadDefaultMagazine(ResourceName weapon)
+	{
+		if (weapon.IsEmpty())
+			return ResourceName.Empty;
+
+		Resource resource = Resource.Load(weapon);
+		if (!resource || !resource.IsValid())
+			return ResourceName.Empty;
+
+		IEntitySource source = SCR_BaseContainerTools.FindEntitySource(resource);
+		if (!source)
+			return ResourceName.Empty;
+
+		for (int i = 0, count = source.GetComponentCount(); i < count; i++)
+		{
+			ResourceName magazine = FindMagazineTemplate(source.GetComponent(i));
+			if (!magazine.IsEmpty())
+				return magazine;
+		}
+
+		return ResourceName.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Depth first in the container and its sub-components ("components"), in their order, like FindWell.
+	protected static ResourceName FindMagazineTemplate(BaseContainer container)
+	{
+		if (!container)
+			return ResourceName.Empty;
+
+		if (container.GetVarIndex(MAGAZINE_TEMPLATE) >= 0)
+		{
+			ResourceName magazine;
+			container.Get(MAGAZINE_TEMPLATE, magazine);
+			if (!magazine.IsEmpty())
+				return magazine;
+		}
+
+		if (container.GetVarIndex("components") < 0)
+			return ResourceName.Empty;
+
+		BaseContainerList children = container.GetObjectArray("components");
+		if (!children)
+			return ResourceName.Empty;
+
+		for (int c = 0, count = children.Count(); c < count; c++)
+		{
+			ResourceName found = FindMagazineTemplate(children.Get(c));
+			if (!found.IsEmpty())
+				return found;
+		}
+
+		return ResourceName.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! \return the label without what Check appended ("Weapon slot 0 (primary)")
 	protected static string BaseLabel(string label)
 	{
@@ -304,7 +396,7 @@ class GDC_LoadoutAnalysis
 	//------------------------------------------------------------------------------------------------
 	//! A magazine fits when its MagazineWell class inherits the one of the weapon's first muzzle.
 	//! \return number of fitting magazines in the containers, -1 when there is no weapon or it takes no magazine
-	protected static int CountSpareMagazines(GDC_LoadoutWeaponSlot weapon, notnull array<ref GDC_LoadoutContainer> containers, notnull map<string, string> wells)
+	static int CountSpareMagazines(GDC_LoadoutWeaponSlot weapon, notnull array<ref GDC_LoadoutContainer> containers, notnull map<string, string> wells)
 	{
 		if (!weapon)
 			return -1;
