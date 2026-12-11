@@ -7,6 +7,10 @@ The **GDC Loadout Editor** is a World Editor tool to edit the loadout of a chara
 - shows the whole loadout on a single panel, with slot and prefab names;
 - shows each pocket, pouch or backpack with its real capacity (volume, slots, weight) and flags what will not fit in game;
 - can automatically distribute a list of items (magazines, grenades, medical supplies...) into the worn gear;
+- shows the total weight of the loadout and how full each piece of gear is;
+- adds the spare magazines of each weapon in one click;
+- lists, like an arsenal, the gear of the loaded mods that fits each slot of the character (catalog);
+- copies a loadout to several other prefabs at once;
 - works with vanilla, RHS or GDC prefabs, as long as they are in an editable project.
 
 The tool is provided by the **GDC Mission Maker Tools** addon. It adds nothing to the game: it only edits prefabs in the Workbench. There is no need to add this addon as a dependency of a mission: load it to edit, by ticking it in "Open With Addons" when starting the Workbench.
@@ -65,6 +69,15 @@ VEST > m67_2 (Pouch_Filbe_M67_Base)  ·  1 item, 1 / 1 slots
 - on the left, the storage: the worn gear (in capitals), the pouch and its prefab;
 - after the dot, the content and the capacity.
 
+Under the title, the **Fill** line shows how full the container is, for the fullest of its limits (volume, slots or weight):
+
+```
+██████████░░░░░░░░░░  54 %  volume
+❗ ████████████████████  115 %  volume
+```
+
+The bar cannot be edited: it is updated by every button of the tool. After editing the items by hand, click **Refresh Containers**. Automatic placement, storages not on the current gear and storages of unknown capacity show `no fill` and the reason.
+
 There are two kinds of storage:
 
 | Type | Examples | Capacity shown | What matters in game |
@@ -81,8 +94,8 @@ The last containers of the list are special:
 
 | Icon | Message | Meaning |
 |---|---|---|
-| ❗ | `OVER CAPACITY` | Too many items for the volume or number of slots: the excess will not be created. |
-| ❗ | `OVERWEIGHT` | The storage's max weight is exceeded (the content of attached pouches counts). |
+| ❗ | `OVER CAPACITY +240 (+15 %)`, `OVER CAPACITY +2 items` | Too many items for the volume or number of slots, by how much: the excess will not be created. |
+| ❗ | `OVERWEIGHT +1.2 kg` | The storage's max weight is exceeded, by how much (the content of attached pouches counts). |
 | ❗ | `NOT ACCEPTED: <item>` | This item type is not accepted by this pouch (a magazine in a grenade pouch for example). |
 | ❗ | `TOO LARGE: <item>` | The item is larger than what the storage accepts. |
 | ⚠ | `NOT ON CURRENT GEAR` | The targeted storage does not exist on the worn gear. |
@@ -118,6 +131,86 @@ For each item, the tool first looks for a free **slot-based pouch** that accepts
 
 Check the result in **Inventory**, then click **Apply**.
 
+## Fixing overfull storages
+
+When containers show `❗` (over capacity, overweight, item not accepted or too large), click **Fix Overflow**:
+
+1. in each storage over its limits, the tool keeps the items in their order as long as they fit, and takes out the rest (the last items of the list first). Items refused whatever the room (type not accepted, too large) are taken out too;
+2. the items taken out are placed in the storages with room, following **Distribution Order**, like **Distribute Items** (matching pouches first). Put `Back` first in **Distribution Order** to fill the backpack first;
+3. items that fit nowhere are moved to **Items To Distribute**: remove some, or change the gear and click **Distribute Items**.
+
+Storages within their limits are not touched. The console lists each move, for example `2 x Mag_STANAG: VEST > pouch -> BACK`.
+
+> **Note** — **Fix Overflow** fixes overfull storages, not an overweight character: moving items does not lower the total weight. When the total is over the character's limit, the console says so: remove items.
+
+## Summary
+
+The **Summary** section shows the weight and fill of the loadout, updated by every button:
+
+```
+TOTAL  ·  22.9 / 80.0 kg
+PARTS  ·  worn 10.8, weapons 3.9, equip. 1.6, inv. 6.6 kg
+VEST  ·  Vest_ALICE_rifleman
+  └ 2.0 + 2.5 kg  ·  volume 26 %
+```
+
+- the first line compares the total weight with the limit of the character's inventory; `❗ ... OVERWEIGHT +4.0 kg` when it is exceeded;
+- then two lines per worn gear with storage room: the gear and its prefab, then its own weight + the weight of what it carries, and how full it is (volume, or slots for slot-based pouches). `❗` marks gear over its capacity;
+- a last line counts the containers in alert, detailed in **Inventory**.
+
+The pouches attached to the gear count in the weight of the gear, not separately. After editing the panel by hand (quantities, prefabs), click **Refresh Containers** to update the summary.
+
+## Adding magazines
+
+Click **Add Magazines**. A dialog asks how many spare magazines each weapon should have:
+
+| Field | Weapons | Default |
+|---|---|---|
+| **Primary** | primary weapon (weapon slot 0) | 6 |
+| **Handgun** | handgun (secondary slot) | 2 |
+| **Others** | other weapons, launchers for example (rockets) | 0 |
+
+The dialog keeps the last counts until Workbench is closed. Click **Add**: for each weapon, the tool counts the magazines already in the inventory that fit it, and adds what is missing, with **the magazine the weapon is loaded with**. They are placed like **Distribute Items** (magazine pouches first). Clicking again adds nothing as long as the count is reached. A weapon without a default magazine is reported in the console: pick its magazines with the catalog (**MAGAZINES** view).
+
+## Catalog
+
+The **Catalog** section lists, like an arsenal, the prefabs of the loaded mods that fit the slots of the loaded character:
+
+| View | Lists | Fits when |
+|---|---|---|
+| **WORN** | clothing, for each worn slot | same body area as the slot (vest for `VEST`, helmet for `HAT`...) |
+| **WEAPONS** | weapons and throwables, for each weapon slot | same slot type (primary, secondary, grenade) |
+| **EQUIPMENT** | items for each equipment slot | item type accepted by the slot (binoculars, watch) |
+| **MAGAZINES** | magazines, for each weapon of the panel | same magazine well as the weapon; the one loaded in the weapon is marked `loaded in the weapon` |
+| **ITEMS** | every other item (medical supplies, radios, tools...) | always |
+
+1. Choose the **Catalog View**, and if needed type words in **Catalog Filter** (for example `alice`, `m16 tracer`): only prefabs whose path contains every word are listed.
+2. Click **Search Catalog**. The first search scans the mods (from a few seconds to a minute with large mods), then the scan is kept until the Workbench is closed. Results show the slot, the prefab and its weight; the current prefab of a slot is marked `current`. At most 150 results are listed: the console gives the total, add words to the filter to narrow it.
+3. Tick **Use** on the wanted results (a `✔` appears in the title), and set **Count** for magazines and items.
+4. Click **Use Picked**:
+   - clothing, weapons and equipment replace the current one of their slot. When a clothing item is replaced, the items it carried are placed in the new gear, as with **Refresh Containers** followed by **Distribute Items**;
+   - magazines and items are added to the inventory, like **Distribute Items**.
+
+Check the result, then click **Apply**.
+
+**Catalog Folders** sets the folders scanned in each mod (default `Prefabs/Characters,Prefabs/Weapons,Prefabs/Items`). Tick **Catalog Rescan** to scan again at the next search, after loading a mod or creating prefabs. Base prefabs (`..._base`) and characters are not listed.
+
+## Copying a loadout to other prefabs
+
+The **Copy** section writes the loadout of the panel into other character prefabs, for example to give the same gear to every rifleman of a mission.
+
+1. Add the target prefabs in **Copy Targets** (**+** button). They must be editable, like the loaded prefab.
+2. Tick the parts to copy: **Copy Worn**, **Copy Weapons**, **Copy Equipment**, **Copy Inventory**.
+3. Click **Copy To Targets**, check the list in the confirmation, then **Copy**.
+
+How each part is copied:
+
+- clothing, weapons and equipment: slot by slot, by slot name. A slot the target does not have is reported in the console;
+- inventory: the inventory of the target is replaced by the one of the panel, container by container. Items whose pouch is not on the target gear are placed again, like **Distribute Items**;
+- without **Copy Inventory**, the targets keep their items; those whose storage disappears with the new gear are placed in it.
+
+The panel is copied **as shown**, with its changes not applied yet: click **Apply** too to write them into the loaded prefab. The whole copy is a single **Ctrl+Z**. As with **Apply**, the tool then offers to save the world.
+
 ## Buttons
 
 | Button | Role |
@@ -126,7 +219,12 @@ Check the result in **Inventory**, then click **Apply**.
 | **Refresh Containers** | Adapts the inventory after a clothing change. |
 | **Clear Inventory** | Empties the whole inventory of the panel, after confirmation. |
 | **Distribute Items** | Distributes the items of **Items To Distribute** into the gear. |
+| **Fix Overflow** | Moves the items of the storages over their limits to storages with room; those that fit nowhere go to **Items To Distribute**. |
+| **Add Magazines** | Asks how many spare magazines each weapon should have, then adds the missing ones. |
 | **Apply** | Applies the changes to the prefab, then offers to save the world. |
+| **Search Catalog** | Lists the prefabs fitting the character for the chosen view. |
+| **Use Picked** | Puts the ticked catalog results on the loadout. |
+| **Copy To Targets** | Writes the loadout of the panel into the prefabs of **Copy Targets**. |
 
 ## Safeguards
 
@@ -136,6 +234,7 @@ The tool refuses or asks for confirmation in the following cases:
 - **Missing mod**: if prefabs of the loadout cannot be loaded (RHS not loaded for example), the console lists them at Load and **Apply is blocked**.
 - **Unusual write**: if Apply would lose more than half of the inventory, empty several clothing slots or put the same item in several slots, a confirmation is asked (**Cancel** by default).
 - **Prefab modified elsewhere**: if the prefab changed since the Load (edited by hand for example), Apply refuses to write; click **Load** and start again.
+- **Copy**: read-only targets, the loaded prefab itself and targets whose gear comes from a mod not loaded are skipped and listed in the console; the others are still written. The copy is refused in Edit Prefab mode: open a world.
 
 All tool messages in the console start with `[GDC LoadoutEditor]`.
 

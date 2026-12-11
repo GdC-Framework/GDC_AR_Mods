@@ -10,6 +10,9 @@ class GDC_LoadoutUtils
 	static const string ICON_WARNING = "⚠";
 	static const string ICON_AUTOMATIC = "🟡";
 
+	//! Catalog results ticked for 'Use Picked'
+	static const string ICON_PICKED = "✔";
+
 	//! Dialog icons, shown at the start of the text: Workbench dialogs have no icon option.
 	static const string DIALOG_WARNING = "⚠️";
 	static const string DIALOG_INFORMATION = "ℹ️";
@@ -55,6 +58,40 @@ class GDC_LoadoutUtils
 		}
 
 		return true;
+	}
+
+	//! Cells of the fill bars of the Inventory containers
+	static const int FILL_BAR_CELLS = 20;
+	static const string FILL_BAR_FULL = "█";
+	static const string FILL_BAR_EMPTY = "░";
+
+	//! "██████████░░░░░░░░░░": ratio 0.5, capped at a full bar. A non-zero fill shows at least one cell and a bar
+	//! is full only when the limit is reached.
+	static string FillBar(float ratio)
+	{
+		int cells = Math.Round(Math.Clamp(ratio, 0, 1) * FILL_BAR_CELLS);
+		if (ratio > 0 && cells == 0)
+			cells = 1;
+		else if (ratio < 1 && cells == FILL_BAR_CELLS)
+			cells = FILL_BAR_CELLS - 1;
+
+		string bar;
+		for (int cell = 0; cell < FILL_BAR_CELLS; cell++)
+		{
+			if (cell < cells)
+				bar += FILL_BAR_FULL;
+			else
+				bar += FILL_BAR_EMPTY;
+		}
+
+		return bar;
+	}
+
+	//! "54 %": string.Format only replaces %1 to %9, so the percent sign is appended
+	static string PercentText(float ratio)
+	{
+		int percent = Math.Round(ratio * 100);
+		return percent.ToString() + " %";
 	}
 
 	static string ItemCountText(int count)
@@ -352,6 +389,10 @@ class GDC_LoadoutContainer
 	[Attribute(uiwidget: UIWidgets.None)]
 	string m_sNodePath;
 
+	//! Read-only fill bar shown above the items, rebuilt with the title.
+	[Attribute(desc: "Fill of the container (the fullest of volume, slots and weight), updated by the buttons of the tool. Press 'Refresh Containers' after editing the items by hand.")]
+	ref GDC_LoadoutFillBar m_Fill;
+
 	[Attribute(desc: "Items spawned in this container")]
 	ref array<ref GDC_LoadoutItem> m_aItems;
 
@@ -448,6 +489,110 @@ class GDC_LoadoutContainer
 	}
 }
 
+//! One line of the Summary category: weight and fill of the loadout, read-only.
+[BaseContainerProps(), SCR_BaseContainerCustomTitleField("m_sText")]
+class GDC_LoadoutSummaryLine
+{
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sText;
+
+	static GDC_LoadoutSummaryLine Create(string text)
+	{
+		GDC_LoadoutSummaryLine line = new GDC_LoadoutSummaryLine();
+		line.m_sText = text;
+		return line;
+	}
+}
+
+//! Fill bar of an Inventory container: "██████████░░░░░░░░░░  54 %  volume", read-only (only its title shows).
+[BaseContainerProps(), SCR_BaseContainerCustomTitleField("m_sText")]
+class GDC_LoadoutFillBar
+{
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sText;
+
+	static GDC_LoadoutFillBar Create(string text)
+	{
+		GDC_LoadoutFillBar bar = new GDC_LoadoutFillBar();
+		bar.m_sText = text;
+		return bar;
+	}
+}
+
+//! Title "✔ SLOT  ·  prefab file name  ·  details" for catalog results, the mark showing the picked ones.
+class GDC_LoadoutCatalogTitle : BaseContainerCustomTitle
+{
+	override bool _WB_GetCustomTitle(BaseContainer source, out string title)
+	{
+		string label;
+		source.Get("m_sLabel", label);
+
+		ResourceName prefab;
+		source.Get("m_Prefab", prefab);
+
+		string details;
+		source.Get("m_sDetails", details);
+
+		bool use;
+		source.Get("m_bUse", use);
+
+		title = GDC_LoadoutUtils.Upper(label) + GDC_LoadoutUtils.SEPARATOR + GDC_LoadoutUtils.ShortName(prefab);
+		if (!details.IsEmpty())
+			title += GDC_LoadoutUtils.SEPARATOR + details;
+
+		if (use)
+			title = GDC_LoadoutUtils.ICON_PICKED + " " + title;
+
+		return true;
+	}
+}
+
+//! A catalog result: tick 'Use' then press 'Use Picked' to put the prefab on the loadout.
+[BaseContainerProps(), GDC_LoadoutCatalogTitle()]
+class GDC_LoadoutCatalogPick
+{
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sLabel;
+
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sDetails;
+
+	[Attribute(defvalue: "0", desc: "Put this prefab on the loadout at the next 'Use Picked'. Worn gear, weapons and equipment replace the current one of their slot; magazines and items are added to the inventory.")]
+	bool m_bUse;
+
+	[Attribute(defvalue: "1", desc: "Copies added to the inventory (magazines and items only)", params: "1 inf 1")]
+	int m_iCount;
+
+	[Attribute(desc: "Prefab found by the catalog", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "et")]
+	ResourceName m_Prefab;
+
+	static GDC_LoadoutCatalogPick Create(string label, ResourceName prefab, string details)
+	{
+		GDC_LoadoutCatalogPick pick = new GDC_LoadoutCatalogPick();
+		pick.m_sLabel = label;
+		pick.m_Prefab = prefab;
+		pick.m_sDetails = details;
+		pick.m_iCount = 1;
+		return pick;
+	}
+}
+
+//! Confirmation before copying the loadout onto other prefabs; Cancel is the default button.
+class GDC_LoadoutCopyDialog
+{
+	[ButtonAttribute("Copy")]
+	protected int ButtonCopy()
+	{
+		return 1;
+	}
+
+	[ButtonAttribute("Cancel", true)]
+	protected int ButtonCancel()
+	{
+		return 0;
+	}
+}
+
 //! Offered after Apply: the tool changes the prefab in memory, the Workbench save writes the file.
 class GDC_LoadoutSaveDialog
 {
@@ -459,6 +604,31 @@ class GDC_LoadoutSaveDialog
 
 	[ButtonAttribute("Later")]
 	protected int ButtonLater()
+	{
+		return 0;
+	}
+}
+
+//! Counts asked by 'Add Magazines': spare magazines wanted per weapon, those already carried included. Add is the default button.
+class GDC_LoadoutMagazinesDialog
+{
+	[Attribute(defvalue: "6", desc: "Spare magazines wanted for the primary weapon (weapon slot 0)", params: "0 50 1")]
+	int m_iPrimary = 6;
+
+	[Attribute(defvalue: "2", desc: "Spare magazines wanted for the handgun (secondary slot)", params: "0 50 1")]
+	int m_iHandgun = 2;
+
+	[Attribute(defvalue: "0", desc: "Spare magazines or rockets wanted for the other weapons (launchers...)", params: "0 50 1")]
+	int m_iOthers = 0;
+
+	[ButtonAttribute("Add", true)]
+	protected int ButtonAdd()
+	{
+		return 1;
+	}
+
+	[ButtonAttribute("Cancel")]
+	protected int ButtonCancel()
 	{
 		return 0;
 	}
