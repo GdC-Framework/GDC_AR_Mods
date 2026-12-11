@@ -7,6 +7,9 @@ class GDC_LoadoutSlotRef
 	ResourceName m_Prefab;
 	string m_sField;
 	ref array<ref ContainerIdPathEntry> m_aPath;
+
+	//! WeaponSlotType of a weapon slot ("primary", "secondary"...), empty for the other slots
+	string m_sSlotType;
 }
 
 //! One ItemsInitConfigurationItem of SCR_InventoryStorageManagerComponent.InitialInventoryItems.
@@ -244,7 +247,9 @@ class GDC_LoadoutPrefabIO
 			string key = string.Format("%1:%2", component.GetClassName(), slotIndex);
 			string label = string.Format("%1 %2 (%3)", kind, slotIndex, slotType);
 			array<ref ContainerIdPathEntry> path = { new ContainerIdPathEntry(COMPONENTS, componentIndex) };
-			snapshot.m_aWeapons.Insert(CreateSlotRef(key, label, weaponPrefab, WEAPON_TEMPLATE, path));
+			GDC_LoadoutSlotRef weaponRef = CreateSlotRef(key, label, weaponPrefab, WEAPON_TEMPLATE, path);
+			weaponRef.m_sSlotType = slotType;
+			snapshot.m_aWeapons.Insert(weaponRef);
 		}
 	}
 

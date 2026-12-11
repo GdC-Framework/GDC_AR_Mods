@@ -336,14 +336,19 @@ class GDC_LoadoutWeaponSlot
 	[Attribute(uiwidget: UIWidgets.None)]
 	string m_sLabel;
 
+	//! WeaponSlotType read from the prefab ("primary", "secondary", "grenade"...)
+	[Attribute(uiwidget: UIWidgets.None)]
+	string m_sSlotType;
+
 	[Attribute(desc: "Weapon or throwable in this slot. Leave empty to remove it.", uiwidget: UIWidgets.ResourcePickerThumbnail, params: "et")]
 	ResourceName m_Prefab;
 
-	static GDC_LoadoutWeaponSlot Create(string key, string label, ResourceName prefab)
+	static GDC_LoadoutWeaponSlot Create(string key, string label, ResourceName prefab, string slotType = string.Empty)
 	{
 		GDC_LoadoutWeaponSlot slot = new GDC_LoadoutWeaponSlot();
 		slot.m_sKey = key;
 		slot.m_sLabel = label;
+		slot.m_sSlotType = slotType;
 		slot.m_Prefab = prefab;
 		return slot;
 	}

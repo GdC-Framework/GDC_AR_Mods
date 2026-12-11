@@ -55,7 +55,7 @@ class GDC_LoadoutAnalysis
 		m_aWeapons.Clear();
 		foreach (GDC_LoadoutSlotRef weapon : m_Snapshot.m_aWeapons)
 		{
-			m_aWeapons.Insert(GDC_LoadoutWeaponSlot.Create(weapon.m_sKey, weapon.m_sLabel, weapon.m_Prefab));
+			m_aWeapons.Insert(GDC_LoadoutWeaponSlot.Create(weapon.m_sKey, weapon.m_sLabel, weapon.m_Prefab, weapon.m_sSlotType));
 		}
 
 		m_aGadgets.Clear();
@@ -299,17 +299,11 @@ class GDC_LoadoutAnalysis
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \return WeaponSlotType of the slot ("primary", "secondary", "grenade"...), read from its label
-	//! "Weapon slot 2 (secondary)" built by GDC_LoadoutPrefabIO.ReadWeapons
+	//! \return WeaponSlotType of the slot ("primary", "secondary", "grenade"...), as read from the prefab by
+	//! GDC_LoadoutPrefabIO.ReadWeapons
 	static string GetSlotType(notnull GDC_LoadoutWeaponSlot weapon)
 	{
-		string label = BaseLabel(weapon.m_sLabel);
-		int opening = label.LastIndexOf("(");
-		int closing = label.LastIndexOf(")");
-		if (opening < 0 || closing <= opening)
-			return string.Empty;
-
-		return label.Substring(opening + 1, closing - opening - 1);
+		return weapon.m_sSlotType;
 	}
 
 	//------------------------------------------------------------------------------------------------

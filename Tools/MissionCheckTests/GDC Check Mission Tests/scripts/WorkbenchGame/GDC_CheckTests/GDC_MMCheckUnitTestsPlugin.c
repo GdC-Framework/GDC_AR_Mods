@@ -222,6 +222,16 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		ResourceName magazine = GDC_LoadoutAnalysis.ReadDefaultMagazine(rifle);
 		Check("editor.default_magazine", magazine == MAGAZINE, magazine);
 
+		// WeaponSlotType read from the prefab, not from the displayed label
+		string primaryType;
+		foreach (GDC_LoadoutWeaponSlot weaponSlot : rifleman.m_aWeapons)
+		{
+			if (weaponSlot && GDC_LoadoutAnalysis.IsPrimarySlot(weaponSlot))
+				primaryType = GDC_LoadoutAnalysis.GetSlotType(weaponSlot);
+		}
+
+		Check("editor.slot_type", primaryType == "primary", primaryType);
+
 		array<string> lines = {};
 		GDC_LoadoutSummary.Build(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, rifleman.m_aNodes, rifleman.m_fMaxWeight, lines);
 		string summary = SCR_StringHelper.Join(" | ", lines);

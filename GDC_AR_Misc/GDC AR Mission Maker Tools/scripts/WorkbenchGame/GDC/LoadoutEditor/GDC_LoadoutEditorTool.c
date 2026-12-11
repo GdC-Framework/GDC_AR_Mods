@@ -59,6 +59,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	protected ref array<string> m_aWornKeys = {};
 	protected ref array<string> m_aWeaponKeys = {};
 	protected ref array<string> m_aWeaponLabels = {};
+	protected ref array<string> m_aWeaponSlotTypes = {};
 	protected ref array<string> m_aGadgetKeys = {};
 	protected ref array<ref GDC_LoadoutContainer> m_aContainerBindings = {};
 
@@ -695,6 +696,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 
 		m_aWeaponKeys.Clear();
 		m_aWeaponLabels.Clear();
+		m_aWeaponSlotTypes.Clear();
 		foreach (GDC_LoadoutWeaponSlot weapon : m_aWeapons)
 		{
 			if (!weapon)
@@ -702,6 +704,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 
 			m_aWeaponKeys.Insert(weapon.m_sKey);
 			m_aWeaponLabels.Insert(weapon.m_sLabel);
+			m_aWeaponSlotTypes.Insert(weapon.m_sSlotType);
 		}
 
 		m_aGadgetKeys.Clear();
@@ -751,6 +754,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 
 			weapon.m_sKey = m_aWeaponKeys[weaponIndex];
 			weapon.m_sLabel = m_aWeaponLabels[weaponIndex];
+			weapon.m_sSlotType = m_aWeaponSlotTypes[weaponIndex];
 		}
 
 		foreach (int gadgetIndex, GDC_LoadoutGadgetSlot gadget : m_aGadgets)
