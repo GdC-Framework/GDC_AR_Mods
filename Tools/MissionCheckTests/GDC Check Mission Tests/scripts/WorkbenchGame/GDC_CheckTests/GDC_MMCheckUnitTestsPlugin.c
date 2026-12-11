@@ -9,6 +9,8 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 	protected static const string CHARACTERS = "Prefabs/GDC_CheckTests/Characters/";
 	protected static const ResourceName RIFLEMAN = "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et";
 	protected static const ResourceName UNARMED = "{2F912ED6E399FF47}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Unarmed.et";
+	protected static const ResourceName MAGAZINE = "{D8F2CA92583B23D3}Prefabs/Weapons/Magazines/Magazine_556x45_STANAG_30rnd_M855_M856_Last_5Tracer.et";
+	protected static const ResourceName CANTEEN = "{630FB4AD4A735264}Prefabs/Items/Equipment/Canteens/Canteen_US_01.et";
 
 	protected int m_iFailures;
 
@@ -20,6 +22,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		TestResourceStates();
 		TestExcludedAddons();
 		TestLoadouts();
+		TestLoadoutEditor();
 		Print(string.Format("%1 END %2", PREFIX, m_iFailures), LogLevel.NORMAL);
 		Workbench.Exit(0);
 	}
@@ -205,6 +208,102 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		Check("loadout.not_on_gear", notOnGear && notOnGear.m_aNotOnGear.Count() == 1 && notOnGear.m_aOverLimit.IsEmpty(), LoadoutDetail(notOnGear));
 
 		Check("loadout.not_a_character", GDC_LoadoutAnalysis.ReadPrefab("{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et") == null);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Loadout Editor: magazines, catalog and summary.
+	protected void TestLoadoutEditor()
+	{
+		GDC_LoadoutAnalysis rifleman = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
+		Check("editor.read", rifleman != null);
+		if (!rifleman)
+			return;
+
+		ResourceName rifle = rifleman.GetPrimaryWeapon();
+		ResourceName magazine = GDC_LoadoutAnalysis.ReadDefaultMagazine(rifle);
+		Check("editor.default_magazine", magazine == MAGAZINE, magazine);
+		Check("editor.magazine_fits", GDC_LoadoutAnalysis.MagazineFits(MAGAZINE, rifle) && !GDC_LoadoutAnalysis.MagazineFits(CANTEEN, rifle));
+
+		ResourceName vest;
+		foreach (GDC_LoadoutWornSlot worn : rifleman.m_aWorn)
+		{
+			if (worn.m_sSlotName == "Vest")
+				vest = worn.m_Prefab;
+		}
+
+		GDC_LoadoutItemCache cache = new GDC_LoadoutItemCache();
+		CheckKind("editor.classify_rifle", rifle, GDC_ELoadoutCatalogKind.WEAPON, "primary", cache);
+		CheckKind("editor.classify_magazine", MAGAZINE, GDC_ELoadoutCatalogKind.MAGAZINE, GDC_LoadoutAnalysis.ReadMagazineWell(MAGAZINE), cache);
+		CheckKind("editor.classify_vest", vest, GDC_ELoadoutCatalogKind.WORN, string.Empty, cache);
+		CheckKind("editor.classify_canteen", CANTEEN, GDC_ELoadoutCatalogKind.ITEM, string.Empty, cache);
+		Check("editor.classify_character", GDC_LoadoutCatalog.Classify(RIFLEMAN, cache) == null);
+
+		GDC_LoadoutCatalog catalog = new GDC_LoadoutCatalog();
+		catalog.Build("Prefabs/Weapons/Rifles/M16,Prefabs/Weapons/Magazines");
+		array<GDC_LoadoutCatalogEntry> rifles = {};
+		catalog.Find(GDC_ELoadoutCatalogKind.WEAPON, "primary", GDC_LoadoutCatalog.SplitWords("M16A2"), rifles);
+		Check("editor.catalog_find", HasEntry(rifles, rifle), string.Format("%1 scanned, %2 kept, %3 found", catalog.m_iScanned, catalog.m_aEntries.Count(), rifles.Count()));
+
+		array<ref GDC_LoadoutCatalogMatch> matches = {};
+		int total;
+		catalog.Match(GDC_ELoadoutCatalogView.MAGAZINES, RIFLEMAN, rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, string.Empty, 500, matches, total);
+		bool defaultListed;
+		bool allFit = true;
+		foreach (GDC_LoadoutCatalogMatch match : matches)
+		{
+			if (match.m_Prefab == MAGAZINE)
+				defaultListed = match.m_sDetails.Contains("loaded in the weapon");
+
+			if (!GDC_LoadoutAnalysis.MagazineFits(match.m_Prefab, rifle))
+				allFit = false;
+		}
+
+		Check("editor.catalog_magazines", total > 0 && defaultListed && allFit, string.Format("%1 magazines", total));
+
+		catalog.Match(GDC_ELoadoutCatalogView.WEAPONS, RIFLEMAN, rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, "m16a2", 500, matches, total);
+		bool riflePrimary;
+		foreach (GDC_LoadoutCatalogMatch weaponMatch : matches)
+		{
+			if (weaponMatch.m_Prefab == rifle && weaponMatch.m_sTarget.EndsWith(":0"))
+				riflePrimary = weaponMatch.m_sDetails.Contains("current");
+		}
+
+		Check("editor.catalog_weapons", riflePrimary, string.Format("%1 weapons", total));
+
+		array<string> lines = {};
+		GDC_LoadoutSummary.Build(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, rifleman.m_aNodes, rifleman.m_fMaxWeight, lines);
+		string summary = SCR_StringHelper.Join(" | ", lines);
+		Check("editor.summary", lines.Count() >= 4 && lines[0].StartsWith("TOTAL") && lines[0].Contains("80.0 kg") && summary.Contains("VEST" + GDC_LoadoutUtils.SEPARATOR) && summary.Contains("└ "), summary);
+
+		string halfBar = GDC_LoadoutUtils.FillBar(0.5);
+		string almostFull = GDC_LoadoutUtils.FillBar(0.99);
+		Check("editor.fill_bar", halfBar.StartsWith("██████████░") && !almostFull.EndsWith("█") && GDC_LoadoutUtils.FillBar(1.5) == GDC_LoadoutUtils.FillBar(1) && GDC_LoadoutUtils.PercentText(0.54) == "54 %", halfBar);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CheckKind(string name, ResourceName prefab, GDC_ELoadoutCatalogKind kind, string key, GDC_LoadoutItemCache cache)
+	{
+		GDC_LoadoutCatalogEntry entry = GDC_LoadoutCatalog.Classify(prefab, cache);
+		if (!entry)
+		{
+			Check(name, false, prefab + " not classified");
+			return;
+		}
+
+		Check(name, entry.m_eKind == kind && (key.IsEmpty() || entry.m_sKey == key) && !entry.m_sKey.IsEmpty() == (kind != GDC_ELoadoutCatalogKind.ITEM),
+			string.Format("%1 kind %2 key '%3'", prefab, typename.EnumToString(GDC_ELoadoutCatalogKind, entry.m_eKind), entry.m_sKey));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static bool HasEntry(notnull array<GDC_LoadoutCatalogEntry> entries, ResourceName prefab)
+	{
+		foreach (GDC_LoadoutCatalogEntry entry : entries)
+		{
+			if (entry.m_Prefab == prefab)
+				return true;
+		}
+
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
