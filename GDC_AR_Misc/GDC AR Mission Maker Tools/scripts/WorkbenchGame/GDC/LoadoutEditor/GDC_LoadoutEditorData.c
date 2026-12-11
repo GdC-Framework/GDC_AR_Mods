@@ -84,6 +84,25 @@ class GDC_LoadoutUtils
 		return bar;
 	}
 
+	//! Rounds a positive excess up to a whole number of units, at least 1, so a small excess never shows as 0.
+	//! The margin keeps float noise (1.2 * 10 = 12.0000005) from adding a unit.
+	static int ExcessUnits(float excess)
+	{
+		int units = Math.Ceil(excess - 0.001);
+		if (units < 1)
+			return 1;
+
+		return units;
+	}
+
+	//! "0.1 kg": an excess weight rounded up to the tenth
+	static string ExcessKg(float excess)
+	{
+		float tenths = ExcessUnits(excess * 10);
+		float rounded = tenths / 10;
+		return rounded.ToString(-1, 1) + " kg";
+	}
+
 	//! "54 %": string.Format only replaces %1 to %9, so the percent sign is appended
 	static string PercentText(float ratio)
 	{

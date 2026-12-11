@@ -73,7 +73,7 @@ Under the title, the **Fill** line shows how full the container is, for the full
 ❗ ████████████████████  115 %  volume
 ```
 
-The bar cannot be edited: it is updated by every button of the tool. After editing the items by hand, click **Refresh Containers**. Automatic placement, storages not on the current gear and storages of unknown capacity show `no fill` and the reason.
+`❗` marks the bar when the container is in alert, as in its title. In a slot-based pouch, only the items the slots accept count. The bar cannot be edited: it is updated by every button of the tool. After editing the items by hand, click **Refresh Containers**. Automatic placement, storages not on the current gear and storages of unknown capacity show `no fill` and the reason.
 
 There are two kinds of storage:
 
@@ -140,7 +140,7 @@ VEST  ·  Vest_ALICE_rifleman
 ```
 
 - the first line compares the total weight with the limit of the character's inventory; `❗ ... OVERWEIGHT +4.0 kg` when it is exceeded;
-- then two lines per worn gear with storage room: the gear and its prefab, then its own weight + the weight of what it carries, and how full it is (volume, or slots for slot-based pouches). `❗` marks gear over its capacity;
+- then two lines per worn gear with storage room: the gear and its prefab, then its own weight + the weight of what it carries, and how full it is (volume, or slots for slot-based pouches). `❗` marks gear with a container in alert;
 - a last line counts the containers in alert, detailed in **Inventory**.
 
 The pouches attached to the gear count in the weight of the gear, not separately. After editing the panel by hand (quantities, prefabs), click **Refresh Containers** to update the summary.

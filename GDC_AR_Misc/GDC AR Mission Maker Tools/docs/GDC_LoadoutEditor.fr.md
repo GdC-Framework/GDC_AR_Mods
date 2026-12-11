@@ -73,7 +73,7 @@ Sous le titre, la ligne **Fill** montre le remplissage du conteneur, pour la plu
 ❗ ████████████████████  115 %  volume
 ```
 
-La barre n'est pas modifiable : elle est mise à jour par chaque bouton de l'outil. Après une modification des objets à la main, cliquez sur **Refresh Containers**. Le placement automatique, les rangements absents de l'équipement actuel et ceux dont la capacité est inconnue affichent `no fill` et la raison.
+`❗` marque la barre quand le conteneur est en alerte, comme dans son titre. Dans une pochette à emplacements, seuls les objets acceptés par les emplacements comptent. La barre n'est pas modifiable : elle est mise à jour par chaque bouton de l'outil. Après une modification des objets à la main, cliquez sur **Refresh Containers**. Le placement automatique, les rangements absents de l'équipement actuel et ceux dont la capacité est inconnue affichent `no fill` et la raison.
 
 Il existe deux sortes de rangements :
 
@@ -140,7 +140,7 @@ VEST  ·  Vest_ALICE_rifleman
 ```
 
 - la première ligne compare le poids total à la limite de l'inventaire du personnage ; `❗ ... OVERWEIGHT +4.0 kg` quand elle est dépassée ;
-- puis deux lignes par équipement porté qui a de la place de rangement : l'équipement et son prefab, puis son propre poids + le poids de ce qu'il porte, et son remplissage (volume, ou emplacements pour les pochettes à emplacements). `❗` signale un équipement au-delà de sa capacité ;
+- puis deux lignes par équipement porté qui a de la place de rangement : l'équipement et son prefab, puis son propre poids + le poids de ce qu'il porte, et son remplissage (volume, ou emplacements pour les pochettes à emplacements). `❗` signale un équipement dont un conteneur est en alerte ;
 - une dernière ligne compte les conteneurs en alerte, détaillés dans **Inventory**.
 
 Les pochettes accrochées à un équipement comptent dans le poids de cet équipement, pas à part. Après une modification à la main dans le panneau (quantités, prefabs), cliquez sur **Refresh Containers** pour mettre le résumé à jour.
