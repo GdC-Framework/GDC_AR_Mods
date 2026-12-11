@@ -213,6 +213,48 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		PrintWarnings("items distributed. Review the containers, then press 'Apply'.");
 	}
 
+	//! Moves the items beyond the limits of their storage to storages with room, following 'Distribution Order'.
+	//! Items that fit nowhere go to 'Items To Distribute'. Storages within their limits are not touched.
+	[ButtonAttribute("Fix Overflow")]
+	protected void FixOverflow()
+	{
+		if (!PreparePanel())
+			return;
+
+		if (!m_aItemsToDistribute)
+			m_aItemsToDistribute = {};
+
+		GDC_LoadoutItemCache itemCache = new GDC_LoadoutItemCache();
+		array<string> report = {};
+		int unplaced;
+		int taken = GDC_LoadoutStorageTree.FixOverflow(m_aContainers, m_aNodes, m_sDistributionOrder, itemCache, m_aItemsToDistribute, report, unplaced);
+
+		UpdateLabels();
+		StoreBindings();
+		UpdatePropertyPanel();
+
+		foreach (string line : report)
+		{
+			Print("[GDC LoadoutEditor] " + line);
+		}
+
+		if (unplaced > 0)
+			Print(string.Format("[GDC LoadoutEditor] %1 items fit in no storage and wait in 'Items To Distribute': remove some, or change the gear and press 'Distribute Items'.", unplaced), LogLevel.WARNING);
+
+		float wornWeight, weaponsWeight, equipmentWeight, inventoryWeight;
+		float total = GDC_LoadoutAnalysis.ComputeWeights(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, itemCache, wornWeight, weaponsWeight, equipmentWeight, inventoryWeight);
+		if (m_fMaxWeight > 0 && total > m_fMaxWeight)
+		{
+			float over = total - m_fMaxWeight;
+			Print(string.Format("[GDC LoadoutEditor] the character is still %1 kg over its weight limit: moving items does not lower it, remove some.", over.ToString(-1, 1)), LogLevel.WARNING);
+		}
+
+		if (taken == 0)
+			PrintWarnings("no storage over its limits: nothing moved.");
+		else
+			PrintWarnings(string.Format("%1 items moved out of storages over their limits. Review the containers, then press 'Apply'.", taken));
+	}
+
 	//! Writes the panel changes into the loaded prefab file.
 	[ButtonAttribute("Apply")]
 	protected void Apply()
