@@ -128,6 +128,18 @@ Pour chaque objet, l'outil cherche d'abord une **pochette à emplacements** libr
 
 Vérifiez le résultat dans **Inventory**, puis cliquez sur **Apply**.
 
+## Désengorger les rangements trop pleins
+
+Quand des conteneurs affichent `❗` (trop pleins, trop lourds, objet refusé ou trop grand), cliquez sur **Fix Overflow** :
+
+1. dans chaque rangement au-delà de ses limites, l'outil garde les objets dans leur ordre tant qu'ils tiennent, et retire le reste (les derniers de la liste d'abord). Les objets refusés quelle que soit la place (type non accepté, trop grand) sont retirés aussi ;
+2. les objets retirés sont rangés dans les rangements qui ont de la place, dans l'ordre de **Distribution Order**, comme avec **Distribute Items** (pochettes compatibles d'abord). Mettez `Back` en premier dans **Distribution Order** pour remplir le sac d'abord ;
+3. les objets qui ne tiennent nulle part vont dans **Items To Distribute** : retirez-en, ou changez d'équipement et cliquez sur **Distribute Items**.
+
+Les rangements dans leurs limites ne sont pas modifiés. La console liste chaque déplacement, par exemple `2 x Mag_STANAG: VEST > pouch -> BACK`.
+
+> **Remarque** — **Fix Overflow** règle les rangements trop pleins, pas un personnage trop lourd : déplacer des objets ne change pas le poids total. Quand le total dépasse la limite du personnage, la console le signale : il faut retirer des objets.
+
 ## Résumé
 
 La section **Summary** affiche le poids et le remplissage du loadout, mis à jour par chaque bouton :
@@ -153,6 +165,7 @@ Les pochettes accrochées à un équipement comptent dans le poids de cet équip
 | **Refresh Containers** | Adapte l'inventaire après un changement de tenue. |
 | **Clear Inventory** | Vide tout l'inventaire du panneau, après confirmation. |
 | **Distribute Items** | Répartit les objets de **Items To Distribute** dans l'équipement. |
+| **Fix Overflow** | Déplace les objets des rangements au-delà de leurs limites vers ceux qui ont de la place ; ceux qui ne tiennent nulle part vont dans **Items To Distribute**. |
 | **Apply** | Applique les modifications au prefab, puis propose de sauvegarder le monde. |
 
 ## Sécurités

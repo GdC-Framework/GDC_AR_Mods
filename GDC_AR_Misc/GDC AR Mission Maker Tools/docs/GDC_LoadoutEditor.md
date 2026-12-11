@@ -128,6 +128,18 @@ For each item, the tool first looks for a free **slot-based pouch** that accepts
 
 Check the result in **Inventory**, then click **Apply**.
 
+## Fixing overfull storages
+
+When containers show `❗` (over capacity, overweight, item not accepted or too large), click **Fix Overflow**:
+
+1. in each storage over its limits, the tool keeps the items in their order as long as they fit, and takes out the rest (the last items of the list first). Items refused whatever the room (type not accepted, too large) are taken out too;
+2. the items taken out are placed in the storages with room, following **Distribution Order**, like **Distribute Items** (matching pouches first). Put `Back` first in **Distribution Order** to fill the backpack first;
+3. items that fit nowhere are moved to **Items To Distribute**: remove some, or change the gear and click **Distribute Items**.
+
+Storages within their limits are not touched. The console lists each move, for example `2 x Mag_STANAG: VEST > pouch -> BACK`.
+
+> **Note** — **Fix Overflow** fixes overfull storages, not an overweight character: moving items does not lower the total weight. When the total is over the character's limit, the console says so: remove items.
+
 ## Summary
 
 The **Summary** section shows the weight and fill of the loadout, updated by every button:
@@ -153,6 +165,7 @@ The pouches attached to the gear count in the weight of the gear, not separately
 | **Refresh Containers** | Adapts the inventory after a clothing change. |
 | **Clear Inventory** | Empties the whole inventory of the panel, after confirmation. |
 | **Distribute Items** | Distributes the items of **Items To Distribute** into the gear. |
+| **Fix Overflow** | Moves the items of the storages over their limits to storages with room; those that fit nowhere go to **Items To Distribute**. |
 | **Apply** | Applies the changes to the prefab, then offers to save the world. |
 
 ## Safeguards
