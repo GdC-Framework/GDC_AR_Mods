@@ -209,7 +209,7 @@ Comment chaque partie est copiée :
 - inventaire : l'inventaire de la cible est remplacé par celui du panneau, conteneur par conteneur. Les objets dont la pochette n'est pas sur l'équipement de la cible sont rangés à nouveau, comme avec **Distribute Items** ;
 - sans **Copy Inventory**, les cibles gardent leurs objets ; ceux dont le rangement disparaît avec le nouvel équipement y sont rangés.
 
-Le panneau est copié **tel qu'il est affiché**, avec ses modifications pas encore appliquées : cliquez aussi sur **Apply** pour les écrire dans le prefab chargé. Toute la copie s'annule en un seul **Ctrl+Z**. Comme avec **Apply**, l'outil propose ensuite de sauvegarder le monde.
+Le panneau est copié **tel qu'il est affiché**, avec ses modifications pas encore appliquées : cliquez aussi sur **Apply** pour les écrire dans le prefab chargé. Les prefabs qui héritent d'une cible (prefabs enfants, comme les rôles faits à partir d'un soldat de base) changent avec elle, sauf s'ils définissent leur propre loadout : la confirmation le rappelle. Les cibles qui ont déjà ce loadout ne sont pas modifiées, et la console les liste à part. Toute la copie s'annule en un seul **Ctrl+Z**. Comme avec **Apply**, l'outil propose ensuite de sauvegarder le monde.
 
 ## Boutons
 

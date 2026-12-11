@@ -209,7 +209,7 @@ How each part is copied:
 - inventory: the inventory of the target is replaced by the one of the panel, container by container. Items whose pouch is not on the target gear are placed again, like **Distribute Items**;
 - without **Copy Inventory**, the targets keep their items; those whose storage disappears with the new gear are placed in it.
 
-The panel is copied **as shown**, with its changes not applied yet: click **Apply** too to write them into the loaded prefab. The whole copy is a single **Ctrl+Z**. As with **Apply**, the tool then offers to save the world.
+The panel is copied **as shown**, with its changes not applied yet: click **Apply** too to write them into the loaded prefab. Prefabs inheriting from a target (child prefabs, such as the roles made from a base soldier) change with it, unless they set their own loadout: the confirmation reminds it. Targets that already have the loadout are not modified, and the console lists them apart. The whole copy is a single **Ctrl+Z**. As with **Apply**, the tool then offers to save the world.
 
 ## Buttons
 

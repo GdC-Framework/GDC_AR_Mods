@@ -775,7 +775,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			names += "- " + GDC_LoadoutUtils.ShortName(listed) + "\n";
 		}
 
-		string question = string.Format("Copy the %1 of %2 (as shown in the panel) to %3 prefabs?\n\n%4\nTheir current %1 are replaced. One Ctrl+Z undoes the whole copy until the world is saved.", options.Describe(), GDC_LoadoutUtils.ShortName(m_Prefab), targets.Count(), names);
+		string question = string.Format("Copy the %1 of %2 (as shown in the panel) to %3 prefabs?\n\n%4\nTheir current %1 are replaced. Prefabs inheriting from a target (child prefabs) change with it, unless they set their own loadout.\n\nOne Ctrl+Z undoes the whole copy until the world is saved.", options.Describe(), GDC_LoadoutUtils.ShortName(m_Prefab), targets.Count(), names);
 		if (Workbench.ScriptDialog("GDC Loadout Editor - copy", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_QUESTION, question), new GDC_LoadoutCopyDialog()) == 0)
 			return;
 
@@ -787,6 +787,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			m_API.BeginEntityAction("GDC Loadout Editor - copy");
 
 		array<string> copied = {};
+		array<string> unchanged = {};
 		array<string> failed = {};
 		foreach (int index, ResourceName target : targets)
 		{
@@ -814,10 +815,17 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 				Print(string.Format("[GDC LoadoutEditor] %1: %2", targetName, line), LogLevel.WARNING);
 			}
 
-			if (ApplyTo(target, analysis.m_Snapshot, analysis.m_aWorn, analysis.m_aWeapons, analysis.m_aGadgets, analysis.m_aContainers, analysis.m_aWarnings))
+			// m_bPrefabModified is set by WriteChanges only when it writes: a target that already has the loadout is not modified
+			bool modifiedBefore = m_bPrefabModified;
+			m_bPrefabModified = false;
+			if (!ApplyTo(target, analysis.m_Snapshot, analysis.m_aWorn, analysis.m_aWeapons, analysis.m_aGadgets, analysis.m_aContainers, analysis.m_aWarnings))
+				failed.Insert(string.Format("%1: see the errors above.", targetName));
+			else if (m_bPrefabModified)
 				copied.Insert(targetName);
 			else
-				failed.Insert(string.Format("%1: see the errors above.", targetName));
+				unchanged.Insert(targetName);
+
+			m_bPrefabModified = m_bPrefabModified || modifiedBefore;
 		}
 
 		if (manageAction)
@@ -831,6 +839,8 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		}
 
 		Print(string.Format("[GDC LoadoutEditor] loadout copied to %1 of %2 prefabs.", copied.Count(), targets.Count()));
+		if (!unchanged.IsEmpty())
+			Print(string.Format("[GDC LoadoutEditor] already had this loadout, not modified: %1.", SCR_StringHelper.Join(", ", unchanged)));
 		if (!failed.IsEmpty())
 			ShowError(string.Format("%1 prefabs could not be written. See the console log for details.", failed.Count()));
 
