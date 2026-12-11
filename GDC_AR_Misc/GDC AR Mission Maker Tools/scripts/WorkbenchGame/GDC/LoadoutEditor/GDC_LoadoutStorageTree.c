@@ -1046,7 +1046,66 @@ class GDC_LoadoutStorageTree
 			}
 
 			container.m_sLabel = label;
+			container.m_Fill = GDC_LoadoutFillBar.Create(FillText(container, node, containers, itemCache));
 		}
+	}
+
+	//! Fill bar of a container: "██████████░░░░░░░░░░  54 %  volume", for the fullest of its slots, volume and weight
+	//! limits, "❗ ..." past the limit; a short reason when no limit is known.
+	protected static string FillText(
+		notnull GDC_LoadoutContainer container,
+		GDC_LoadoutStorageNode node,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull GDC_LoadoutItemCache itemCache)
+	{
+		if (!node)
+		{
+			if (container.m_sTargetStorage.IsEmpty())
+				return "no fill: the game picks the storage";
+
+			return "no fill: storage not found on the current gear";
+		}
+
+		float ratio = -1;
+		string measure;
+		if (node.m_bSlotBased)
+		{
+			int slotCount = node.m_aSlotTypes.Count();
+			if (slotCount > 0)
+			{
+				array<string> itemTypes = {};
+				itemCache.CollectTypes(container, itemTypes);
+				// float division: both counts are integers
+				float usedSlots = itemTypes.Count();
+				ratio = usedSlots / slotCount;
+				measure = "slots";
+			}
+		}
+		else if (node.m_bCapacityKnown && node.m_fCapacity > 0)
+		{
+			bool hasUnknown;
+			ratio = itemCache.UsedVolume(container, hasUnknown) / node.m_fCapacity;
+			measure = "volume";
+		}
+
+		if (!node.m_bSlotBased && node.m_fMaxWeight > 0)
+		{
+			float weightRatio = SubtreeWeight(node, containers, itemCache) / node.m_fMaxWeight;
+			if (weightRatio > ratio)
+			{
+				ratio = weightRatio;
+				measure = "weight";
+			}
+		}
+
+		if (ratio < 0)
+			return "no fill: capacity unknown";
+
+		string text = GDC_LoadoutUtils.FillBar(ratio) + "  " + GDC_LoadoutUtils.PercentText(ratio) + "  " + measure;
+		if (ratio > 1)
+			text = GDC_LoadoutUtils.ICON_OVER_LIMIT + " " + text;
+
+		return text;
 	}
 
 	//! Slot-based storage: one item per slot, only accepted item types.
@@ -1085,7 +1144,7 @@ class GDC_LoadoutStorageTree
 
 		if (fitted < accepted)
 		{
-			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY");
+			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY +" + GDC_LoadoutUtils.ItemCountText(accepted - fitted));
 			outWarnings.Insert(string.Format("%1: %2 items for %3 slots, only %4 will be spawned there.", node.m_sLabel, itemTypes.Count(), slotCount, fitted));
 			if (outProblems)
 				outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.SLOTS, node.m_sLabel, string.Empty, itemTypes.Count().ToString(), slotCount.ToString()));
@@ -1181,7 +1240,9 @@ class GDC_LoadoutStorageTree
 			details.Insert(string.Format("%1 / %2", shownUsed, shownCapacity));
 			if (used > node.m_fCapacity)
 			{
-				alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY");
+				int excess = shownUsed - shownCapacity;
+				string overVolume = string.Format(" OVER CAPACITY +%1 (+", excess) + GDC_LoadoutUtils.PercentText(used / node.m_fCapacity - 1) + ")";
+				alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + overVolume);
 				outWarnings.Insert(string.Format("%1: over capacity (%2 / %3), the game may not spawn every item.", node.m_sLabel, shownUsed, shownCapacity));
 				if (outProblems)
 					outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.VOLUME, node.m_sLabel, string.Empty, shownUsed.ToString(), shownCapacity.ToString()));
@@ -1198,7 +1259,8 @@ class GDC_LoadoutStorageTree
 		details.Insert(string.Format("%1 / %2 kg", weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));
 		if (weight > node.m_fMaxWeight)
 		{
-			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVERWEIGHT");
+			float overWeight = weight - node.m_fMaxWeight;
+			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVERWEIGHT +" + overWeight.ToString(-1, 1) + " kg");
 			outWarnings.Insert(string.Format("%1: overweight (%2 / %3 kg), the game may not spawn every item.", node.m_sLabel, weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));
 			if (outProblems)
 				outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.WEIGHT, node.m_sLabel, string.Empty, weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));
@@ -1263,15 +1325,7 @@ class GDC_LoadoutStorageTree
 		notnull array<string> outReport)
 	{
 		array<GDC_LoadoutContainer> candidates = {};
-		array<string> order = {};
-		slotOrder.Split(",", order, true);
-		foreach (string orderedSlot : order)
-		{
-			orderedSlot.TrimInPlace();
-			AddCandidates(containers, nodes, orderedSlot, candidates);
-		}
-
-		AddCandidates(containers, nodes, string.Empty, candidates);
+		CollectCandidates(containers, nodes, slotOrder, candidates);
 
 		GDC_LoadoutContainer automatic;
 		foreach (GDC_LoadoutContainer container : containers)
@@ -1305,6 +1359,220 @@ class GDC_LoadoutStorageTree
 			if (unplaced > 0)
 				outReport.Insert(string.Format("%1: %2 copies did not fit and were put in automatic placement.", GDC_LoadoutUtils.ShortName(item.m_Prefab), unplaced));
 		}
+	}
+
+	//! General storages of known capacity, those of the gear named in slotOrder ("Vest,Jacket,...") first.
+	protected static void CollectCandidates(
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull array<ref GDC_LoadoutStorageNode> nodes,
+		string slotOrder,
+		notnull array<GDC_LoadoutContainer> outCandidates)
+	{
+		array<string> order = {};
+		slotOrder.Split(",", order, true);
+		foreach (string orderedSlot : order)
+		{
+			orderedSlot.TrimInPlace();
+			AddCandidates(containers, nodes, orderedSlot, outCandidates);
+		}
+
+		AddCandidates(containers, nodes, string.Empty, outCandidates);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	// Overflow
+	//------------------------------------------------------------------------------------------------
+
+	//! Takes out of each storage the items beyond its limits (type not accepted, too large, slots, volume, weight,
+	//! weight limit of the gear it is attached to), last items of the list first, and places them in the storages with
+	//! room like Distribute, following slotOrder. Storages within their limits are not touched.
+	//! \param outUnplaced receives the items that fit nowhere
+	//! \param outReport one line per move: "2 x Mag_STANAG: VEST > pouch -> BACK"
+	//! \param unplaced number of copies added to outUnplaced
+	//! \return number of copies taken out
+	static int FixOverflow(
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull array<ref GDC_LoadoutStorageNode> nodes,
+		string slotOrder,
+		notnull GDC_LoadoutItemCache itemCache,
+		notnull array<ref GDC_LoadoutItem> outUnplaced,
+		notnull array<string> outReport,
+		out int unplaced)
+	{
+		unplaced = 0;
+		array<ResourceName> takenPrefabs = {};
+		array<string> takenFrom = {};
+		foreach (GDC_LoadoutContainer container : containers)
+		{
+			if (!container)
+				continue;
+
+			GDC_LoadoutStorageNode node = FindByPath(nodes, container.m_sNodePath, container.m_iTargetPurpose);
+			if (node)
+				TakeOutOverflow(container, node, containers, nodes, itemCache, takenPrefabs, takenFrom);
+		}
+
+		if (takenPrefabs.IsEmpty())
+			return 0;
+
+		array<GDC_LoadoutContainer> candidates = {};
+		CollectCandidates(containers, nodes, slotOrder, candidates);
+
+		// moves grouped by item, source and destination, in the order they happen
+		array<string> moveKeys = {};
+		array<int> moveCounts = {};
+		foreach (int index, ResourceName prefab : takenPrefabs)
+		{
+			string destinationName = "Items To Distribute";
+			GDC_LoadoutContainer destination = FindRoom(candidates, containers, nodes, itemCache.Get(prefab), itemCache);
+			if (destination)
+			{
+				destination.AddItem(prefab);
+				destinationName = FindByPath(nodes, destination.m_sNodePath, destination.m_iTargetPurpose).m_sLabel;
+			}
+			else
+			{
+				AddToList(outUnplaced, prefab);
+				unplaced++;
+			}
+
+			string key = string.Format("%1: %2 -> %3", GDC_LoadoutUtils.ShortName(prefab), takenFrom[index], destinationName);
+			int keyIndex = moveKeys.Find(key);
+			if (keyIndex < 0)
+			{
+				moveKeys.Insert(key);
+				moveCounts.Insert(1);
+			}
+			else
+			{
+				moveCounts[keyIndex] = moveCounts[keyIndex] + 1;
+			}
+		}
+
+		foreach (int moveIndex, string moveKey : moveKeys)
+		{
+			outReport.Insert(string.Format("%1 x %2", moveCounts[moveIndex], moveKey));
+		}
+
+		return takenPrefabs.Count();
+	}
+
+	//! Removes from the container, one copy per entry of outPrefabs, the items its storage refuses whatever the room
+	//! (too large, type no slot accepts), then the last copies while a limit is exceeded.
+	protected static void TakeOutOverflow(
+		notnull GDC_LoadoutContainer container,
+		notnull GDC_LoadoutStorageNode node,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull array<ref GDC_LoadoutStorageNode> nodes,
+		notnull GDC_LoadoutItemCache itemCache,
+		notnull array<ResourceName> outPrefabs,
+		notnull array<string> outFrom)
+	{
+		for (int index = container.m_aItems.Count() - 1; index >= 0; index--)
+		{
+			GDC_LoadoutItem item = container.m_aItems[index];
+			if (!item || item.m_Prefab.IsEmpty() || item.m_iCount <= 0)
+				continue;
+
+			GDC_LoadoutItemInfo info = itemCache.Get(item.m_Prefab);
+			bool refused = !node.AcceptsSize(info);
+			if (!refused && node.m_bSlotBased)
+			{
+				array<string> single = { info.m_sType };
+				array<string> refusedTypes = {};
+				node.FitSlots(single, refusedTypes);
+				refused = !refusedTypes.IsEmpty();
+			}
+
+			if (refused)
+				TakeCopies(container, index, item.m_iCount, node.m_sLabel, outPrefabs, outFrom);
+		}
+
+		while (Exceeds(container, node, containers, nodes, itemCache))
+		{
+			int last = -1;
+			for (int lastIndex = container.m_aItems.Count() - 1; lastIndex >= 0; lastIndex--)
+			{
+				GDC_LoadoutItem candidate = container.m_aItems[lastIndex];
+				if (candidate && !candidate.m_Prefab.IsEmpty() && candidate.m_iCount > 0)
+				{
+					last = lastIndex;
+					break;
+				}
+			}
+
+			// the excess comes from the pouches attached below: they are handled with their own container
+			if (last < 0)
+				break;
+
+			TakeCopies(container, last, 1, node.m_sLabel, outPrefabs, outFrom);
+		}
+	}
+
+	//! Same limits as HasRoom, for the current content: slots, volume, weight of the storage and of the gear it is attached to.
+	protected static bool Exceeds(
+		notnull GDC_LoadoutContainer container,
+		notnull GDC_LoadoutStorageNode node,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull array<ref GDC_LoadoutStorageNode> nodes,
+		notnull GDC_LoadoutItemCache itemCache)
+	{
+		if (node.m_bSlotBased)
+		{
+			array<string> itemTypes = {};
+			itemCache.CollectTypes(container, itemTypes);
+			array<string> refused = {};
+			if (node.FitSlots(itemTypes, refused) < itemTypes.Count())
+				return true;
+		}
+		else
+		{
+			bool hasUnknown;
+			if (node.m_bCapacityKnown && itemCache.UsedVolume(container, hasUnknown) > node.m_fCapacity)
+				return true;
+
+			if (node.m_fMaxWeight > 0 && SubtreeWeight(node, containers, itemCache) > node.m_fMaxWeight)
+				return true;
+		}
+
+		GDC_LoadoutStorageNode parent = FindByPath(nodes, node.m_sParentPath, 0);
+		return parent && parent.m_fMaxWeight > 0 && SubtreeWeight(parent, containers, itemCache) > parent.m_fMaxWeight;
+	}
+
+	//! Takes count copies of the entry at index out of the container, the entry is removed once empty.
+	protected static void TakeCopies(
+		notnull GDC_LoadoutContainer container,
+		int index,
+		int count,
+		string from,
+		notnull array<ResourceName> outPrefabs,
+		notnull array<string> outFrom)
+	{
+		GDC_LoadoutItem item = container.m_aItems[index];
+		for (int copy = 0; copy < count; copy++)
+		{
+			outPrefabs.Insert(item.m_Prefab);
+			outFrom.Insert(from);
+		}
+
+		item.m_iCount -= count;
+		if (item.m_iCount <= 0)
+			container.m_aItems.Remove(index);
+	}
+
+	//! Adds one copy to a list of items, on the entry of the same prefab when there is one.
+	protected static void AddToList(notnull array<ref GDC_LoadoutItem> items, ResourceName prefab)
+	{
+		foreach (GDC_LoadoutItem item : items)
+		{
+			if (item && item.m_Prefab == prefab)
+			{
+				item.m_iCount++;
+				return;
+			}
+		}
+
+		items.Insert(GDC_LoadoutItem.Create(prefab, 1));
 	}
 
 	protected static void AddCandidates(

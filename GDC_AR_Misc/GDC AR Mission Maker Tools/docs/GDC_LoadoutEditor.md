@@ -7,6 +7,7 @@ The **GDC Loadout Editor** is a World Editor tool to edit the loadout of a chara
 - shows the whole loadout on a single panel, with slot and prefab names;
 - shows each pocket, pouch or backpack with its real capacity (volume, slots, weight) and flags what will not fit in game;
 - can automatically distribute a list of items (magazines, grenades, medical supplies...) into the worn gear;
+- shows the total weight of the loadout and how full each piece of gear is;
 - works with vanilla, RHS or GDC prefabs, as long as they are in an editable project.
 
 The tool is provided by the **GDC Mission Maker Tools** addon. It adds nothing to the game: it only edits prefabs in the Workbench. There is no need to add this addon as a dependency of a mission: load it to edit, by ticking it in "Open With Addons" when starting the Workbench.
@@ -65,6 +66,15 @@ VEST > m67_2 (Pouch_Filbe_M67_Base)  ·  1 item, 1 / 1 slots
 - on the left, the storage: the worn gear (in capitals), the pouch and its prefab;
 - after the dot, the content and the capacity.
 
+Under the title, the **Fill** line shows how full the container is, for the fullest of its limits (volume, slots or weight):
+
+```
+██████████░░░░░░░░░░  54 %  volume
+❗ ████████████████████  115 %  volume
+```
+
+The bar cannot be edited: it is updated by every button of the tool. After editing the items by hand, click **Refresh Containers**. Automatic placement, storages not on the current gear and storages of unknown capacity show `no fill` and the reason.
+
 There are two kinds of storage:
 
 | Type | Examples | Capacity shown | What matters in game |
@@ -81,8 +91,8 @@ The last containers of the list are special:
 
 | Icon | Message | Meaning |
 |---|---|---|
-| ❗ | `OVER CAPACITY` | Too many items for the volume or number of slots: the excess will not be created. |
-| ❗ | `OVERWEIGHT` | The storage's max weight is exceeded (the content of attached pouches counts). |
+| ❗ | `OVER CAPACITY +240 (+15 %)`, `OVER CAPACITY +2 items` | Too many items for the volume or number of slots, by how much: the excess will not be created. |
+| ❗ | `OVERWEIGHT +1.2 kg` | The storage's max weight is exceeded, by how much (the content of attached pouches counts). |
 | ❗ | `NOT ACCEPTED: <item>` | This item type is not accepted by this pouch (a magazine in a grenade pouch for example). |
 | ❗ | `TOO LARGE: <item>` | The item is larger than what the storage accepts. |
 | ⚠ | `NOT ON CURRENT GEAR` | The targeted storage does not exist on the worn gear. |
@@ -118,6 +128,35 @@ For each item, the tool first looks for a free **slot-based pouch** that accepts
 
 Check the result in **Inventory**, then click **Apply**.
 
+## Fixing overfull storages
+
+When containers show `❗` (over capacity, overweight, item not accepted or too large), click **Fix Overflow**:
+
+1. in each storage over its limits, the tool keeps the items in their order as long as they fit, and takes out the rest (the last items of the list first). Items refused whatever the room (type not accepted, too large) are taken out too;
+2. the items taken out are placed in the storages with room, following **Distribution Order**, like **Distribute Items** (matching pouches first). Put `Back` first in **Distribution Order** to fill the backpack first;
+3. items that fit nowhere are moved to **Items To Distribute**: remove some, or change the gear and click **Distribute Items**.
+
+Storages within their limits are not touched. The console lists each move, for example `2 x Mag_STANAG: VEST > pouch -> BACK`.
+
+> **Note** — **Fix Overflow** fixes overfull storages, not an overweight character: moving items does not lower the total weight. When the total is over the character's limit, the console says so: remove items.
+
+## Summary
+
+The **Summary** section shows the weight and fill of the loadout, updated by every button:
+
+```
+TOTAL  ·  22.9 / 80.0 kg
+PARTS  ·  worn 10.8, weapons 3.9, equip. 1.6, inv. 6.6 kg
+VEST  ·  Vest_ALICE_rifleman
+  └ 2.0 + 2.5 kg  ·  volume 26 %
+```
+
+- the first line compares the total weight with the limit of the character's inventory; `❗ ... OVERWEIGHT +4.0 kg` when it is exceeded;
+- then two lines per worn gear with storage room: the gear and its prefab, then its own weight + the weight of what it carries, and how full it is (volume, or slots for slot-based pouches). `❗` marks gear over its capacity;
+- a last line counts the containers in alert, detailed in **Inventory**.
+
+The pouches attached to the gear count in the weight of the gear, not separately. After editing the panel by hand (quantities, prefabs), click **Refresh Containers** to update the summary.
+
 ## Buttons
 
 | Button | Role |
@@ -126,6 +165,7 @@ Check the result in **Inventory**, then click **Apply**.
 | **Refresh Containers** | Adapts the inventory after a clothing change. |
 | **Clear Inventory** | Empties the whole inventory of the panel, after confirmation. |
 | **Distribute Items** | Distributes the items of **Items To Distribute** into the gear. |
+| **Fix Overflow** | Moves the items of the storages over their limits to storages with room; those that fit nowhere go to **Items To Distribute**. |
 | **Apply** | Applies the changes to the prefab, then offers to save the world. |
 
 ## Safeguards

@@ -81,33 +81,54 @@ class GDC_LoadoutAnalysis
 	//! count as 0 (the pouches attached to the gear are not counted)
 	float GetTotalWeight()
 	{
-		GDC_LoadoutItemCache cache = new GDC_LoadoutItemCache();
-		float total;
-		foreach (GDC_LoadoutWornSlot worn : m_aWorn)
+		float worn, weapons, equipment, inventory;
+		return ComputeWeights(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, new GDC_LoadoutItemCache(), worn, weapons, equipment, inventory);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Weight of a loadout by part, in kg; unknown weights count as 0 (the pouches attached to the gear are not counted).
+	//! Shared by GetTotalWeight (Check Mission rule 3.9) and the Summary of the Loadout Editor.
+	//! \return total weight
+	static float ComputeWeights(
+		notnull array<ref GDC_LoadoutWornSlot> wornSlots,
+		notnull array<ref GDC_LoadoutWeaponSlot> weaponSlots,
+		notnull array<ref GDC_LoadoutGadgetSlot> gadgetSlots,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull GDC_LoadoutItemCache cache,
+		out float worn,
+		out float weapons,
+		out float equipment,
+		out float inventory)
+	{
+		worn = 0;
+		weapons = 0;
+		equipment = 0;
+		inventory = 0;
+		foreach (GDC_LoadoutWornSlot wornSlot : wornSlots)
 		{
-			if (worn)
-				total += Math.Max(cache.Get(worn.m_Prefab).m_fWeight, 0);
+			if (wornSlot)
+				worn += Math.Max(cache.Get(wornSlot.m_Prefab).m_fWeight, 0);
 		}
 
-		foreach (GDC_LoadoutWeaponSlot weapon : m_aWeapons)
+		foreach (GDC_LoadoutWeaponSlot weaponSlot : weaponSlots)
 		{
-			if (weapon)
-				total += Math.Max(cache.Get(weapon.m_Prefab).m_fWeight, 0);
+			if (weaponSlot)
+				weapons += Math.Max(cache.Get(weaponSlot.m_Prefab).m_fWeight, 0);
 		}
 
-		foreach (GDC_LoadoutGadgetSlot gadget : m_aGadgets)
+		foreach (GDC_LoadoutGadgetSlot gadgetSlot : gadgetSlots)
 		{
-			if (gadget)
-				total += Math.Max(cache.Get(gadget.m_Prefab).m_fWeight, 0);
+			if (gadgetSlot)
+				equipment += Math.Max(cache.Get(gadgetSlot.m_Prefab).m_fWeight, 0);
 		}
 
-		foreach (GDC_LoadoutContainer container : m_aContainers)
+		foreach (GDC_LoadoutContainer container : containers)
 		{
 			if (container)
-				total += cache.UsedWeight(container);
+				inventory += cache.UsedWeight(container);
 		}
 
-		return total;
+		return worn + weapons + equipment + inventory;
 	}
 
 	//------------------------------------------------------------------------------------------------
