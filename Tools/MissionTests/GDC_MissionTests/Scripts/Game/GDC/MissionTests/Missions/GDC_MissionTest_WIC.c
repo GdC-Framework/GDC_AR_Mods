@@ -24,7 +24,7 @@ class GDC_WICPatrol
 class GDC_MissionTest_WIC : GDC_MissionTest
 {
 	protected const FactionKey ENEMY_FACTION = "FIA";
-	protected const int EXPECTED_FIA = 95;
+	protected const int EXPECTED_FIA = 96;
 	protected const float SAMPLE_PERIOD = 2;
 	// A patrol has reached a waypoint when its leader comes this close
 	protected const float WAYPOINT_REACHED = 15;
@@ -241,7 +241,7 @@ class GDC_MissionTest_WIC : GDC_MissionTest
 		CheckGroupSize("Reserve", 7);
 		CheckGroupSize("Grp_H", 7);
 		CheckGroupSize("Base2_Gate", 2);
-		CheckGroupSize("Base2_Guard", 4);
+		CheckGroupSize("Base2_Guard", 5);
 		CheckGroupSize("Base2_Crew", 2);
 		CheckGroupSize("Base2_MG_W_Crew", 2);
 		CheckGroupSize("Base2_MG_N_Crew", 2);
