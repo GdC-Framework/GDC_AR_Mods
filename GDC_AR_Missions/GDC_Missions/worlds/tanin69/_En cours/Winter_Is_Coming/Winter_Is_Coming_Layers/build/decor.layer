@@ -565,6 +565,14 @@ $grp GenericEntity : "{EDB539C08A95005B}Prefabs/Compositions/Misc/FreeRoamBuildi
   coords 4972.525 114.054 8558.774
   angles -5.207 -0.774 -0.259
  }
+ Base2_MG_W {
+  coords 4791.839 120.313 8094.532
+  angles 1.937 175.265 -9.062
+ }
+ Base2_MG_N {
+  coords 4861.196 111.469 8128.725
+  angles 0 43.03 0
+ }
 }
 $grp StaticModelEntity : "{F4D70CC286F0181E}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_metal_end_forest.et" {
  {
@@ -577,6 +585,6 @@ $grp StaticModelEntity : "{F4D70CC286F0181E}Prefabs/Structures/Military/Fortific
  }
 }
 Vehicle Base2_Car : "{F7E9AA0C813EABDA}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_FIA.et" {
- coords 4862 111.188 8124
- angles 0 90 0
+ coords 4866.396 110.669 8113.592
+ angles -4.457 89.791 2.692
 }

@@ -264,6 +264,19 @@ $grp SCR_AIGroup : "{6E725D44CA973C24}Prefabs/Groups/INDFOR/Group_FIA_SentryTeam
    "Base2_Crew_WP"
   }
  }
+ Base2_MG_W_Crew {
+  coords 4791.725 120.203 8098.365
+  angles 0 173.246 0
+  m_aStaticWaypoints {
+   "Base2_MG_W_WP"
+  }
+ }
+ Base2_MG_N_Crew {
+  coords 4860.305 113.062 8123.917
+  m_aStaticWaypoints {
+   "Base2_MG_N_WP"
+  }
+ }
 }
 $grp SCR_DefendWaypoint : "{7EE94B92D3D9D3F4}Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et" {
  Trench6_WP {
@@ -485,6 +498,27 @@ $grp SCR_DefendWaypoint : "{93291E72AC23930F}Prefabs/AI/Waypoints/AIWaypoint_Def
   coords 4862 112.25 8070
   angles 0 20 0
   CompletionRadius 15
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Base2_MG_W_WP {
+  coords 4790.83 120.402 8096.242
+  angles 0 -90 0
+  CompletionRadius 5
+  m_bFastInit 1
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Base2_MG_N_WP {
+  coords 4860.459 111.188 8125.898
+  CompletionRadius 10
+  m_bFastInit 1
   m_aDefendPresets {
    SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
     m_fFractionOfSA 1
