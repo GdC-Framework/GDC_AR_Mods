@@ -1,0 +1,580 @@
+$grp SCR_AIWaypoint : "{22A875E30470BD4F}Prefabs/AI/Waypoints/AIWaypoint_Patrol.et" {
+ Pat_W_WP1 {
+  coords 4760 82.406 8600
+ }
+ Pat_W_WP2 {
+  coords 4720 93.125 8420
+ }
+ Pat_W_WP3 {
+  coords 4850 100.781 8290
+ }
+ Pat_E_WP1 {
+  coords 5200 52.906 8560
+ }
+ Pat_E_WP2 {
+  coords 5180 57.531 8380
+ }
+ Pat_E_WP3 {
+  coords 5050 84.688 8290
+ }
+}
+$grp SCR_AIGroup : "{22F33D3EC8F281AB}Prefabs/Groups/INDFOR/Group_FIA_MachineGunTeam.et" {
+ Grp_1 {
+  components {
+   AIFormationComponent "{507E9DC12F541FE6}" {
+    DefaultFormation "line"
+   }
+  }
+  coords 4933.858 40.611 9069.557
+  angles 0 130.834 0
+  m_bSnapToTerrain 0
+  m_aStaticWaypoints {
+   "Grp_1_WP"
+  }
+ }
+ Grp_5 {
+  components {
+   AIFormationComponent "{507E9DC12F541FE6}" {
+    DefaultFormation "Line"
+   }
+  }
+  coords 4968.945 37.446 9080.166
+  angles 0 188.843 0
+  m_aUnitPrefabSlots {
+   "{244E2E8B42B42490}Prefabs/Characters/Factions/INDFOR/FIA/Special Units/Character_FIA_MG_Elite.et"
+   "{75FC25863194612A}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_AMG.et"
+  }
+ }
+}
+SCR_AIGroup Grp_4 : "{2CC26054775FBA2C}Prefabs/Groups/INDFOR/Group_FIA_Team_AT.et" {
+ coords 4944.973 42.238 8992.631
+ angles 0 332.149 0
+}
+$grp AIWaypointCycle : "{35BD6541CBB8AC08}Prefabs/AI/Waypoints/AIWaypoint_Cycle.et" {
+ Pat_W_Cycle {
+  coords 4760 82.406 8600
+  CycleWaypoints {
+   "Pat_W_WP1"
+   "Pat_W_WP2"
+   "Pat_W_WP3"
+  }
+ }
+ Pat_E_Cycle {
+  coords 5200 52.906 8560
+  CycleWaypoints {
+   "Pat_E_WP1"
+   "Pat_E_WP2"
+   "Pat_E_WP3"
+  }
+ }
+}
+$grp SCR_AIGroup : "{5BEA04939D148B1D}Prefabs/Groups/INDFOR/Group_FIA_FireTeam.et" {
+ Grp_2 {
+  coords 4898.725 35.991 9143.698
+  angles 0 64.972 0
+  m_aStaticWaypoints {
+   "Grp_2_WP"
+  }
+ }
+ Grp_A {
+  coords 5131.458 81.448 8591.354
+  angles 0 84.454 0
+  m_aStaticWaypoints {
+   "Grp_A_WP"
+  }
+ }
+ Grp_B {
+  coords 5066.109 97.68 8630.71
+  angles 0 64.972 0
+  m_aStaticWaypoints {
+   "Grp_B_WP"
+  }
+ }
+ Grp_F {
+  coords 5051.409 115.932 8542.634
+  angles 0 68.756 0
+  m_aStaticWaypoints {
+   "Grp_F_WP"
+  }
+ }
+ Trench_1 {
+  coords 4967.581 115.255 8473.32
+  angles 0 168.139 0
+  m_aUnitPrefabSlots {
+   "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+  }
+  m_aStaticWaypoints {
+   "Trench1_WP"
+  }
+ }
+ Trench_3 {
+  coords 4915.899 111.579 8540.517
+  angles 0 -141.244 0
+  m_aUnitPrefabSlots {
+   "{8515E8BD26A5D5F8}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Randomized.et"
+  }
+  m_aStaticWaypoints {
+   "Trench3_WP"
+  }
+ }
+ Trench_2 {
+  coords 4944.597 115.447 8477.62
+  angles 0 -141.244 0
+  m_aUnitPrefabSlots {
+   "{58E47E5A4D599432}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_MG.et"
+  }
+  m_aStaticWaypoints {
+   "Trench2_WP"
+  }
+ }
+ Trench_4 {
+  coords 4926.944 113.607 8527.705
+  angles 0 -120.471 0
+  m_aUnitPrefabSlots {
+   "{58E47E5A4D599432}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_MG.et"
+  }
+  m_aStaticWaypoints {
+   "Trench4_WP"
+  }
+ }
+ Trench_5 {
+  coords 4944.837 112.078 8567.871
+  angles 0 0.258 0
+  m_aUnitPrefabSlots {
+   "{8515E8BD26A5D5F8}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Randomized.et"
+  }
+  m_aStaticWaypoints {
+   "Trench5_WP"
+  }
+ }
+ Trench_6 {
+  coords 4964.254 113.492 8557.723
+  angles 0 0.258 0
+  m_aUnitPrefabSlots {
+   "{8515E8BD26A5D5F8}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Randomized.et"
+  }
+  m_aStaticWaypoints {
+   "Trench6_WP"
+  }
+ }
+ Trench_7 {
+  coords 4992.351 114.369 8558.458
+  angles 0 0.258 0
+  m_aUnitPrefabSlots {
+   "{8515E8BD26A5D5F8}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Randomized.et"
+  }
+  m_aStaticWaypoints {
+   "Trench7_WP"
+  }
+ }
+ Pat_W {
+  coords 4760 82.406 8600
+  m_aStaticWaypoints {
+   "Pat_W_Cycle"
+  }
+ }
+ Pat_E {
+  coords 5200 52.906 8560
+  m_aStaticWaypoints {
+   "Pat_E_Cycle"
+  }
+ }
+ Base2_Guard {
+  coords 4856 111.812 8086
+  m_aStaticWaypoints {
+   "Base2_Guard_WP"
+  }
+ }
+}
+$grp SCR_AIGroup : "{6E725D44CA973C24}Prefabs/Groups/INDFOR/Group_FIA_SentryTeam.et" {
+ Grp_3 {
+  coords 4871.469 40.939 9004.706
+  angles 0 38.455 0
+  m_aStaticWaypoints {
+   "Grp_3_WP"
+  }
+ }
+ Grp_D {
+  components {
+   AIFormationComponent "{507E9DC12F541FE6}" {
+    DefaultFormation "Line"
+   }
+  }
+  coords 5094.765 88.377 8572.454
+  angles 0 140.659 0
+  m_aStaticWaypoints {
+   "Grp_D_WP"
+  }
+ }
+ Grp_E {
+  components {
+   AIFormationComponent "{507E9DC12F541FE6}" {
+    DefaultFormation "Line"
+   }
+  }
+  coords 5111.321 85.691 8579.433
+  angles 0 60.055 0
+  m_aStaticWaypoints {
+   "Grp_E_WP"
+  }
+ }
+ Grp_G {
+  coords 4941.605 115.219 8502.538
+  angles 0 38.455 0
+  m_aUnitPrefabSlots {
+   "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+   "{8515E8BD26A5D5F8}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Randomized.et"
+   "{8515E8BD26A5D5F8}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Randomized.et"
+  }
+  m_aStaticWaypoints {
+   "Grp_G_WP"
+  }
+ }
+ Post_N {
+  coords 4953 59.891 8815
+  m_aStaticWaypoints {
+   "Post_N_WP"
+  }
+ }
+ Post_W {
+  coords 4715 88.031 8508
+  angles 0 270 0
+  m_aStaticWaypoints {
+   "Post_W_WP"
+  }
+ }
+ Post_E {
+  coords 5207 52.141 8416
+  angles 0 110 0
+  m_aStaticWaypoints {
+   "Post_E_WP"
+  }
+ }
+ Base2_Gate {
+  coords 4652 120.781 8166
+  angles 0 270 0
+  m_aStaticWaypoints {
+   "Base2_Gate_WP"
+  }
+ }
+ Base2_Crew {
+  coords 4847.554 111.859 8102.516
+  angles 0 20 0
+  m_aStaticWaypoints {
+   "Base2_Crew_WP"
+  }
+ }
+}
+$grp SCR_DefendWaypoint : "{7EE94B92D3D9D3F4}Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et" {
+ Trench6_WP {
+  coords 4964.353 113.476 8557.831
+  CompletionRadius 1.5
+ }
+ Trench7_WP {
+  coords 4992.449 114.353 8558.566
+  CompletionRadius 1.5
+ }
+}
+$grp SCR_DefendWaypoint : "{93291E72AC23930F}Prefabs/AI/Waypoints/AIWaypoint_Defend.et" {
+ Grp_1_WP {
+  coords 4930.638 40.554 9070.578
+  CompletionRadius 10
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_2_WP {
+  coords 4904.004 36.2 9151.746
+  CompletionRadius 15
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_3_WP {
+  coords 4871.829 41.372 9005.583
+  CompletionRadius 5
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_A_WP {
+  coords 5134.348 80.018 8590.814
+  CompletionRadius 5
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_B_WP {
+  coords 5066.392 97.496 8631.914
+  CompletionRadius 10
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_C_WP {
+  coords 5096.348 84.167 8587.531
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_D_WP {
+  coords 5093.955 88.755 8571.458
+  CompletionRadius 2
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_E_WP {
+  coords 5111.773 85.691 8578.005
+  CompletionRadius 2
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_F_WP {
+  coords 5048.558 115.989 8541.194
+  CompletionRadius 20
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Trench1_WP {
+  coords 4967.501 115.224 8473.277
+  CompletionRadius 1
+  m_aSettings {
+   GDC_AIHoldPositionSetting "{6B1A3C0DE0A1D001}" {
+    m_bFleeGrenades 1
+   }
+  }
+  m_bFastInit 1
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Trench2_WP {
+  coords 4944.947 115.416 8477.407
+  angles 0 120 0
+  CompletionRadius 2
+  m_aSettings {
+   GDC_AIHoldPositionSetting "{6B1A3C0DE0A1D001}" {
+   }
+  }
+  m_bFastInit 1
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Trench3_WP {
+  coords 4916.249 111.547 8540.304
+  angles 0 120 0
+  CompletionRadius 2
+  m_aSettings {
+   GDC_AIHoldPositionSetting "{6B1A3C0DE0A1D001}" {
+   }
+  }
+  m_bFastInit 1
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Trench4_WP {
+  coords 4926.556 113.575 8528.183
+  angles 0 120 0
+  CompletionRadius 2
+  m_aSettings {
+   GDC_AIHoldPositionSetting "{6B1A3C0DE0A1D001}" {
+   }
+  }
+  m_bFastInit 1
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Trench5_WP {
+  coords 4944.431 112.047 8567.819
+  angles 0 -98.498 0
+  CompletionRadius 2
+  m_aSettings {
+   GDC_AIHoldPositionSetting "{6B1A3C0DE0A1D001}" {
+   }
+  }
+  m_bFastInit 1
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_G_WP {
+  coords 4937.087 113.662 8497.906
+  angles 0 0 -11.151
+  CompletionRadius 15
+ }
+ Post_N_WP {
+  coords 4953 59.891 8815
+  CompletionRadius 25
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Post_W_WP {
+  coords 4715 88.031 8508
+  CompletionRadius 25
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Post_E_WP {
+  coords 5207 52.141 8416
+  CompletionRadius 25
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_H_WP {
+  coords 4957.665 115.89 8515.027
+  CompletionRadius 50
+ }
+ Base2_Gate_WP {
+  coords 4652 120.781 8166
+  angles 0 270 0
+  CompletionRadius 25
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Base2_Guard_WP {
+  coords 4856 111.812 8086
+  CompletionRadius 40
+ }
+ Base2_Crew_WP {
+  coords 4862 112.25 8070
+  angles 0 20 0
+  CompletionRadius 15
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+}
+$grp SCR_AIGroup : "{CE41AF625D05D0F0}Prefabs/Groups/INDFOR/Group_FIA_RifleSquad.et" {
+ Grp_C {
+  coords 5109.14 84.531 8587.6
+  angles 0 45.649 0
+  m_aStaticWaypoints {
+   "Grp_C_WP"
+  }
+ }
+ Grp_H {
+  coords 4957.124 115.888 8515.159
+  angles 0 48.269 0
+  m_aStaticWaypoints {
+   "Grp_H_WP"
+  }
+ }
+ Reserve {
+  coords 4962 115.812 8522
+ }
+}
+Vehicle UAZ_1 : "{E72D78E7F45532EC}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_UK59_FIA.et" {
+ components {
+  TILW_VehicleCrewComponent "{6B17142DCC8DF96C}" {
+   m_crewConfig TILW_CrewConfig "{6B17142DCF3B8ABA}" {
+    m_crewGroups {
+     TILW_CrewGroup "{6B17142DCE3F3679}" {
+      m_crewStations {
+       TILW_CrewStation "{6B17142DCB8B5D2F}" {
+        m_allowCargo 0
+        m_characters {
+         "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+         "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+        }
+       }
+      }
+     }
+    }
+    m_noTurretDismount 1
+   }
+  }
+ }
+ coords 4999.169 38.927 9051.283
+ angles 0 100.535 0
+}
+$grp GenericEntity : "{F76BD5785C7FE191}Prefabs/Systems/Compositions/PatrolPoint/PatrolPoint_ObservationPoint.et" {
+ Grp_1_ObsPost {
+  coords 4933.7 40.611 9068.609
+  angles 0 31.172 0
+ }
+ Grp_1_ObsPost2 {
+  coords 4927.144 40.611 9074.391
+  angles 0 -146.298 0
+ }
+ Trench_1_ObsPost {
+  components {
+   SCR_AISmartActionSentinelComponent "{5CB0DBCC796A6F1C}" {
+    m_fLookDirectionRange 120
+   }
+  }
+  coords 4967.524 115.256 8473.249
+  angles 0 88.926 0
+ }
+ Trench_4_ObsPost {
+  coords 4927.005 113.57 8527.788
+  angles 0 88.926 0
+ }
+ Trench_3_ObsPost {
+  coords 4916.577 111.52 8540.115
+  angles 0 88.926 0
+ }
+ Trench_2_ObsPost {
+  coords 4945.275 115.389 8477.219
+  angles 0 88.926 0
+ }
+ Trench_5_ObsPost {
+  coords 4944.057 112.02 8567.763
+  angles 0 82.427 0
+ }
+ Trench_6_ObsPost {
+  coords 4964.356 113.474 8557.86
+  angles 0 82.427 0
+ }
+ Trench_7_ObsPost {
+  coords 4992.453 114.351 8558.596
+  angles 0 82.427 0
+ }
+}

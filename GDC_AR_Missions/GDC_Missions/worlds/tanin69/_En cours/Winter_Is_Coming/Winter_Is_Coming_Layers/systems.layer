@@ -1,0 +1,19 @@
+TILW_FactionTriggerEntity Trg_FIA_Loose_MainCamp : "{8C576D46F6579229}Prefabs/Logic/Triggers/TILW_FactionTrigger.et" {
+ coords 4955.566 115.868 8513.325
+ angles 0 136.942 0
+ m_queryRadius 50
+ m_flagName "FIA_LOOSE_MAIN_CAMP"
+ m_ownerFactionKey "USSR"
+ m_ratioThreshold 0.5
+}
+TILW_MissionFrameworkEntity TILW_MF : "{8F846D0FD5D6EA51}Prefabs/MP/TILW_MissionFramework.et" {
+ coords 6412 157.875 6400
+ m_missionEvents {
+  TILW_MissionEvent "{6B193B8DDCE8FA7F}" {
+   m_name "FIA Main Camp QRF"
+   m_condition TILW_LiteralTerm "{6B193B8DE280DD46}" {
+    m_flagName "FIA_LOOSE_MAIN_CAMP"
+   }
+  }
+ }
+}
