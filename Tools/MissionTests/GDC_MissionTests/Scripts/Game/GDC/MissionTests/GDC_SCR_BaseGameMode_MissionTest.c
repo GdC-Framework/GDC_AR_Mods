@@ -77,6 +77,9 @@ modded class SCR_BaseGameMode
 
 			case "Tilw":
 				return new GDC_MissionTest_Tilw();
+
+			case "WIC":
+				return new GDC_MissionTest_WIC();
 		}
 
 		return null;

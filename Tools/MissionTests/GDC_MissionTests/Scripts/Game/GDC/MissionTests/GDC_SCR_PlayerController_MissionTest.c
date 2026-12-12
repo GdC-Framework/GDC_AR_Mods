@@ -43,6 +43,70 @@ modded class SCR_PlayerController
 			access.MoveInVehicleAny(rpl.GetEntity());
 	}
 
+	// Server side: last shot count reported by the owner
+	protected int m_iGDC_TestShotsReported;
+
+	//------------------------------------------------------------------------------------------------
+	//! Makes the player owning this controller face a position and fire (see SCR_CharacterControllerComponent
+	//! .GDC_SetTestFire), or stop firing. The owner reports its shot count every second. Server only.
+	void GDC_TestFire(vector target, bool fire)
+	{
+		Rpc(GDC_RpcDo_TestFire, target, fire);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return Shots fired by the player, as last reported by its machine. Server only.
+	int GDC_GetTestShots()
+	{
+		return m_iGDC_TestShotsReported;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void GDC_RpcDo_TestFire(vector target, bool fire)
+	{
+		IEntity character = GetControlledEntity();
+		if (!character)
+			return;
+
+		SCR_CharacterControllerComponent controller = SCR_CharacterControllerComponent.Cast(character.FindComponent(SCR_CharacterControllerComponent));
+		if (!controller)
+			return;
+
+		if (fire)
+		{
+			vector direction = vector.Direction(character.GetOrigin(), target);
+			controller.SetHeadingAngle(direction.ToYaw() * Math.DEG2RAD, true);
+		}
+
+		controller.GDC_SetTestFire(fire);
+		GetGame().GetCallqueue().Remove(GDC_ReportTestShots);
+		if (fire)
+			GetGame().GetCallqueue().CallLater(GDC_ReportTestShots, 1000, true);
+		else
+			GDC_ReportTestShots();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Owner side: sends the shot count to the server.
+	protected void GDC_ReportTestShots()
+	{
+		IEntity character = GetControlledEntity();
+		if (!character)
+			return;
+
+		SCR_CharacterControllerComponent controller = SCR_CharacterControllerComponent.Cast(character.FindComponent(SCR_CharacterControllerComponent));
+		if (controller)
+			Rpc(GDC_RpcAsk_ReportTestShots, controller.GDC_GetTestShots());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void GDC_RpcAsk_ReportTestShots(int shots)
+	{
+		m_iGDC_TestShotsReported = shots;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	//! Places the current camera of the player owning this controller (a spectator camera, say) a few metres
 	//! south of a position, looking north. Works with any manual camera, whatever the lobby. Server only.

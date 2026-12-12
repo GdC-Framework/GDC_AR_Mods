@@ -35,11 +35,14 @@ $worlds = @{
     'Support' = 'worlds/tanin69/_Tests/GDC_Support_AutoTest.ent'
     'Teleport' = 'worlds/tanin69/_Tests/GDC_Teleport_AutoTest.ent'
     'Tilw' = 'worlds/tanin69/_Tests/GDC_Tilw_AutoTest.ent'
+    'WIC' = 'worlds/tanin69/_En cours/Winter_Is_Coming/Winter_Is_Coming.ent'
 }
 # Mods needed by one mission only (IDs), loaded on top of the modset
 $missionAddons = @{
     'PDP' = 'REAPER_AiHelicopters'
     'PDPFallback' = 'REAPER_AiHelicopters'
+    # Winter Everon, FIA/US/USSR Winter Uniforms and its two dependencies (GUIDs)
+    'WIC' = '6A5518CA38D53144,6202D71060375C2D,5DC2B1B38FF98DEC,67300C6D4707EBC8'
 }
 $compileWorld = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
 if ($Compile -or $Smoke) {

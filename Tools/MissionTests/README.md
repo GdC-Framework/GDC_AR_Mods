@@ -108,6 +108,16 @@ Le log de chaque machine trace où passe une demande (lignes `CSI trace`) : reç
 - **Relance d'un client :** quand le serveur écrit `[GDC_MissionTest] RELAUNCH <profil>`, le lanceur arrête ce client et le relance. Le scénario s'en sert au cas 5.
 - **Non couvert :** le vrai clic à la souris. Les boutons sont déclenchés par script, sans passer par la souris.
 
+## WIC : Winter is coming (~13 min)
+
+Sur Winter Everon, avec les mods d'hiver de la mission. Les deux joueurs, invulnérables, attendent dans un bois à l'ouest du camp, à moins de 1 km des FIA surveillés (au-delà, les IA sont mises en sommeil).
+
+- **Mise en place :** entités nommées, 91 FIA, effectif de chaque groupe.
+- **Repos :** les patrouilles Pat_W et Pat_E passent par leurs trois points ; la réserve reste groupée et en place ; les postes, Grp_H et les groupes de Base2 tiennent leur position.
+- **Contact :** le joueur 1 est envoyé devant le poste ouest et lui tire dessus en deux rafales. Pat_W et la réserve doivent venir, Pat_W sans être attirée vers Tyrone. Le bilan donne aussi les tirs du poste et ce que la réserve sait de la menace.
+
+Les joueurs tirent par un ordre de test (`GDC_TestFire` dans `GDC_SCR_PlayerController_MissionTest.c`) : la machine du joueur appuie sur la détente toutes les 0,6 s, recharge, et renvoie au serveur le nombre de balles tirées. Sans tir, un groupe sans point de passage comme la réserve n'a rien à entendre et ne bouge pas.
+
 ## PDP : Purée de poix (~40 min)
 
 Le client 1 prend le Pilot (aSokol), le client 2 le TL de Voron. Les délais de la mission sont les vrais, sauf la levée du brouillard (7h00, soit 48 min après le début de la partie, sur 15 min) : le test vérifie ces délais dans le lobby, puis les ramène à 60 s et 120 s. Le lanceur charge en plus `REAPER_AiHelicopters`. Les joueurs sont déplacés par un RPC de test (`GDC_SCR_PlayerController_MissionTest.c`), faute de module de téléportation dans la mission.
