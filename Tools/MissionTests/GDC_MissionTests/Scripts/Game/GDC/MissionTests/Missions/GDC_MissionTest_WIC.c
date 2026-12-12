@@ -24,7 +24,7 @@ class GDC_WICPatrol
 class GDC_MissionTest_WIC : GDC_MissionTest
 {
 	protected const FactionKey ENEMY_FACTION = "FIA";
-	protected const int EXPECTED_FIA = 91;
+	protected const int EXPECTED_FIA = 95;
 	protected const float SAMPLE_PERIOD = 2;
 	// A patrol has reached a waypoint when its leader comes this close
 	protected const float WAYPOINT_REACHED = 15;
@@ -135,7 +135,8 @@ class GDC_MissionTest_WIC : GDC_MissionTest
 			"Pat_W", "Pat_W_WP1", "Pat_W_WP2", "Pat_W_WP3", "Pat_W_Cycle",
 			"Pat_E", "Pat_E_WP1", "Pat_E_WP2", "Pat_E_WP3", "Pat_E_Cycle",
 			"Reserve", "Grp_H", "Grp_H_WP",
-			"Base2_Gate", "Base2_Guard", "Base2_Crew", "Base2_Gate_WP", "Base2_Guard_WP", "Base2_Crew_WP"
+			"Base2_Gate", "Base2_Guard", "Base2_Crew", "Base2_Gate_WP", "Base2_Guard_WP", "Base2_Crew_WP",
+			"Base2_MG_W", "Base2_MG_N", "Base2_MG_W_Crew", "Base2_MG_N_Crew", "Base2_MG_W_WP", "Base2_MG_N_WP"
 		};
 		CheckEntitiesExist(names);
 		Check("Mission flag not set before the game", !IsFlagSet("FIA_LOOSE_MAIN_CAMP"));
@@ -242,6 +243,8 @@ class GDC_MissionTest_WIC : GDC_MissionTest
 		CheckGroupSize("Base2_Gate", 2);
 		CheckGroupSize("Base2_Guard", 4);
 		CheckGroupSize("Base2_Crew", 2);
+		CheckGroupSize("Base2_MG_W_Crew", 2);
+		CheckGroupSize("Base2_MG_N_Crew", 2);
 
 		AddPatrol("Pat_W");
 		AddPatrol("Pat_E");
@@ -257,6 +260,8 @@ class GDC_MissionTest_WIC : GDC_MissionTest
 		AddHolder("Base2_Gate", "Base2_Gate_WP");
 		AddHolder("Base2_Guard", "Base2_Guard_WP");
 		AddHolder("Base2_Crew", "Base2_Crew_WP");
+		AddHolder("Base2_MG_W_Crew", "Base2_MG_W_WP");
+		AddHolder("Base2_MG_N_Crew", "Base2_MG_N_WP");
 
 		m_bSampling = true;
 		GetGame().GetCallqueue().CallLater(Sample, SAMPLE_PERIOD * 1000, true);

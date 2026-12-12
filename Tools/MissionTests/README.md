@@ -112,7 +112,7 @@ Le log de chaque machine trace où passe une demande (lignes `CSI trace`) : reç
 
 Sur Winter Everon, avec les mods d'hiver de la mission. Les deux joueurs, invulnérables, attendent dans un bois à l'ouest du camp, à moins de 1 km des FIA surveillés (au-delà, les IA sont mises en sommeil).
 
-- **Mise en place :** entités nommées, 91 FIA, effectif de chaque groupe.
+- **Mise en place :** entités nommées, 95 FIA, effectif de chaque groupe.
 - **Repos :** les patrouilles Pat_W et Pat_E passent par leurs trois points ; la réserve reste groupée et en place ; les postes, Grp_H et les groupes de Base2 tiennent leur position.
 - **Contact :** le joueur 1 est envoyé devant le poste ouest et lui tire dessus en deux rafales. Pat_W et la réserve doivent venir, Pat_W sans être attirée vers Tyrone. Le bilan donne aussi les tirs du poste et ce que la réserve sait de la menace.
 
