@@ -1,3 +1,6 @@
+GenericEntity Spawn_QRF_Base2 {
+ coords 4720.536 134.433 7840.207
+}
 $grp SCR_AIWaypoint : "{22A875E30470BD4F}Prefabs/AI/Waypoints/AIWaypoint_Patrol.et" {
  Pat_W_WP1 {
   coords 4760 82.406 8600
@@ -611,4 +614,11 @@ $grp GenericEntity : "{F76BD5785C7FE191}Prefabs/Systems/Compositions/PatrolPoint
   coords 4992.453 114.351 8558.596
   angles 0 82.427 0
  }
+}
+GenericEntity Spawn_QRF_Base2_Rochers {
+ coords 5073.5 139.164 7737.3
+}
+SCR_SearchAndDestroyWaypoint QRF_Base2_SAD : "{B3E7B8DC2BAB8ACC}Prefabs/AI/Waypoints/AIWaypoint_SearchAndDestroy.et" {
+ coords 4848 111.812 8095
+ CompletionRadius 60
 }
