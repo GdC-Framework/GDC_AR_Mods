@@ -1046,7 +1046,70 @@ class GDC_LoadoutStorageTree
 			}
 
 			container.m_sLabel = label;
+			bool overLimit = icons.Contains(GDC_LoadoutUtils.ICON_OVER_LIMIT);
+			container.m_Fill = GDC_LoadoutFillBar.Create(FillText(container, node, containers, itemCache, overLimit));
 		}
+	}
+
+	//! Fill bar of a container: "██████████░░░░░░░░░░  54 %  volume", for the fullest of its slots, volume and weight
+	//! limits; a short reason when no limit is known. Slot-based pouches count the items placed by FitSlots, as the title.
+	//! \param overLimit the title of the container shows ❗: the bar shows it too
+	protected static string FillText(
+		notnull GDC_LoadoutContainer container,
+		GDC_LoadoutStorageNode node,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull GDC_LoadoutItemCache itemCache,
+		bool overLimit)
+	{
+		if (!node)
+		{
+			if (container.m_sTargetStorage.IsEmpty())
+				return "no fill: the game picks the storage";
+
+			return "no fill: storage not found on the current gear";
+		}
+
+		float ratio = -1;
+		string measure;
+		if (node.m_bSlotBased)
+		{
+			int slotCount = node.m_aSlotTypes.Count();
+			if (slotCount > 0)
+			{
+				array<string> itemTypes = {};
+				itemCache.CollectTypes(container, itemTypes);
+				array<string> refused = {};
+				// float division: both counts are integers
+				float usedSlots = node.FitSlots(itemTypes, refused);
+				ratio = usedSlots / slotCount;
+				measure = "slots";
+			}
+		}
+		else if (node.m_bCapacityKnown && node.m_fCapacity > 0)
+		{
+			bool hasUnknown;
+			ratio = itemCache.UsedVolume(container, hasUnknown) / node.m_fCapacity;
+			measure = "volume";
+		}
+
+		if (!node.m_bSlotBased && node.m_fMaxWeight > 0)
+		{
+			float weightRatio = SubtreeWeight(node, containers, itemCache) / node.m_fMaxWeight;
+			if (weightRatio > ratio)
+			{
+				ratio = weightRatio;
+				measure = "weight";
+			}
+		}
+
+		if (ratio < 0)
+			return "no fill: capacity unknown";
+
+		string text = GDC_LoadoutUtils.FillBar(ratio) + "  " + GDC_LoadoutUtils.PercentText(ratio) + "  " + measure;
+		if (overLimit || ratio > 1)
+			text = GDC_LoadoutUtils.ICON_OVER_LIMIT + " " + text;
+
+		return text;
 	}
 
 	//! Slot-based storage: one item per slot, only accepted item types.
@@ -1085,7 +1148,7 @@ class GDC_LoadoutStorageTree
 
 		if (fitted < accepted)
 		{
-			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY");
+			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY +" + GDC_LoadoutUtils.ItemCountText(accepted - fitted));
 			outWarnings.Insert(string.Format("%1: %2 items for %3 slots, only %4 will be spawned there.", node.m_sLabel, itemTypes.Count(), slotCount, fitted));
 			if (outProblems)
 				outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.SLOTS, node.m_sLabel, string.Empty, itemTypes.Count().ToString(), slotCount.ToString()));
@@ -1181,7 +1244,11 @@ class GDC_LoadoutStorageTree
 			details.Insert(string.Format("%1 / %2", shownUsed, shownCapacity));
 			if (used > node.m_fCapacity)
 			{
-				alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVER CAPACITY");
+				// rounded up: a small excess never shows as +0
+				int excess = GDC_LoadoutUtils.ExcessUnits(used - node.m_fCapacity);
+				int overPercent = GDC_LoadoutUtils.ExcessUnits((used / node.m_fCapacity - 1) * 100);
+				string overVolume = string.Format(" OVER CAPACITY +%1 (+", excess) + overPercent.ToString() + " %)";
+				alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + overVolume);
 				outWarnings.Insert(string.Format("%1: over capacity (%2 / %3), the game may not spawn every item.", node.m_sLabel, shownUsed, shownCapacity));
 				if (outProblems)
 					outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.VOLUME, node.m_sLabel, string.Empty, shownUsed.ToString(), shownCapacity.ToString()));
@@ -1198,7 +1265,7 @@ class GDC_LoadoutStorageTree
 		details.Insert(string.Format("%1 / %2 kg", weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));
 		if (weight > node.m_fMaxWeight)
 		{
-			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVERWEIGHT");
+			alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " OVERWEIGHT +" + GDC_LoadoutUtils.ExcessKg(weight - node.m_fMaxWeight));
 			outWarnings.Insert(string.Format("%1: overweight (%2 / %3 kg), the game may not spawn every item.", node.m_sLabel, weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));
 			if (outProblems)
 				outProblems.Insert(GDC_LoadoutLimitProblem.Create(GDC_ELoadoutLimit.WEIGHT, node.m_sLabel, string.Empty, weight.ToString(-1, 1), node.m_fMaxWeight.ToString(-1, 1)));

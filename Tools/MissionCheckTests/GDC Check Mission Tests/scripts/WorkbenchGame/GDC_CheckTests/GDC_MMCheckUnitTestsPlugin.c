@@ -20,6 +20,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		TestResourceStates();
 		TestExcludedAddons();
 		TestLoadouts();
+		TestLoadoutEditor();
 		Print(string.Format("%1 END %2", PREFIX, m_iFailures), LogLevel.NORMAL);
 		Workbench.Exit(0);
 	}
@@ -205,6 +206,26 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		Check("loadout.not_on_gear", notOnGear && notOnGear.m_aNotOnGear.Count() == 1 && notOnGear.m_aOverLimit.IsEmpty(), LoadoutDetail(notOnGear));
 
 		Check("loadout.not_a_character", GDC_LoadoutAnalysis.ReadPrefab("{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et") == null);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Loadout Editor: summary and fill bars.
+	protected void TestLoadoutEditor()
+	{
+		GDC_LoadoutAnalysis rifleman = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
+		Check("editor.read", rifleman != null);
+		if (!rifleman)
+			return;
+
+		array<string> lines = {};
+		GDC_LoadoutSummary.Build(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, rifleman.m_aNodes, rifleman.m_fMaxWeight, lines);
+		string summary = SCR_StringHelper.Join(" | ", lines);
+		Check("editor.summary", lines.Count() >= 4 && lines[0].StartsWith("TOTAL") && lines[0].Contains("80.0 kg") && summary.Contains("VEST" + GDC_LoadoutUtils.SEPARATOR) && summary.Contains("└ "), summary);
+
+		string halfBar = GDC_LoadoutUtils.FillBar(0.5);
+		string almostFull = GDC_LoadoutUtils.FillBar(0.99);
+		Check("editor.fill_bar", halfBar.StartsWith("██████████░") && !almostFull.EndsWith("█") && GDC_LoadoutUtils.FillBar(1.5) == GDC_LoadoutUtils.FillBar(1) && GDC_LoadoutUtils.PercentText(0.54) == "54 %", halfBar);
+		Check("editor.excess_rounded_up", GDC_LoadoutUtils.ExcessKg(0.04) == "0.1 kg" && GDC_LoadoutUtils.ExcessKg(1.2) == "1.2 kg", GDC_LoadoutUtils.ExcessKg(0.04));
 	}
 
 	//------------------------------------------------------------------------------------------------
