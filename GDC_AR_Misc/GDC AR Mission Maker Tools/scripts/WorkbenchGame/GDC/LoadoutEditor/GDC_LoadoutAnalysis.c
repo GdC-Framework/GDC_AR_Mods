@@ -333,13 +333,9 @@ class GDC_LoadoutAnalysis
 					label += GDC_LoadoutUtils.SEPARATOR + NO_SPARE_MAGAZINE;
 					outWarnings.Insert(string.Format("%1: no spare magazine for %2 in the inventory.", BaseLabel(weapon.m_sLabel), GDC_LoadoutUtils.ShortName(weapon.m_Prefab)));
 				}
-				else if (spare == 1)
+				else if (spare > 0)
 				{
-					label += GDC_LoadoutUtils.SEPARATOR + "1 spare magazine";
-				}
-				else if (spare > 1)
-				{
-					label += GDC_LoadoutUtils.SEPARATOR + string.Format("%1 spare magazines", spare);
+					label += GDC_LoadoutUtils.SEPARATOR + SpareMagazinesText(spare);
 				}
 			}
 
@@ -373,6 +369,23 @@ class GDC_LoadoutAnalysis
 	static string GetSlotType(notnull GDC_LoadoutWeaponSlot weapon)
 	{
 		return weapon.m_sSlotType;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \param spare spare magazines of a weapon, as CountSpareMagazines gives them
+	//! \return "6 spare magazines", "1 spare magazine", "no spare magazine", or "takes no magazine" for -1
+	static string SpareMagazinesText(int spare)
+	{
+		if (spare < 0)
+			return "takes no magazine";
+
+		if (spare == 0)
+			return "no spare magazine";
+
+		if (spare == 1)
+			return "1 spare magazine";
+
+		return string.Format("%1 spare magazines", spare);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -505,6 +518,51 @@ class GDC_LoadoutAnalysis
 		}
 
 		return count;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Takes magazines fitting the weapon out of the containers, from the last container of the panel and its last
+	//! items: an entry is removed once empty.
+	//! \param count magazines to take
+	//! \return magazines taken, fewer than count when the containers hold fewer
+	static int TakeSpareMagazines(GDC_LoadoutWeaponSlot weapon, notnull array<ref GDC_LoadoutContainer> containers, int count, notnull map<string, string> wells)
+	{
+		if (!weapon || count <= 0)
+			return 0;
+
+		typename weaponWell = GetWell(weapon.m_Prefab, wells).ToType();
+		if (!weaponWell)
+			return 0;
+
+		int taken = 0;
+		for (int c = containers.Count() - 1; c >= 0 && taken < count; c--)
+		{
+			GDC_LoadoutContainer container = containers[c];
+			if (!container || !container.m_aItems)
+				continue;
+
+			for (int i = container.m_aItems.Count() - 1; i >= 0 && taken < count; i--)
+			{
+				GDC_LoadoutItem item = container.m_aItems[i];
+				if (!item || item.m_iCount <= 0)
+					continue;
+
+				typename itemWell = GetWell(item.m_Prefab, wells).ToType();
+				if (!itemWell || !itemWell.IsInherited(weaponWell))
+					continue;
+
+				int copies = item.m_iCount;
+				if (copies > count - taken)
+					copies = count - taken;
+
+				item.m_iCount -= copies;
+				taken += copies;
+				if (item.m_iCount <= 0)
+					container.m_aItems.RemoveOrdered(i);
+			}
+		}
+
+		return taken;
 	}
 
 	//------------------------------------------------------------------------------------------------
