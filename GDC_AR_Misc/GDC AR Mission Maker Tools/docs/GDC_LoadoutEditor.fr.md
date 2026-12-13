@@ -105,7 +105,7 @@ L'icône se place en début de ligne pour repérer les problèmes d'un coup d'œ
 
 L'arme principale (emplacement d'arme 0) affiche ses chargeurs de rechange dans l'inventaire, par exemple `WEAPON SLOT 0 (PRIMARY) · 6 SPARE MAGAZINES`, ou `⚠ NO SPARE MAGAZINE`. Un chargeur compte s'il va dans l'arme (même puits de chargeur) ; celui qui est engagé dans l'arme ne compte pas.
 
-Check Mission (Ctrl+Alt+C) fait les mêmes contrôles sur tous les slots jouables de la mission : loadouts qui débordent (règle 3.6) et armes principales sans chargeur de rechange (règle 3.7). L'éditeur de loadouts en donne ensuite le détail.
+Check Mission (Ctrl+Alt+C) fait les mêmes contrôles sur tous les slots jouables de la mission : loadouts qui débordent (règle 3.5), armes principales sans chargeur de rechange (règle 3.6) et prefabs introuvables (règle 3.7). L'éditeur de loadouts en donne ensuite le détail.
 
 ## Changer de tenue
 
@@ -231,10 +231,10 @@ Le panneau est copié **tel qu'il est affiché**, avec ses modifications pas enc
 L'outil refuse ou demande confirmation dans les cas suivants :
 
 - **Prefab en lecture seule** (jeu de base ou mod compilé) : Apply affiche une erreur et n'écrit rien.
-- **Mod manquant** : si des prefabs du loadout ne peuvent pas être chargés (mod RHS non chargé par exemple), la console les liste au Load et **Apply est bloqué**.
+- **Prefab introuvable** : si des prefabs du loadout ne peuvent pas être chargés, la console les liste au Load. Soit leur mod n'est pas chargé (RHS par exemple), soit la référence est cassée (fichier supprimé ou renommé dans un mod, y compris dans le prefab parent). Tant qu'un **vêtement porté** est introuvable, **Apply est bloqué** : ses rangements ne peuvent pas être lus. Chargez le mod, ou remplacez ce vêtement dans le panneau. Une arme, un équipement ou un objet d'inventaire introuvable ne bloque pas : Apply le réécrit tel quel et le signale dans la console. Remplacez-le dans le panneau si sa référence est cassée.
 - **Écriture inhabituelle** : si Apply ferait perdre plus de la moitié de l'inventaire, vider plusieurs slots de tenue ou mettre le même objet dans plusieurs slots, une confirmation est demandée (**Cancel** par défaut).
 - **Prefab modifié ailleurs** : si le prefab a changé depuis le Load (modifié à la main par exemple), Apply refuse d'écrire ; faites **Load** et recommencez.
-- **Copie** : les cibles en lecture seule, le prefab chargé lui-même et les cibles dont l'équipement vient d'un mod non chargé sont ignorés et listés dans la console ; les autres sont quand même écrits. La copie est refusée en mode Edit Prefab : ouvrez un monde.
+- **Copie** : les cibles en lecture seule, le prefab chargé lui-même et les cibles qui gardent un vêtement introuvable sont ignorés et listés dans la console ; les autres sont quand même écrits. La copie est refusée en mode Edit Prefab : ouvrez un monde.
 
 Tous les messages de l'outil dans la console commencent par `[GDC LoadoutEditor]`.
 
@@ -254,3 +254,8 @@ Certains équipements n'ont aucune place de rangement (un gilet pare-balles seul
 
 **Des objets restent en `NOT ON CURRENT GEAR` après un Load.**
 Le prefab vise des pochettes qui ne sont pas sur l'équipement actuel. Cliquez sur **Refresh Containers** : les objets sont rattachés à une pochette équivalente, ou déplacés dans **Items To Distribute**.
+
+Cas particulier : le prefab vise un rangement par un ancien chemin de fichier, parce que son mod a déplacé le fichier (par exemple `Prefabs/Characters/Rhodesia/Backpacks/Pattern69_Medium_Pack_Green.et` dans Project Dingo, alors que le sac porté est dans `Prefabs/Characters/Backpacks/P69_MediumPack/`). La console l'indique au Load. **Refresh Containers** remet alors les objets dans le rangement porté qui a le même nom de fichier, et **Apply** écrit le bon chemin.
+
+**Apply refuse d'écrire : des prefabs ne peuvent pas être chargés.**
+Seul un vêtement porté introuvable bloque. Chargez le mod qui le fournit et refaites **Load**, ou remplacez le vêtement dans le panneau. Si aucun mod ne fournit le prefab (référence cassée dans un mod, comme `FieldDressing_RSF` dans Project Dingo), remplacez-le dans le panneau : un objet d'inventaire introuvable ne bloque pas Apply, mais il ne sera pas créé en jeu.

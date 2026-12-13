@@ -105,7 +105,7 @@ The icon is placed at the start of the line, to spot problems at a glance. Each 
 
 The primary weapon (weapon slot 0) shows its spare magazines in the inventory, for example `WEAPON SLOT 0 (PRIMARY) · 6 SPARE MAGAZINES`, or `⚠ NO SPARE MAGAZINE`. A magazine counts when it fits the weapon (same magazine well); the one loaded in the weapon does not count.
 
-Check Mission (Ctrl+Alt+C) runs the same checks on every playable slot of the mission: overflowing loadouts (rule 3.6) and primary weapons without a spare magazine (rule 3.7). The Loadout Editor then shows the details.
+Check Mission (Ctrl+Alt+C) runs the same checks on every playable slot of the mission: overflowing loadouts (rule 3.5), primary weapons without a spare magazine (rule 3.6) and prefabs not found (rule 3.7). The Loadout Editor then shows the details.
 
 ## Changing clothing
 
@@ -231,10 +231,10 @@ The panel is copied **as shown**, with its changes not applied yet: click **Appl
 The tool refuses or asks for confirmation in the following cases:
 
 - **Read-only prefab** (base game or packed mod): Apply shows an error and writes nothing.
-- **Missing mod**: if prefabs of the loadout cannot be loaded (RHS not loaded for example), the console lists them at Load and **Apply is blocked**.
+- **Prefab not found**: if prefabs of the loadout cannot be loaded, the console lists them at Load. Either their mod is not loaded (RHS for example), or the reference is broken (file removed or renamed in a mod, the parent prefab included). While **worn clothing** cannot be loaded, **Apply is blocked**: its storages cannot be read. Load the mod, or replace that clothing in the panel. A weapon, equipment or inventory item that cannot be loaded does not block: Apply writes it back as it is and says so in the console. Replace it in the panel if its reference is broken.
 - **Unusual write**: if Apply would lose more than half of the inventory, empty several clothing slots or put the same item in several slots, a confirmation is asked (**Cancel** by default).
 - **Prefab modified elsewhere**: if the prefab changed since the Load (edited by hand for example), Apply refuses to write; click **Load** and start again.
-- **Copy**: read-only targets, the loaded prefab itself and targets whose gear comes from a mod not loaded are skipped and listed in the console; the others are still written. The copy is refused in Edit Prefab mode: open a world.
+- **Copy**: read-only targets, the loaded prefab itself and targets that keep worn clothing that cannot be loaded are skipped and listed in the console; the others are still written. The copy is refused in Edit Prefab mode: open a world.
 
 All tool messages in the console start with `[GDC LoadoutEditor]`.
 
@@ -254,3 +254,8 @@ Some gear has no storage room (a plate carrier alone for example): any item plac
 
 **Items stay in `NOT ON CURRENT GEAR` after a Load.**
 The prefab targets pouches that are not on the current gear. Click **Refresh Containers**: the items are attached to an equivalent pouch, or moved to **Items To Distribute**.
+
+Special case: the prefab targets a storage through an old file path, because its mod moved the file (for example `Prefabs/Characters/Rhodesia/Backpacks/Pattern69_Medium_Pack_Green.et` in Project Dingo, while the worn backpack is in `Prefabs/Characters/Backpacks/P69_MediumPack/`). The console says so at Load. **Refresh Containers** then puts the items back in the worn storage with the same file name, and **Apply** writes the right path.
+
+**Apply refuses to write: prefabs cannot be loaded.**
+Only worn clothing that cannot be loaded blocks. Load the mod that provides it and **Load** again, or replace the clothing in the panel. If no mod provides the prefab (reference broken in a mod, such as `FieldDressing_RSF` in Project Dingo), replace it in the panel: an inventory item that cannot be loaded does not block Apply, but it will not be created in game.

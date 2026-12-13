@@ -400,8 +400,8 @@ class GDC_MMCheckCatalog
 			"the slot %1 uses prefabs that no loaded addon provides (%2): they will not be spawned.",
 			"le slot %1 utilise des prefabs qu'aucun addon chargé ne fournit (%2) : ils ne seront pas créés.");
 		rule.SetFix(
-			"load the addon that provides them, or replace them in the loadout of the slot prefab.",
-			"chargez l'addon qui les fournit, ou remplacez-les dans le loadout du prefab de slot.");
+			"load the addon that provides them; if no addon provides them (reference broken in a mod, the parent prefab included), replace them in the loadout of the slot prefab (Loadout Editor).",
+			"chargez l'addon qui les fournit ; si aucun addon ne les fournit (référence cassée dans un mod, y compris dans le prefab parent), remplacez-les dans le loadout du prefab de slot (éditeur de loadouts).");
 
 		rule = Declare("3.8", GDC_MMCheckOrigin.VANILLA, GDC_EMMCheckSeverity.WARNING, GDC_EMMCheckFamily.ENGINE);
 		rule.SetTitle("Loadout heavier than the character can carry", "Loadout plus lourd que ce que le personnage peut porter");

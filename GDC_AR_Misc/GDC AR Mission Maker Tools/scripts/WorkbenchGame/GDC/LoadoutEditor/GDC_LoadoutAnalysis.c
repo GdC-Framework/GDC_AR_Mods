@@ -133,8 +133,8 @@ class GDC_LoadoutAnalysis
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Prefabs used by the loadout (worn gear, weapons, equipment slots, inventory items) that cannot be loaded,
-	//! typically because their addon is not loaded.
+	//! Prefabs used by the loadout (worn gear, weapons, equipment slots, inventory items) that cannot be loaded: their
+	//! addon is not loaded, or the reference is broken (file removed or renamed in a mod).
 	static void CollectMissingPrefabs(notnull GDC_LoadoutSnapshot snapshot, notnull array<ResourceName> outMissing)
 	{
 		array<ResourceName> used = {};
@@ -167,6 +167,75 @@ class GDC_LoadoutAnalysis
 			Resource resource = Resource.Load(candidate);
 			if (!resource || !resource.IsValid())
 				outMissing.Insert(candidate);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Missing prefabs (see CollectMissingPrefabs) still worn in the given gear. Their storages cannot be read, so the
+	//! inventory cannot be written safely. Other missing prefabs (weapon, equipment, inventory item) only stay as they are.
+	static void CollectMissingWorn(
+		notnull array<ResourceName> missing,
+		notnull array<ref GDC_LoadoutWornSlot> worn,
+		notnull array<ResourceName> outWorn)
+	{
+		outWorn.Clear();
+		foreach (GDC_LoadoutWornSlot slot : worn)
+		{
+			if (slot && !slot.m_Prefab.IsEmpty() && missing.Contains(slot.m_Prefab) && !outWorn.Contains(slot.m_Prefab))
+				outWorn.Insert(slot.m_Prefab);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Missing prefabs (see CollectMissingPrefabs) still used by the given loadout: worn gear, weapons, equipment slots
+	//! and inventory items. The panel may no longer use some of the prefabs that were missing at Load.
+	static void CollectMissingInUse(
+		notnull array<ResourceName> missing,
+		notnull array<ref GDC_LoadoutWornSlot> worn,
+		notnull array<ref GDC_LoadoutWeaponSlot> weapons,
+		notnull array<ref GDC_LoadoutGadgetSlot> gadgets,
+		notnull array<ref GDC_LoadoutContainer> containers,
+		notnull array<ResourceName> outInUse)
+	{
+		outInUse.Clear();
+		if (missing.IsEmpty())
+			return;
+
+		array<ResourceName> used = {};
+		foreach (GDC_LoadoutWornSlot wornSlot : worn)
+		{
+			if (wornSlot)
+				used.Insert(wornSlot.m_Prefab);
+		}
+
+		foreach (GDC_LoadoutWeaponSlot weapon : weapons)
+		{
+			if (weapon)
+				used.Insert(weapon.m_Prefab);
+		}
+
+		foreach (GDC_LoadoutGadgetSlot gadget : gadgets)
+		{
+			if (gadget)
+				used.Insert(gadget.m_Prefab);
+		}
+
+		foreach (GDC_LoadoutContainer container : containers)
+		{
+			if (!container)
+				continue;
+
+			foreach (GDC_LoadoutItem item : container.m_aItems)
+			{
+				if (item && item.m_iCount > 0)
+					used.Insert(item.m_Prefab);
+			}
+		}
+
+		foreach (ResourceName prefab : used)
+		{
+			if (!prefab.IsEmpty() && missing.Contains(prefab) && !outInUse.Contains(prefab))
+				outInUse.Insert(prefab);
 		}
 	}
 

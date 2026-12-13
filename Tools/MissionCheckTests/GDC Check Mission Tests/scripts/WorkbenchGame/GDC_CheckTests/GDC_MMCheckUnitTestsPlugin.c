@@ -23,6 +23,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		TestExcludedAddons();
 		TestLoadouts();
 		TestLoadoutEditor();
+		TestMissingAndMovedStorage();
 		Print(string.Format("%1 END %2", PREFIX, m_iFailures), LogLevel.NORMAL);
 		Workbench.Exit(0);
 	}
@@ -304,6 +305,99 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		bool copied = unarmedPlan && !unarmedPlan.IsEmpty() && unarmed.GetPrimaryWeapon() == rifle
 			&& unarmed.GetPrimarySpareMagazines() == 6 && CountItems(unarmed) == CountItems(rifleman);
 		Check("editor.copy_other", copied, string.Format("items %1 / %2, %3", CountItems(unarmed), CountItems(rifleman), PlanDetail(unarmedPlan, report)));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Loadout Editor: prefabs that cannot be loaded (only worn gear blocks Apply) and TargetStorage paths of a file moved
+	//! in its mod (rebound by 'Refresh Containers').
+	protected void TestMissingAndMovedStorage()
+	{
+		// a missing inventory item is not worn gear, and no longer counts once removed from the panel
+		GDC_LoadoutAnalysis missing = ReadTest("T_Missing");
+		Check("editor.missing_read", missing && missing.m_aMissing.Count() == 1, LoadoutDetail(missing));
+		if (missing && missing.m_aMissing.Count() == 1)
+		{
+			array<ResourceName> missingWorn = {};
+			GDC_LoadoutAnalysis.CollectMissingWorn(missing.m_aMissing, missing.m_aWorn, missingWorn);
+			array<ResourceName> inUse = {};
+			GDC_LoadoutAnalysis.CollectMissingInUse(missing.m_aMissing, missing.m_aWorn, missing.m_aWeapons, missing.m_aGadgets, missing.m_aContainers, inUse);
+			Check("editor.missing_item_not_worn", missingWorn.IsEmpty() && inUse.Count() == 1, string.Format("worn %1, in use %2", missingWorn.Count(), inUse.Count()));
+
+			foreach (GDC_LoadoutContainer container : missing.m_aContainers)
+			{
+				if (!container)
+					continue;
+
+				for (int index = container.m_aItems.Count() - 1; index >= 0; index--)
+				{
+					if (container.m_aItems[index] && missing.m_aMissing.Contains(container.m_aItems[index].m_Prefab))
+						container.m_aItems.Remove(index);
+				}
+			}
+
+			GDC_LoadoutAnalysis.CollectMissingInUse(missing.m_aMissing, missing.m_aWorn, missing.m_aWeapons, missing.m_aGadgets, missing.m_aContainers, inUse);
+			Check("editor.missing_item_replaced", inUse.IsEmpty(), string.Format("in use %1", inUse.Count()));
+		}
+
+		GDC_LoadoutAnalysis rifleman = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
+		if (!rifleman)
+		{
+			Check("editor.moved_read", false);
+			return;
+		}
+
+		// worn gear that cannot be loaded blocks Apply
+		ResourceName vest;
+		foreach (GDC_LoadoutWornSlot worn : rifleman.m_aWorn)
+		{
+			if (worn && worn.m_sSlotName == "Vest")
+				vest = worn.m_Prefab;
+		}
+
+		array<ResourceName> wornMissing = { vest };
+		array<ResourceName> blocking = {};
+		GDC_LoadoutAnalysis.CollectMissingWorn(wornMissing, rifleman.m_aWorn, blocking);
+		Check("editor.missing_worn", !vest.IsEmpty() && blocking.Count() == 1 && blocking[0] == vest, vest);
+
+		// a prefab path of worn gear in another folder finds that gear; a slot path or an unknown file does not
+		GDC_LoadoutStorageNode wornNode;
+		foreach (GDC_LoadoutStorageNode node : rifleman.m_aNodes)
+		{
+			if (node && node.IsGeneral() && node.m_sParentPath.IsEmpty())
+			{
+				wornNode = node;
+				break;
+			}
+		}
+
+		if (!wornNode)
+		{
+			Check("editor.moved_prefab", false, "no worn storage on the rifleman");
+			return;
+		}
+
+		string wornFile = FilePath.StripPath(wornNode.m_Prefab.GetPath());
+		string oldPath = "Prefabs/Characters/OldFolder/" + wornFile;
+		GDC_LoadoutStorageNode moved = GDC_LoadoutStorageTree.FindMovedPrefab(rifleman.m_aNodes, oldPath, 0);
+		bool slotPathLeftOut = GDC_LoadoutStorageTree.FindMovedPrefab(rifleman.m_aNodes, wornNode.m_sPath, 0) == null;
+		bool unknownLeftOut = GDC_LoadoutStorageTree.FindMovedPrefab(rifleman.m_aNodes, "Prefabs/Characters/OldFolder/Unknown_GDCTest.et", 0) == null;
+		string movedPath = "none";
+		if (moved)
+			movedPath = moved.m_sPath;
+
+		Check("editor.moved_prefab", moved == wornNode && slotPathLeftOut && unknownLeftOut, string.Format("%1 -> %2 (expected %3)", oldPath, movedPath, wornNode.m_sPath));
+
+		// 'Refresh Containers' puts the items of the old path back in that gear, and Apply writes its slot path
+		GDC_LoadoutContainer orphan = new GDC_LoadoutContainer();
+		orphan.m_sTargetStorage = oldPath;
+		orphan.AddItem(CANTEEN, 1);
+		rifleman.m_aContainers.Insert(orphan);
+		array<ref GDC_LoadoutItem> toDistribute = {};
+		array<string> report = {};
+		GDC_LoadoutStorageTree.Remap(rifleman.m_aContainers, rifleman.m_aNodes, toDistribute, report);
+		bool rebound = orphan.m_sNodePath == wornNode.m_sPath && orphan.m_sTargetStorage == wornNode.m_sPath && toDistribute.IsEmpty();
+		Check("editor.moved_rebound", rebound && SCR_StringHelper.Join(" | ", report).Contains("put back in"), string.Format("node '%1', target '%2', %3 to distribute, report: %4",
+			orphan.m_sNodePath, orphan.m_sTargetStorage, toDistribute.Count(), SCR_StringHelper.Join(" | ", report)));
 	}
 
 	//------------------------------------------------------------------------------------------------
