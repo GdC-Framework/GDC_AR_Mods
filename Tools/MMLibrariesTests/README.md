@@ -13,6 +13,8 @@ Sans `--authorize-scripts`, chaque lancement du Workbench affiche le dialogue «
 
 Le code de sortie vaut 0 quand toutes les étapes passent. Le résumé, les logs du Workbench et les rapports sont gardés dans `_work/results/`, qui n'est pas versionné.
 
+Le Workbench et le jeu sont cherchés dans la bibliothèque Steam par défaut (`C:\Program Files (x86)\Steam\steamapps\common`). Installés ailleurs, définir `ENFUSION_WORKBENCH_PATH` (dossier d'Arma Reforger Tools) et `ENFUSION_GAME_PATH` (dossier d'Arma Reforger), les variables de gdc-enfusion-mcp.
+
 ## Fonctionnement
 
 `run_tests.py` lance le Workbench en ligne de commande :

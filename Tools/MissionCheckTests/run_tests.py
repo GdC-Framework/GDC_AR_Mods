@@ -21,8 +21,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+# Game and Arma Reforger Tools folders: ENFUSION_GAME_PATH and ENFUSION_WORKBENCH_PATH when set (the variables of
+# gdc-enfusion-mcp and Tools/ModSync), else the default Steam library
 STEAM = Path(r"C:\Program Files (x86)\Steam\steamapps\common")
-WB_DIR = STEAM / "Arma Reforger Tools" / "Workbench"
+GAME_DIR = Path(os.environ.get("ENFUSION_GAME_PATH") or STEAM / "Arma Reforger")
+TOOLS_DIR = Path(os.environ.get("ENFUSION_WORKBENCH_PATH") or STEAM / "Arma Reforger Tools")
+WB_DIR = TOOLS_DIR / "Workbench"
 WB = WB_DIR / "ArmaReforgerWorkbenchSteamDiag.exe"
 MM_TOOLS = REPO / "GDC_AR_Misc" / "GDC AR Mission Maker Tools"
 TEST_ADDON = HERE / "GDC Check Mission Tests"
@@ -30,7 +34,7 @@ TEST_ADDON_GUID = "6C0A11E0C4EC5001"
 WORK = HERE / "_work"
 PROFILE = "GDCCheckTests"
 LOGS = Path.home() / "Documents" / "My Games" / PROFILE / "logs"
-ADDON_DIRS = [STEAM / "Arma Reforger" / "addons", REPO / "GDC_AR_Misc", REPO / "GDC_AR_Missions", HERE,
+ADDON_DIRS = [GAME_DIR / "addons", REPO / "GDC_AR_Misc", REPO / "GDC_AR_Missions", HERE,
               REPO / "GDC_AR_ModPack" / "GDC_RL_Fixes",
               Path.home() / "Documents" / "My Games" / "ArmaReforgerWorkbench" / "addons"]
 TIMEOUT = 300
@@ -205,6 +209,12 @@ def main():
     parser.add_argument("--gdc-missions", action="store_true", help="also check the skeleton world of GDC Missions")
     parser.add_argument("--keep-logs", action="store_true", help="copy the Workbench logs to _work/results/")
     args = parser.parse_args()
+
+    for path, variable, folder in ((WB, "ENFUSION_WORKBENCH_PATH", "Arma Reforger Tools"),
+                                   (GAME_DIR / "addons", "ENFUSION_GAME_PATH", "Arma Reforger")):
+        if not path.exists():
+            print(f"Not found: {path}. Set {variable} to the {folder} folder.")
+            return 2
 
     results = Results()
     started = time.time()

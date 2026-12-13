@@ -26,8 +26,12 @@ WORK = os.path.join(HERE, "_work")
 LIBRARY = os.path.join(WORK, "GDC Mission Maker Local")
 RESULTS = os.path.join(WORK, "results")
 
+# Game and Arma Reforger Tools folders: ENFUSION_GAME_PATH and ENFUSION_WORKBENCH_PATH when set (the variables of
+# gdc-enfusion-mcp and Tools/ModSync), else the default Steam library
 STEAM = r"C:\Program Files (x86)\Steam\steamapps\common"
-WORKBENCH_DIR = os.path.join(STEAM, "Arma Reforger Tools", "Workbench")
+GAME_DIR = os.environ.get("ENFUSION_GAME_PATH") or os.path.join(STEAM, "Arma Reforger")
+TOOLS_DIR = os.environ.get("ENFUSION_WORKBENCH_PATH") or os.path.join(STEAM, "Arma Reforger Tools")
+WORKBENCH_DIR = os.path.join(TOOLS_DIR, "Workbench")
 WORKBENCH = os.path.join(WORKBENCH_DIR, "ArmaReforgerWorkbenchSteamDiag.exe")
 PROFILE = "GDCMMTest"
 PROFILE_LOGS = os.path.join(os.path.expanduser("~"), "Documents", "My Games", PROFILE, "logs")
@@ -37,7 +41,7 @@ MMTOOLS_GPROJ = os.path.join(REPO, "GDC_AR_Misc", "GDC AR Mission Maker Tools", 
 # The first folder holding an addon ID wins: _work comes before the Workbench addons folder,
 # where the mission maker's own GDC Mission Maker Local usually is.
 ADDON_DIRS = [
-    os.path.join(STEAM, "Arma Reforger", "addons"),
+    os.path.join(GAME_DIR, "addons"),
     os.path.join(REPO, "GDC_AR_Misc"),
     HERE,
     WORK,
@@ -334,6 +338,12 @@ def scenario(full):
 
 
 def main():
+    for path, variable, folder in ((WORKBENCH, "ENFUSION_WORKBENCH_PATH", "Arma Reforger Tools"),
+                                   (os.path.join(GAME_DIR, "addons"), "ENFUSION_GAME_PATH", "Arma Reforger")):
+        if not os.path.exists(path):
+            print(f"Not found: {path}. Set {variable} to the {folder} folder.")
+            return 2
+
     # safety: no other library addon may come before _work in the addon folders
     for directory in ADDON_DIRS[:3]:
         for name in os.listdir(directory) if os.path.isdir(directory) else []:

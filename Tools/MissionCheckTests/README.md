@@ -11,6 +11,8 @@ python make_fixtures.py             # régénère l'addon de test (run_tests.py 
 
 Le code de sortie vaut 0 quand tout passe. Le résumé de chaque lancement est gardé dans `_work/results/`, qui n'est pas versionné.
 
+Le Workbench et le jeu sont cherchés dans la bibliothèque Steam par défaut (`C:\Program Files (x86)\Steam\steamapps\common`). Installés ailleurs, définir `ENFUSION_WORKBENCH_PATH` (dossier d'Arma Reforger Tools) et `ENFUSION_GAME_PATH` (dossier d'Arma Reforger), les variables de gdc-enfusion-mcp.
+
 ## Ce qui est testé
 
 | Étape | Contenu |
