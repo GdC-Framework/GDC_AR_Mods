@@ -42,7 +42,9 @@ Until you click **Apply**, nothing is written: a new **Load** cancels all your c
 
 ### Worn (clothing)
 
-One entry per clothing slot of the character (`HAT`, `JACKET`, `PANTS`, `VEST`, `BACK`...), with the worn prefab. Change the prefab to change the clothing, clear it to remove the item. Slots are read from the prefab: slots added by mods (armband, glasses...) appear too.
+One entry per clothing slot of the character (`HAT`, `JACKET`, `PANTS`, `VEST`, `BACK`...), with the worn prefab. Change the prefab to change the clothing, clear it to remove the item. Slots are read from the prefab: slots added by mods (armband, glasses...) appear too, and an empty slot is listed anyway (`BACK` without a backpack, for example).
+
+Do not add lines (**+** button) or remove any, here or in **Weapons**, **Equipment** or **Inventory**: each line stands for a slot or a storage of the prefab. To add a backpack, pick it in the `BACK` line; to remove it, clear that line.
 
 > **Important** — After changing the jacket, backpack, pants or vest, click **Refresh Containers** to update the list of inventory containers (see [Changing clothing](#changing-clothing)).
 
@@ -237,6 +239,7 @@ The tool refuses or asks for confirmation in the following cases:
 - **Prefab not found**: if prefabs of the loadout cannot be loaded, the console lists them at Load. Either their mod is not loaded (RHS for example), or the reference is broken (file removed or renamed in a mod, the parent prefab included). While **worn clothing** cannot be loaded, **Apply is blocked**: its storages cannot be read. Load the mod, or replace that clothing in the panel. A weapon, equipment or inventory item that cannot be loaded does not block: Apply writes it back as it is and says so in the console. Replace it in the panel if its reference is broken.
 - **Unusual write**: if Apply would lose more than half of the inventory, empty several clothing slots or put the same item in several slots, a confirmation is asked (**Cancel** by default).
 - **Prefab modified elsewhere**: if the prefab changed since the Load (edited by hand for example), Apply refuses to write; click **Load** and start again.
+- **Lines added or removed** in **Worn**, **Weapons**, **Equipment** or **Inventory**: every button but **Load** refuses to act, and a window explains what to do at the first refusal (see the [FAQ](#faq)).
 - **Copy**: read-only targets, the loaded prefab itself and targets that keep worn clothing that cannot be loaded are skipped and listed in the console; the others are still written. The copy is refused in Edit Prefab mode: open a world.
 
 All tool messages in the console start with `[GDC LoadoutEditor]`.
@@ -248,6 +251,15 @@ Click **Load**: the Workbench does not notify the tool when the field changes.
 
 **Right-click Copy/Paste does not work to paste items.**
 It is a Workbench limitation: **Paste** is disabled in the tool panel. Type the items by hand, or use automatic distribution.
+
+**I added or removed a backpack, and no button answers anymore except Load.**
+The backpack was added with a new line (**+** button), or removed by deleting its line. Each line of **Worn**, **Weapons**, **Equipment** and **Inventory** stands for a slot or a storage of the prefab: when lines are added or deleted, the tool no longer knows where to write and refuses everything but **Load**. A window explains it at the first refusal, then the console.
+Click **Load** to restore the panel (changes not applied yet are lost), then:
+- to add a backpack, pick it in the `BACK` line, empty when the character has none;
+- to remove it, clear the prefab of that line;
+- then click **Refresh Containers**: the inventory gains or loses the backpack's containers.
+
+The same goes for other clothing, weapons and equipment. To add items, use the **Items** of a container or **Items To Distribute**.
 
 **I applied but my file did not change.**
 The tool edits the prefab in memory: save the world (**Save world** in the offered window, or Ctrl+S).

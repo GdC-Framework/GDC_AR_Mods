@@ -96,6 +96,10 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	protected ref array<string> m_aGadgetKeys = {};
 	protected ref array<ref GDC_LoadoutContainer> m_aContainerBindings = {};
 
+	//! Set once the "panel changed" dialog was shown: the next refusals only write to the console. Cleared when the
+	//! panel matches the loaded prefab again (Load, or a button that succeeds).
+	protected bool m_bPanelChangeShown;
+
 	// Hidden state of the catalog results, by position: view, slot (worn slot name, weapon slot key, equipment slot name), title parts.
 	protected ref array<int> m_aCatalogViews = {};
 	protected ref array<string> m_aCatalogTargets = {};
@@ -1178,6 +1182,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	//! Called after the tool itself filled the panel, so every entry is set.
 	protected void StoreBindings()
 	{
+		m_bPanelChangeShown = false;
 		m_aWornKeys.Clear();
 		foreach (GDC_LoadoutWornSlot worn : m_aWorn)
 		{
@@ -1226,7 +1231,8 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			|| m_aContainers.Count() != m_aContainerBindings.Count())
 		{
 			if (!quiet)
-				Print("[GDC LoadoutEditor] the panel no longer matches the loaded prefab (entries added or removed in Worn, Weapons, Equipment or Inventory, or the tool was reset by the Workbench). Press 'Load'. Nothing was written.", LogLevel.ERROR);
+				RefusePanelChange("lines added or removed in " + ChangedSections());
+
 			return false;
 		}
 
@@ -1272,8 +1278,57 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	protected bool FailRestore(bool quiet)
 	{
 		if (!quiet)
-			Print("[GDC LoadoutEditor] the panel contains empty entries. Press 'Load'. Nothing was written.", LogLevel.ERROR);
+			RefusePanelChange("empty lines in the panel");
+
 		return false;
+	}
+
+	//! Sections of the panel whose number of lines changed since the tool last filled it, e.g. "Worn, Inventory".
+	protected string ChangedSections()
+	{
+		array<string> sections = {};
+		if (!m_aWorn || m_aWorn.Count() != m_aWornKeys.Count())
+			sections.Insert("Worn");
+
+		if (!m_aWeapons || m_aWeapons.Count() != m_aWeaponKeys.Count())
+			sections.Insert("Weapons");
+
+		if (!m_aGadgets || m_aGadgets.Count() != m_aGadgetKeys.Count())
+			sections.Insert("Equipment");
+
+		if (!m_aContainers || m_aContainers.Count() != m_aContainerBindings.Count())
+			sections.Insert("Inventory");
+
+		string text;
+		foreach (int index, string section : sections)
+		{
+			if (index > 0)
+				text += ", ";
+
+			text += section;
+		}
+
+		return text;
+	}
+
+	//! Every button but Load refuses while lines were added or removed in the panel: each line stands for a slot or a
+	//! storage of the prefab, by position. The panel shows nothing of it, so the first refusal is explained in a dialog;
+	//! the next ones only write to the console.
+	protected void RefusePanelChange(string reason)
+	{
+		Print(string.Format("[GDC LoadoutEditor] the panel no longer matches the loaded prefab (%1). Press 'Load'. Nothing was written.", reason), LogLevel.ERROR);
+		if (m_bPanelChangeShown)
+			return;
+
+		m_bPanelChangeShown = true;
+		string message = string.Format("The panel no longer matches the loaded prefab (%1). Nothing was written.", reason)
+			+ "\n\nLines of Worn, Weapons, Equipment and Inventory cannot be added (+) or removed: each one stands for a slot or a storage of the prefab."
+			+ "\n- To add or change clothing, a backpack, a weapon or equipment, pick its prefab in the existing line (BACK for a backpack, empty when the character has none)."
+			+ "\n- To remove it, empty the prefab of its line."
+			+ "\n- After a change in Worn, press 'Refresh Containers': it adds or removes the Inventory containers."
+			+ "\n- To add items, use the Items of a container, or 'Items To Distribute'."
+			+ "\n\nPress 'Load' to restore the panel. The changes not applied yet are lost.";
+		Workbench.Dialog("GDC Loadout Editor - panel changed", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_WARNING, message), string.Empty);
 	}
 
 	//! Copies the hidden fields (not the items) of a container.

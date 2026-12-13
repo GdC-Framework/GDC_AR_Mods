@@ -42,7 +42,9 @@ Tant que vous n'avez pas cliqué sur **Apply**, rien n'est écrit : un nouveau *
 
 ### Worn (tenue)
 
-Un élément par slot de vêtement du personnage (`HAT`, `JACKET`, `PANTS`, `VEST`, `BACK`…), avec le prefab porté. Changez le prefab pour changer la tenue, videz-le pour retirer le vêtement. Les slots sont lus dans le prefab : les slots ajoutés par les mods (brassard, lunettes…) apparaissent aussi.
+Un élément par slot de vêtement du personnage (`HAT`, `JACKET`, `PANTS`, `VEST`, `BACK`…), avec le prefab porté. Changez le prefab pour changer la tenue, videz-le pour retirer le vêtement. Les slots sont lus dans le prefab : les slots ajoutés par les mods (brassard, lunettes…) apparaissent aussi, et un slot vide est listé quand même (`BACK` sans sac, par exemple).
+
+N'ajoutez pas de ligne (bouton **+**) et n'en supprimez pas, ni ici ni dans **Weapons**, **Equipment** ou **Inventory** : chaque ligne correspond à un slot ou à un rangement du prefab. Pour ajouter un sac, choisissez-le dans la ligne `BACK` ; pour l'enlever, videz cette ligne.
 
 > **Important** — Après un changement de veste, de sac, de pantalon ou de gilet, cliquez sur **Refresh Containers** pour mettre à jour la liste des conteneurs de l'inventaire (voir [Changer de tenue](#changer-de-tenue)).
 
@@ -237,6 +239,7 @@ L'outil refuse ou demande confirmation dans les cas suivants :
 - **Prefab introuvable** : si des prefabs du loadout ne peuvent pas être chargés, la console les liste au Load. Soit leur mod n'est pas chargé (RHS par exemple), soit la référence est cassée (fichier supprimé ou renommé dans un mod, y compris dans le prefab parent). Tant qu'un **vêtement porté** est introuvable, **Apply est bloqué** : ses rangements ne peuvent pas être lus. Chargez le mod, ou remplacez ce vêtement dans le panneau. Une arme, un équipement ou un objet d'inventaire introuvable ne bloque pas : Apply le réécrit tel quel et le signale dans la console. Remplacez-le dans le panneau si sa référence est cassée.
 - **Écriture inhabituelle** : si Apply ferait perdre plus de la moitié de l'inventaire, vider plusieurs slots de tenue ou mettre le même objet dans plusieurs slots, une confirmation est demandée (**Cancel** par défaut).
 - **Prefab modifié ailleurs** : si le prefab a changé depuis le Load (modifié à la main par exemple), Apply refuse d'écrire ; faites **Load** et recommencez.
+- **Lignes ajoutées ou supprimées** dans **Worn**, **Weapons**, **Equipment** ou **Inventory** : tous les boutons sauf **Load** refusent d'agir, et une fenêtre explique quoi faire au premier refus (voir les [questions fréquentes](#questions-fréquentes)).
 - **Copie** : les cibles en lecture seule, le prefab chargé lui-même et les cibles qui gardent un vêtement introuvable sont ignorés et listés dans la console ; les autres sont quand même écrits. La copie est refusée en mode Edit Prefab : ouvrez un monde.
 
 Tous les messages de l'outil dans la console commencent par `[GDC LoadoutEditor]`.
@@ -248,6 +251,15 @@ Cliquez sur **Load** : le Workbench ne prévient pas l'outil quand le champ chan
 
 **Le Copy/Paste du clic droit ne fonctionne pas pour coller des objets.**
 C'est une limite du Workbench : **Paste** est désactivé dans le panneau des outils. Saisissez les objets à la main, ou utilisez la répartition automatique.
+
+**J'ai ajouté ou retiré un sac, et plus aucun bouton ne répond sauf Load.**
+Le sac a été ajouté par une nouvelle ligne (bouton **+**), ou retiré en supprimant sa ligne. Chaque ligne de **Worn**, **Weapons**, **Equipment** et **Inventory** correspond à un slot ou à un rangement du prefab : quand on en ajoute ou en supprime, l'outil ne sait plus où écrire et refuse tout, sauf **Load**. Une fenêtre l'explique au premier refus, la console ensuite.
+Cliquez sur **Load** pour rétablir le panneau (les changements pas encore appliqués sont perdus), puis :
+- pour ajouter un sac, choisissez-le dans la ligne `BACK`, vide quand le personnage n'en a pas ;
+- pour l'enlever, videz le prefab de cette ligne ;
+- cliquez ensuite sur **Refresh Containers** : l'inventaire gagne ou perd les conteneurs du sac.
+
+Il en va de même pour les autres vêtements, les armes et les équipements. Pour ajouter des objets, utilisez les **Items** d'un conteneur ou **Items To Distribute**.
 
 **J'ai appliqué mais mon fichier n'a pas changé.**
 L'outil modifie le prefab en mémoire : sauvegardez le monde (**Save world** dans la fenêtre proposée, ou Ctrl+S).
