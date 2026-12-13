@@ -421,8 +421,8 @@ class GDC_MMCheckCatalog
 			"No item of the loadout of a playable slot aims at a storage missing from its gear.",
 			"Aucun objet du loadout d'un slot jouable ne vise un rangement absent de son équipement.");
 		rule.SetProblem(
-			"the slot %1 puts items in %2 storages that are not on its gear (a pouch of a former vest, for example): they will not be where expected.",
-			"le slot %1 range des objets dans %2 rangements absents de son équipement (une pochette d'un ancien gilet, par exemple) : ils ne seront pas là où on les attend.");
+			"the slot %1 puts items in %2 storages that are not on its gear (a pouch of a former vest, for example) or hold nothing themselves (an ALICE belt only carries its pouches): they will not be where expected, or not spawned at all.",
+			"le slot %1 range des objets dans %2 rangements absents de son équipement (une pochette d'un ancien gilet, par exemple) ou qui ne contiennent rien eux-mêmes (un ceinturon ALICE ne fait que porter ses pochettes) : ils ne seront pas là où on les attend, voire pas créés du tout.");
 		rule.SetFix(
 			"open the slot prefab in the Loadout Editor and press Refresh Containers: it moves them to Items To Distribute.",
 			"ouvrez le prefab du slot dans l'éditeur de loadouts et cliquez sur Refresh Containers : il les déplace dans Items To Distribute.");

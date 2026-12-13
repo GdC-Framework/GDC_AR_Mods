@@ -82,8 +82,10 @@ There are two kinds of storage:
 
 | Type | Examples | Capacity shown | What matters in game |
 |---|---|---|---|
-| **Volume-based** | jacket, pants, backpack, vest, some pouches | `860 / 1600` (used volume / max volume) and, if set, `1.2 / 10.0 kg` | volume, max weight and max size of an item |
+| **Volume-based** | jacket, pants, backpack, one-piece vest, some pouches | `860 / 1600` (used volume / max volume) and, if set, `1.2 / 10.0 kg` | volume, max weight and max size of an item |
 | **Slot-based** | most RHS vest pouches | `2 / 2 slots` | one item per slot, and **only the accepted item types** (for example an M67 pouch only accepts a fragmentation grenade) |
+
+Many vests hold nothing themselves: they only carry their pouches. This is the case of the ALICE belt, the Soviet harness, and RHS or Pattern 69 vests. In game, the inventory shows them as one storage grouping their pouches; the tool only shows the pouches. An item aimed at the vest itself is not created in game: its container shows the `NOT SPAWNED: HOLDS NOTHING ITSELF` alert. **Fix Overflow** places these items elsewhere, **Refresh Containers** moves them to **Items To Distribute**. ALICE and Pattern 69 backpacks have a real compartment besides their pouches: they stay volume-based storages.
 
 The last containers of the list are special:
 
@@ -98,6 +100,7 @@ The last containers of the list are special:
 | ❗ | `OVERWEIGHT +1.2 kg` | The storage's max weight is exceeded, by how much (the content of attached pouches counts). |
 | ❗ | `NOT ACCEPTED: <item>` | This item type is not accepted by this pouch (a magazine in a grenade pouch for example). |
 | ❗ | `TOO LARGE: <item>` | The item is larger than what the storage accepts. |
+| ❗ | `NOT SPAWNED: HOLDS NOTHING ITSELF` | The items are aimed at a vest that holds nothing itself (ALICE belt for example): the game does not create them. |
 | ⚠ | `NOT ON CURRENT GEAR` | The targeted storage does not exist on the worn gear. |
 | 🟡 | `AUTOMATIC PLACEMENT` | Items are in automatic placement: the game will decide where they go. |
 
@@ -135,7 +138,7 @@ Check the result in **Inventory**, then click **Apply**.
 
 When containers show `❗` (over capacity, overweight, item not accepted or too large), click **Fix Overflow**:
 
-1. in each storage over its limits, the tool keeps the items in their order as long as they fit, and takes out the rest (the last items of the list first). Items refused whatever the room (type not accepted, too large) are taken out too;
+1. in each storage over its limits, the tool keeps the items in their order as long as they fit, and takes out the rest (the last items of the list first). Items refused whatever the room (type not accepted, too large) are taken out too, as are all those aimed at a vest that holds nothing itself;
 2. the items taken out are placed in the storages with room, following **Distribution Order**, like **Distribute Items** (matching pouches first). Put `Back` first in **Distribution Order** to fill the backpack first;
 3. items that fit nowhere are moved to **Items To Distribute**: remove some, or change the gear and click **Distribute Items**.
 
@@ -249,8 +252,11 @@ It is a Workbench limitation: **Paste** is disabled in the tool panel. Type the 
 **I applied but my file did not change.**
 The tool edits the prefab in memory: save the world (**Save world** in the offered window, or Ctrl+S).
 
-**A pouch shows `0 / 0`, or a body armor shows `OVER CAPACITY` with a single item.**
-Some gear has no storage room (a plate carrier alone for example): any item placed in it will not be created in game. Place it elsewhere.
+**A pouch shows `0 / 0`, or a vest shows `NOT SPAWNED: HOLDS NOTHING ITSELF`.**
+Some gear has no storage room of its own: a plate carrier alone, or a vest that only carries its pouches (ALICE belt, RHS vests). Any item placed in it will not be created in game. Press **Fix Overflow** to place it elsewhere.
+
+**The game shows fewer storages than the editor, and items of the vest are gone.**
+The game inventory groups a vest and its pouches into one storage: this is expected. The missing items were probably aimed at the vest itself, which holds nothing (earlier versions of the tool offered it as a storage). Press **Load**: their container shows the `NOT SPAWNED: HOLDS NOTHING ITSELF` alert. Press **Fix Overflow**, then **Apply**.
 
 **Items stay in `NOT ON CURRENT GEAR` after a Load.**
 The prefab targets pouches that are not on the current gear. Click **Refresh Containers**: the items are attached to an equivalent pouch, or moved to **Items To Distribute**.

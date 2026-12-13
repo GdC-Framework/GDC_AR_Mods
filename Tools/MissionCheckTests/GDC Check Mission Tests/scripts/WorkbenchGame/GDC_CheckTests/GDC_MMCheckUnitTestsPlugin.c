@@ -24,6 +24,7 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		TestLoadouts();
 		TestLoadoutEditor();
 		TestMissingAndMovedStorage();
+		TestHoldsNothing();
 		Print(string.Format("%1 END %2", PREFIX, m_iFailures), LogLevel.NORMAL);
 		Workbench.Exit(0);
 	}
@@ -398,6 +399,99 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		bool rebound = orphan.m_sNodePath == wornNode.m_sPath && orphan.m_sTargetStorage == wornNode.m_sPath && toDistribute.IsEmpty();
 		Check("editor.moved_rebound", rebound && SCR_StringHelper.Join(" | ", report).Contains("put back in"), string.Format("node '%1', target '%2', %3 to distribute, report: %4",
 			orphan.m_sNodePath, orphan.m_sTargetStorage, toDistribute.Count(), SCR_StringHelper.Join(" | ", report)));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Loadout Editor: gear with a cloth node storage. The ALICE belt holds nothing itself (only its pouches do), the
+	//! items aimed at it are flagged and moved; the ALICE backpack keeps its main compartment.
+	protected void TestHoldsNothing()
+	{
+		GDC_LoadoutAnalysis rifleman = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
+		if (!rifleman)
+		{
+			Check("editor.holds_nothing_read", false);
+			return;
+		}
+
+		string vestPath;
+		foreach (GDC_LoadoutWornSlot worn : rifleman.m_aWorn)
+		{
+			if (worn && worn.m_sSlotName == "Vest" && !worn.m_Prefab.IsEmpty())
+				vestPath = "Vest/" + FilePath.StripPath(worn.m_Prefab.GetPath());
+		}
+
+		bool vestGeneral;
+		bool vestHoldsNothing;
+		int pouches;
+		foreach (GDC_LoadoutStorageNode node : rifleman.m_aNodes)
+		{
+			if (!node)
+				continue;
+
+			if (GDC_LoadoutUtils.SamePath(node.m_sPath, vestPath) && node.IsGeneral())
+				vestGeneral = true;
+
+			if (GDC_LoadoutUtils.SamePath(node.m_sPath, vestPath) && node.m_bHoldsNothing)
+				vestHoldsNothing = true;
+
+			if (GDC_LoadoutUtils.SamePath(node.m_sParentPath, vestPath) && node.IsGeneral())
+				pouches++;
+		}
+
+		bool vestContainer;
+		foreach (GDC_LoadoutContainer container : rifleman.m_aContainers)
+		{
+			if (container && GDC_LoadoutUtils.SamePath(container.m_sNodePath, vestPath) && GDC_LoadoutUtils.IsGeneralPurpose(container.m_iTargetPurpose))
+				vestContainer = true;
+		}
+
+		Check("editor.holds_nothing_node", vestHoldsNothing && !vestGeneral && !vestContainer && pouches >= 3, string.Format("%1: holds nothing %2, general %3, container %4, %5 pouches", vestPath, vestHoldsNothing, vestGeneral, vestContainer, pouches));
+
+		// items aimed at the belt itself: flagged, then moved by Fix Overflow
+		GDC_LoadoutContainer lost = new GDC_LoadoutContainer();
+		lost.m_sTargetStorage = vestPath;
+		lost.AddItem(MAGAZINE, 2);
+		rifleman.m_aContainers.Insert(lost);
+
+		array<string> warnings = {};
+		array<string> notSpawned = {};
+		GDC_LoadoutAnalysis.Check(rifleman.m_aContainers, rifleman.m_aNodes, rifleman.m_aWeapons, warnings, null, notSpawned);
+		string flagged = SCR_StringHelper.Join(" | ", notSpawned);
+		Check("editor.holds_nothing_flagged", notSpawned.Count() == 1 && flagged.Contains("holds nothing itself") && lost.m_sLabel.Contains("NOT SPAWNED"), lost.m_sLabel + " / " + flagged);
+
+		array<ref GDC_LoadoutItem> unplacedItems = {};
+		array<string> report = {};
+		int unplaced;
+		int taken = GDC_LoadoutStorageTree.FixOverflow(rifleman.m_aContainers, rifleman.m_aNodes, "Vest,ArmoredVest,Jacket,Pants,Back", new GDC_LoadoutItemCache(), unplacedItems, report, unplaced);
+		Check("editor.holds_nothing_fix", taken >= 2 && lost.CountItems() == 0, string.Format("taken %1, left %2, unplaced %3: %4", taken, lost.CountItems(), unplaced, SCR_StringHelper.Join(" | ", report)));
+
+		// 'Refresh Containers' moves them to 'Items To Distribute' and says why
+		lost.AddItem(MAGAZINE, 1);
+		array<ref GDC_LoadoutItem> toDistribute = {};
+		report.Clear();
+		GDC_LoadoutStorageTree.Remap(rifleman.m_aContainers, rifleman.m_aNodes, toDistribute, report);
+		string moved = SCR_StringHelper.Join(" | ", report);
+		bool magazineListed;
+		foreach (GDC_LoadoutItem listed : toDistribute)
+		{
+			if (listed && listed.m_Prefab == MAGAZINE && listed.m_iCount == 1)
+				magazineListed = true;
+		}
+
+		Check("editor.holds_nothing_refresh", magazineListed && lost.CountItems() == 0 && moved.Contains("holds nothing itself"), moved);
+
+		// the ALICE backpack: cloth node and a main compartment of its own
+		array<ref GDC_LoadoutWornSlot> backpack = { GDC_LoadoutWornSlot.Create("Back", "{5C5C6EE05EE2FF1A}Prefabs/Items/Equipment/Backpacks/Backpack_ALICE_Medium_assembled.et") };
+		array<ref GDC_LoadoutStorageNode> backpackNodes = {};
+		GDC_LoadoutStorageTree.CollectNodes(backpack, backpackNodes);
+		float capacity = -1;
+		foreach (GDC_LoadoutStorageNode backpackNode : backpackNodes)
+		{
+			if (backpackNode && backpackNode.IsGeneral() && backpackNode.m_sParentPath.IsEmpty() && backpackNode.m_bCapacityKnown)
+				capacity = backpackNode.m_fCapacity;
+		}
+
+		Check("editor.cloth_node_backpack", capacity == 10000, capacity.ToString());
 	}
 
 	//------------------------------------------------------------------------------------------------
