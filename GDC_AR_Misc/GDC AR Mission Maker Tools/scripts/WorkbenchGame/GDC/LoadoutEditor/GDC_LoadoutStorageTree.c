@@ -287,6 +287,7 @@ class GDC_LoadoutStorageTree
 {
 	protected static const int MAX_DEPTH = 4;
 	protected static const string AUTOMATIC_LABEL = "AUTOMATIC PLACEMENT";
+	protected static const string PREFAB_ROOT = "prefabs/";	//!< start of a TargetStorage written as a prefab path, lower case
 
 	//! Alert icons moved to the start of container titles; prepended in this order, so the last one ends up first.
 	protected static array<string> GetAlertIcons()
@@ -712,6 +713,38 @@ class GDC_LoadoutStorageTree
 		return match;
 	}
 
+	//! Worn storage whose prefab has the file name of a TargetStorage prefab path that matches no storage: the file was
+	//! moved in its mod, e.g. "Prefabs/Characters/Rhodesia/Backpacks/Pack.et" for a backpack now in
+	//! "Prefabs/Characters/Backpacks/P69/Pack.et" (only the GUID of a worn slot follows the file). Slot paths
+	//! ("Back/Pack.et") are left out, and only a unique candidate is returned.
+	static GDC_LoadoutStorageNode FindMovedPrefab(notnull array<ref GDC_LoadoutStorageNode> nodes, string targetStorage, int purpose)
+	{
+		string path = GDC_LoadoutUtils.StripGuid(targetStorage);
+		path.ToLower();
+		if (!path.StartsWith(PREFAB_ROOT))
+			return null;
+
+		string fileName = FilePath.StripPath(path);
+		GDC_LoadoutStorageNode match;
+		foreach (GDC_LoadoutStorageNode node : nodes)
+		{
+			if (!node || !PurposeFits(node, purpose))
+				continue;
+
+			string nodeFile = FilePath.StripPath(node.m_Prefab.GetPath());
+			nodeFile.ToLower();
+			if (nodeFile != fileName)
+				continue;
+
+			if (match)
+				return null;
+
+			match = node;
+		}
+
+		return match;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	// Containers
 	//------------------------------------------------------------------------------------------------
@@ -780,7 +813,13 @@ class GDC_LoadoutStorageTree
 			if (!container)
 				continue;
 
+			// a container not on the gear until now, found again under another path: say where its items go
+			bool wasOrphan = container.m_sNodePath.IsEmpty() && !container.m_sTargetStorage.IsEmpty();
+			string previousTarget = container.m_sTargetStorage;
 			GDC_LoadoutStorageNode node = ResolveContainer(container, nodes);
+			if (node && wasOrphan && outReport && container.CountItems() > 0 && !IsTargetOf(node, previousTarget))
+				outReport.Insert(string.Format("%1 items targeting '%2' put back in '%3' (same storage under another path): 'Apply' writes the new path.", container.CountItems(), previousTarget, node.m_sPath));
+
 			if (!node)
 			{
 				container.m_sNodePath = string.Empty;
@@ -868,7 +907,8 @@ class GDC_LoadoutStorageTree
 		container.m_aItems.Clear();
 	}
 
-	//! Storage of a container on the current gear: same path, same slot chain, then same pouch model.
+	//! Storage of a container on the current gear: same path, same slot chain, same pouch model, then same file moved in
+	//! its mod.
 	protected static GDC_LoadoutStorageNode ResolveContainer(notnull GDC_LoadoutContainer container, notnull array<ref GDC_LoadoutStorageNode> nodes)
 	{
 		GDC_LoadoutStorageNode node;
@@ -887,6 +927,9 @@ class GDC_LoadoutStorageTree
 		node = Match(nodes, container.m_sTargetStorage, container.m_iTargetPurpose);
 		if (!node && !container.m_sTargetStorage.IsEmpty())
 			node = FindByModel(nodes, container.m_sTargetStorage, container.m_iTargetPurpose);
+
+		if (!node && !container.m_sTargetStorage.IsEmpty())
+			node = FindMovedPrefab(nodes, container.m_sTargetStorage, container.m_iTargetPurpose);
 
 		return node;
 	}
@@ -1010,6 +1053,10 @@ class GDC_LoadoutStorageTree
 			if (!node && !gear && !container.m_sTargetStorage.IsEmpty() && itemCount > 0)
 			{
 				string notOnGear = string.Format("%1 items target '%2', which is not on the current gear. They are kept as configured.", itemCount, container.m_sTargetStorage);
+				GDC_LoadoutStorageNode movedNode = FindMovedPrefab(nodes, container.m_sTargetStorage, container.m_iTargetPurpose);
+				if (movedNode)
+					notOnGear += string.Format(" It is probably an old path of '%1' (file moved in its mod): 'Refresh Containers' puts them back in it.", movedNode.m_sPath);
+
 				outWarnings.Insert(notOnGear);
 				if (outNotOnGear)
 					outNotOnGear.Insert(notOnGear);

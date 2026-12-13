@@ -166,15 +166,15 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			m_aItemsToDistribute = {};
 
 		array<string> moved = {};
-		if (m_aMissingPrefabs.IsEmpty())
+		if (!HasMissingWorn())
 		{
 			GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes, m_aItemsToDistribute, moved);
 		}
 		else
 		{
 			// gear that cannot be loaded looks absent: its items are kept where they are instead of being moved
-			GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes);
-			Print("[GDC LoadoutEditor] some prefabs of this loadout cannot be loaded (missing addon), so no item was moved to 'Items To Distribute'.", LogLevel.WARNING);
+			GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes, null, moved);
+			Print("[GDC LoadoutEditor] some worn gear of this loadout cannot be loaded (missing addon or broken reference), so no item was moved to 'Items To Distribute'.", LogLevel.WARNING);
 		}
 		UpdateLabels();
 		StoreBindings();
@@ -411,12 +411,8 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			return;
 		}
 
-		// without the addon providing some gear, its storages look absent and the loadout would be written inconsistently
-		if (!m_aMissingPrefabs.IsEmpty())
-		{
-			ShowError(string.Format("%1 prefabs used by this loadout cannot be loaded (e.g. %2), probably because their addon (such as RHS) is not loaded in this Workbench session.\n\nLoad the missing addon, then press 'Load' before applying changes.", m_aMissingPrefabs.Count(), GDC_LoadoutUtils.ShortName(m_aMissingPrefabs[0])));
+		if (!CheckMissingPrefabs("applying changes"))
 			return;
-		}
 
 		if (!ConfirmPlan())
 			return;
@@ -616,14 +612,14 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		{
 			// as 'Refresh Containers', then the items of the replaced gear are placed in the new one
 			GDC_LoadoutStorageTree.CollectNodes(m_aWorn, m_aNodes);
-			if (m_aMissingPrefabs.IsEmpty())
+			if (!HasMissingWorn())
 			{
 				GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes, toPlace, report);
 			}
 			else
 			{
-				GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes);
-				report.Insert("some prefabs of this loadout cannot be loaded (missing addon), so the items of the replaced gear were not moved.");
+				GDC_LoadoutStorageTree.Remap(m_aContainers, m_aNodes, null, report);
+				report.Insert("some worn gear of this loadout cannot be loaded (missing addon or broken reference), so the items of the replaced gear were not moved.");
 			}
 		}
 
@@ -719,11 +715,8 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			return;
 		}
 
-		if (!m_aMissingPrefabs.IsEmpty())
-		{
-			ShowError(string.Format("%1 prefabs used by this loadout cannot be loaded (e.g. %2), probably because their addon is not loaded in this Workbench session.\n\nLoad the missing addon, then press 'Load' before copying this loadout.", m_aMissingPrefabs.Count(), GDC_LoadoutUtils.ShortName(m_aMissingPrefabs[0])));
+		if (!CheckMissingPrefabs("copying this loadout"))
 			return;
-		}
 
 		if (!m_API || m_API.IsPrefabEditMode())
 		{
@@ -802,14 +795,18 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 				continue;
 			}
 
-			if (!analysis.m_aMissing.IsEmpty())
+			array<string> report = {};
+			GDC_LoadoutCopy.Merge(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, analysis, options, report);
+
+			// checked after the merge: the copied gear may replace the gear of the target that cannot be loaded
+			array<ResourceName> targetMissingWorn = {};
+			GDC_LoadoutAnalysis.CollectMissingWorn(analysis.m_aMissing, analysis.m_aWorn, targetMissingWorn);
+			if (!targetMissingWorn.IsEmpty())
 			{
-				failed.Insert(string.Format("%1: %2 prefabs of its loadout cannot be loaded (missing addon, e.g. %3).", targetName, analysis.m_aMissing.Count(), GDC_LoadoutUtils.ShortName(analysis.m_aMissing[0])));
+				failed.Insert(string.Format("%1: %2 worn prefabs of its loadout cannot be loaded (missing addon or broken reference, e.g. %3).", targetName, targetMissingWorn.Count(), GDC_LoadoutUtils.ShortName(targetMissingWorn[0])));
 				continue;
 			}
 
-			array<string> report = {};
-			GDC_LoadoutCopy.Merge(m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, analysis, options, report);
 			foreach (string line : report)
 			{
 				Print(string.Format("[GDC LoadoutEditor] %1: %2", targetName, line), LogLevel.WARNING);
@@ -947,30 +944,80 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		return true;
 	}
 
-	//! Lists once the prefabs of the loadout that cannot be loaded, typically because the addon providing them
-	//! (e.g. RHS) is not loaded in this Workbench session. Their storages cannot be read.
+	//! Lists once the prefabs of the loadout that cannot be loaded: their addon (e.g. RHS) is not loaded in this
+	//! Workbench session, or the reference is broken (file removed or renamed in a mod). Only missing worn gear blocks
+	//! 'Apply': its storages cannot be read.
 	protected void ReportMissingPrefabs(notnull GDC_LoadoutSnapshot snapshot)
 	{
 		GDC_LoadoutAnalysis.CollectMissingPrefabs(snapshot, m_aMissingPrefabs);
 		if (m_aMissingPrefabs.IsEmpty())
 			return;
 
-		string names;
-		foreach (int missingIndex, ResourceName missing : m_aMissingPrefabs)
+		string message = string.Format("%1 prefabs used by this loadout cannot be loaded: %2. Either their addon (e.g. RHS) is not loaded in this Workbench session, or the reference is broken (file removed or renamed in a mod).", m_aMissingPrefabs.Count(), JoinShortNames(m_aMissingPrefabs));
+		if (HasMissingWorn())
+			message += " The storages of the missing worn gear cannot be read, so their items are shown as NOT ON CURRENT GEAR, and 'Apply' is refused while that gear is worn: load the missing addon, or replace the gear in the panel.";
+		else
+			message += " None of them is worn gear: 'Apply' writes them back as they are. Replace them in the panel if their reference is broken.";
+
+		Print("[GDC LoadoutEditor] " + message, LogLevel.WARNING);
+	}
+
+	//! True when worn gear of the panel cannot be loaded (see CheckMissingPrefabs).
+	protected bool HasMissingWorn()
+	{
+		if (!m_aWorn || m_aMissingPrefabs.IsEmpty())
+			return false;
+
+		array<ResourceName> missingWorn = {};
+		GDC_LoadoutAnalysis.CollectMissingWorn(m_aMissingPrefabs, m_aWorn, missingWorn);
+		return !missingWorn.IsEmpty();
+	}
+
+	//! Refuses to write while worn gear of the panel cannot be loaded: its storages cannot be read, so the inventory would
+	//! be written inconsistently. Other prefabs of the panel that cannot be loaded (weapon, equipment, inventory item)
+	//! are written back as they are, with a warning: a missing item no longer used in the panel is not checked.
+	//! \param action what is refused, e.g. "applying changes"
+	//! \return true when the panel can be written
+	protected bool CheckMissingPrefabs(string action)
+	{
+		if (m_aMissingPrefabs.IsEmpty() || !m_aWorn || !m_aWeapons || !m_aGadgets || !m_aContainers)
+			return true;
+
+		array<ResourceName> missingWorn = {};
+		GDC_LoadoutAnalysis.CollectMissingWorn(m_aMissingPrefabs, m_aWorn, missingWorn);
+		if (!missingWorn.IsEmpty())
 		{
-			if (missingIndex == 8)
+			ShowError(string.Format("%1 worn prefabs cannot be loaded (e.g. %2): either their addon (such as RHS) is not loaded in this Workbench session, or the reference is broken (file removed or renamed in a mod). Their storages cannot be read.\n\nLoad the missing addon then press 'Load', or replace this gear in the panel, before %3.", missingWorn.Count(), GDC_LoadoutUtils.ShortName(missingWorn[0]), action));
+			return false;
+		}
+
+		array<ResourceName> inUse = {};
+		GDC_LoadoutAnalysis.CollectMissingInUse(m_aMissingPrefabs, m_aWorn, m_aWeapons, m_aGadgets, m_aContainers, inUse);
+		if (!inUse.IsEmpty())
+			Print(string.Format("[GDC LoadoutEditor] %1 prefabs of the panel cannot be loaded and are written back as they are: %2. Replace them in the panel if their reference is broken.", inUse.Count(), JoinShortNames(inUse)), LogLevel.WARNING);
+
+		return true;
+	}
+
+	//! "A, B, C, ..." : short names of the first prefabs of the list
+	protected static string JoinShortNames(notnull array<ResourceName> prefabs, int limit = 8)
+	{
+		string names;
+		foreach (int index, ResourceName prefab : prefabs)
+		{
+			if (index == limit)
 			{
 				names += ", ...";
 				break;
 			}
 
-			if (missingIndex > 0)
+			if (index > 0)
 				names += ", ";
 
-			names += GDC_LoadoutUtils.ShortName(missing);
+			names += GDC_LoadoutUtils.ShortName(prefab);
 		}
 
-		Print(string.Format("[GDC LoadoutEditor] %1 prefabs used by this loadout cannot be loaded, probably because the addon providing them (e.g. RHS) is not loaded in this Workbench session: %2. The storages of the missing gear cannot be read, so their items are shown as NOT ON CURRENT GEAR. Load the missing addon before editing this loadout.", m_aMissingPrefabs.Count(), names), LogLevel.WARNING);
+		return names;
 	}
 
 	//! True when the panel shows the prefab of the Character field. A newly picked prefab is loaded instead,
