@@ -32,9 +32,6 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 	[Attribute(desc: "Weight and fill of the loadout, updated by every button. Under each gear: its own weight + the weight it carries, then its fill. Press 'Refresh Containers' after editing the panel by hand.", category: "Summary")]
 	protected ref array<ref GDC_LoadoutSummaryLine> m_aSummary;
 
-	//! Counts asked by 'Add Magazines', kept for the next click during the Workbench session.
-	protected ref GDC_LoadoutMagazinesDialog m_MagazinesDialog;
-
 	[Attribute(defvalue: "0", uiwidget: UIWidgets.ComboBox, desc: "What 'Search Catalog' lists: gear fitting the worn slots, weapon slots or equipment slots of the character, magazines fitting its weapons, or any other item.", enums: ParamEnumArray.FromEnum(GDC_ELoadoutCatalogView), category: "Catalog")]
 	protected GDC_ELoadoutCatalogView m_eCatalogView;
 
@@ -304,67 +301,79 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			PrintWarnings(string.Format("%1 items moved out of storages over their limits. Review the containers, then press 'Apply'.", taken));
 	}
 
-	//! Tops up the spare magazines of each weapon to the counts asked in a dialog, with the magazine the weapon
-	//! is loaded with, and spreads them like 'Distribute Items'. Magazines already in the inventory count.
-	[ButtonAttribute("Add Magazines")]
-	protected void AddMagazines()
+	//! Sets the spare magazines of each weapon to the counts asked in a dialog, whose fields open with those in the
+	//! inventory now. A raised count adds the missing magazines, the one the weapon is loaded with, spread like
+	//! 'Distribute Items'; a lowered count removes the extra ones, from the last containers first.
+	[ButtonAttribute("Manage Magazines")]
+	protected void ManageMagazines()
 	{
 		if (!PreparePanel())
 			return;
 
-		bool hasWeapon;
-		foreach (GDC_LoadoutWeaponSlot armed : m_aWeapons)
+		// the weapons and their spare magazines in the inventory now, shown in the dialog then set to the counts asked
+		array<GDC_LoadoutWeaponSlot> armed = {};
+		array<int> spares = {};
+		map<string, string> wells = new map<string, string>();
+		foreach (GDC_LoadoutWeaponSlot slot : m_aWeapons)
 		{
-			if (armed && !armed.m_Prefab.IsEmpty() && !GDC_LoadoutAnalysis.IsGrenadeSlot(armed))
-			{
-				hasWeapon = true;
-				break;
-			}
+			if (!slot || slot.m_Prefab.IsEmpty() || GDC_LoadoutAnalysis.IsGrenadeSlot(slot))
+				continue;
+
+			armed.Insert(slot);
+			spares.Insert(GDC_LoadoutAnalysis.CountSpareMagazines(slot, m_aContainers, wells));
 		}
 
-		if (!hasWeapon)
+		if (armed.IsEmpty())
 		{
-			Print("[GDC LoadoutEditor] the character has no weapon: no magazine to add.", LogLevel.WARNING);
+			Print("[GDC LoadoutEditor] the character has no weapon: no magazine to manage.", LogLevel.WARNING);
 			return;
 		}
 
-		if (!m_MagazinesDialog)
-			m_MagazinesDialog = new GDC_LoadoutMagazinesDialog();
-
-		string question = string.Format("Spare magazines wanted for each weapon of %1.\n\nMagazines already in the inventory count: only the missing ones are added, with the magazine the weapon is loaded with.", GDC_LoadoutUtils.ShortName(m_Prefab));
-		if (Workbench.ScriptDialog("GDC Loadout Editor - add magazines", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_QUESTION, question), m_MagazinesDialog) == 0)
+		GDC_LoadoutMagazinesDialog dialog = new GDC_LoadoutMagazinesDialog();
+		dialog.SetCarried(armed, spares);
+		GDC_LoadoutMagazinesDialog opened = new GDC_LoadoutMagazinesDialog();
+		opened.SetCarried(armed, spares);
+		array<string> carriedLines = {};
+		GDC_LoadoutMagazinesDialog.CarriedLines(armed, spares, carriedLines);
+		string question = string.Format("Spare magazines wanted for each weapon of %1. The fields show those in the inventory now:\n%2\n\nRaise a count to add the missing ones, with the magazine the weapon is loaded with. Lower it to remove the extra ones, from the last containers first.", GDC_LoadoutUtils.ShortName(m_Prefab), SCR_StringHelper.Join("\n", carriedLines));
+		if (Workbench.ScriptDialog("GDC Loadout Editor - manage magazines", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_QUESTION, question), dialog) == 0)
 			return;
 
 		array<ref GDC_LoadoutItem> toPlace = {};
 		array<string> report = {};
-		map<string, string> wells = new map<string, string>();
-		foreach (GDC_LoadoutWeaponSlot weapon : m_aWeapons)
+		int removed = 0;
+		foreach (int index, GDC_LoadoutWeaponSlot weapon : armed)
 		{
-			if (!weapon || weapon.m_Prefab.IsEmpty() || GDC_LoadoutAnalysis.IsGrenadeSlot(weapon))
+			// a field left as it opened changes nothing, even for a weapon of Others carrying another count than it shows
+			string field = GDC_LoadoutMagazinesDialog.FieldOf(weapon);
+			int wanted = dialog.GetWanted(field);
+			if (wanted == opened.GetWanted(field))
 				continue;
 
-			int wanted = m_MagazinesDialog.m_iOthers;
-			if (GDC_LoadoutAnalysis.IsPrimarySlot(weapon))
-				wanted = m_MagazinesDialog.m_iPrimary;
-			else if (GDC_LoadoutAnalysis.GetSlotType(weapon) == "secondary")
-				wanted = m_MagazinesDialog.m_iHandgun;
-
-			if (wanted <= 0)
-				continue;
-
+			int carried = spares[index];
 			string weaponName = GDC_LoadoutUtils.ShortName(weapon.m_Prefab);
-			int carried = GDC_LoadoutAnalysis.CountSpareMagazines(weapon, m_aContainers, wells);
 			if (carried < 0)
 			{
-				report.Insert(string.Format("%1 takes no magazine.", weaponName));
+				if (wanted > 0)
+					report.Insert(string.Format("%1 takes no magazine.", weaponName));
+
 				continue;
 			}
 
-			if (carried >= wanted)
+			if (wanted < carried)
 			{
-				report.Insert(string.Format("%1 already has %2 spare magazines.", weaponName, carried));
+				int taken = GDC_LoadoutAnalysis.TakeSpareMagazines(weapon, m_aContainers, carried - wanted, wells);
+				removed += taken;
+				string removedText = "1 magazine";
+				if (taken != 1)
+					removedText = string.Format("%1 magazines", taken);
+
+				report.Insert(string.Format("%1: %2 removed (%3).", weaponName, removedText, GDC_LoadoutAnalysis.SpareMagazinesText(carried - taken)));
 				continue;
 			}
+
+			if (wanted == carried)
+				continue;
 
 			ResourceName magazine = FindMagazineFor(weapon.m_Prefab);
 			if (magazine.IsEmpty())
@@ -374,7 +383,7 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			}
 
 			toPlace.Insert(GDC_LoadoutItem.Create(magazine, wanted - carried));
-			report.Insert(string.Format("%1: %2 x %3 added (%4 spare magazines).", weaponName, wanted - carried, GDC_LoadoutUtils.ShortName(magazine), wanted));
+			report.Insert(string.Format("%1: %2 x %3 added (%4).", weaponName, wanted - carried, GDC_LoadoutUtils.ShortName(magazine), GDC_LoadoutAnalysis.SpareMagazinesText(wanted)));
 		}
 
 		if (!toPlace.IsEmpty())
@@ -389,10 +398,10 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			Print("[GDC LoadoutEditor] " + line);
 		}
 
-		if (toPlace.IsEmpty())
-			PrintWarnings("no magazine added.");
+		if (toPlace.IsEmpty() && removed == 0)
+			PrintWarnings("no magazine added or removed.");
 		else
-			PrintWarnings("magazines added. Review the containers, then press 'Apply'.");
+			PrintWarnings("magazines updated. Review the containers, then press 'Apply'.");
 	}
 
 	//! The magazine the weapon is loaded with.

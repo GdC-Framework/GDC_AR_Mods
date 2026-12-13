@@ -282,6 +282,60 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 
 		Check("editor.slot_type", primaryType == "primary", primaryType);
 
+		// 'Manage Magazines': spare magazines in the inventory now, shown in the dialog
+		array<GDC_LoadoutWeaponSlot> armed = {};
+		array<int> spares = {};
+		map<string, string> wells = new map<string, string>();
+		foreach (GDC_LoadoutWeaponSlot armedSlot : rifleman.m_aWeapons)
+		{
+			if (!armedSlot || armedSlot.m_Prefab.IsEmpty() || GDC_LoadoutAnalysis.IsGrenadeSlot(armedSlot))
+				continue;
+
+			armed.Insert(armedSlot);
+			spares.Insert(GDC_LoadoutAnalysis.CountSpareMagazines(armedSlot, rifleman.m_aContainers, wells));
+		}
+
+		array<string> carried = {};
+		GDC_LoadoutMagazinesDialog.CarriedLines(armed, spares, carried);
+		string carriedText = SCR_StringHelper.Join(" | ", carried);
+		bool carriedOk = carried.Count() >= 3 && carried[0] == "Primary: " + GDC_LoadoutUtils.ShortName(rifle) + GDC_LoadoutUtils.SEPARATOR + "6 spare magazines"
+			&& carriedText.Contains("Handgun: ") && carriedText.Contains("Others: ");
+		Check("editor.magazines_carried", carriedOk, carriedText);
+		GDC_LoadoutMagazinesDialog magazinesDialog = new GDC_LoadoutMagazinesDialog();
+		magazinesDialog.SetCarried(armed, spares);
+		Check("editor.magazines_prefilled", magazinesDialog.m_iPrimary == 6 && magazinesDialog.GetWanted(GDC_LoadoutMagazinesDialog.PRIMARY) == 6,
+			string.Format("%1 / %2 / %3", magazinesDialog.m_iPrimary, magazinesDialog.m_iHandgun, magazinesDialog.m_iOthers));
+		// lowering a count: the extra magazines leave the containers, an emptied entry with them
+		GDC_LoadoutAnalysis lowered = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
+		GDC_LoadoutWeaponSlot loweredRifle;
+		foreach (GDC_LoadoutWeaponSlot loweredSlot : lowered.m_aWeapons)
+		{
+			if (loweredSlot && GDC_LoadoutAnalysis.IsPrimarySlot(loweredSlot))
+				loweredRifle = loweredSlot;
+		}
+
+		int takenTwo = GDC_LoadoutAnalysis.TakeSpareMagazines(loweredRifle, lowered.m_aContainers, 2, wells);
+		int leftFour = GDC_LoadoutAnalysis.CountSpareMagazines(loweredRifle, lowered.m_aContainers, wells);
+		int takenAll = GDC_LoadoutAnalysis.TakeSpareMagazines(loweredRifle, lowered.m_aContainers, 10, wells);
+		int leftNone = GDC_LoadoutAnalysis.CountSpareMagazines(loweredRifle, lowered.m_aContainers, wells);
+		bool emptyEntry = false;
+		foreach (GDC_LoadoutContainer loweredContainer : lowered.m_aContainers)
+		{
+			if (!loweredContainer || !loweredContainer.m_aItems)
+				continue;
+
+			foreach (GDC_LoadoutItem loweredItem : loweredContainer.m_aItems)
+			{
+				if (loweredItem && loweredItem.m_iCount <= 0)
+					emptyEntry = true;
+			}
+		}
+
+		Check("editor.magazines_removed", takenTwo == 2 && leftFour == 4 && takenAll == 4 && leftNone == 0 && !emptyEntry && CountItems(lowered) == CountItems(rifleman) - 6,
+			string.Format("taken %1 then %2, left %3 then %4, items %5 / %6", takenTwo, takenAll, leftFour, leftNone, CountItems(lowered), CountItems(rifleman)));
+		Check("editor.spare_text", GDC_LoadoutAnalysis.SpareMagazinesText(-1) == "takes no magazine" && GDC_LoadoutAnalysis.SpareMagazinesText(0) == "no spare magazine"
+			&& GDC_LoadoutAnalysis.SpareMagazinesText(1) == "1 spare magazine" && GDC_LoadoutAnalysis.SpareMagazinesText(4) == "4 spare magazines");
+
 		array<string> lines = {};
 		GDC_LoadoutSummary.Build(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, rifleman.m_aNodes, rifleman.m_fMaxWeight, lines);
 		string summary = SCR_StringHelper.Join(" | ", lines);

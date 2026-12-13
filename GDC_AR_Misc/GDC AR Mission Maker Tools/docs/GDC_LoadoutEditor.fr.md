@@ -8,7 +8,7 @@ Le **GDC Loadout Editor** est un outil du World Editor qui permet de modifier le
 - montre chaque poche, pochette ou sac avec sa capacité réelle (volume, emplacements, poids) et signale ce qui ne rentrera pas en jeu ;
 - sait répartir automatiquement une liste d'objets (chargeurs, grenades, soins…) dans l'équipement porté ;
 - affiche le poids total du loadout et le remplissage de chaque équipement ;
-- ajoute en un clic les chargeurs de rechange de chaque arme ;
+- affiche et règle dans une seule boîte les chargeurs de rechange de chaque arme ;
 - liste, comme un arsenal, l'équipement des mods chargés qui convient à chaque slot du personnage (catalogue) ;
 - copie un loadout sur plusieurs autres prefabs d'un coup ;
 - fonctionne avec les prefabs vanilla, RHS ou GDC, pourvu qu'ils soient dans un projet modifiable.
@@ -165,17 +165,25 @@ VEST  ·  Vest_ALICE_rifleman
 
 Les pochettes accrochées à un équipement comptent dans le poids de cet équipement, pas à part. Après une modification à la main dans le panneau (quantités, prefabs), cliquez sur **Refresh Containers** pour mettre le résumé à jour.
 
-## Ajouter les chargeurs
+## Gérer les chargeurs
 
-Cliquez sur **Add Magazines**. Une boîte de dialogue demande le nombre de chargeurs de rechange voulu pour chaque arme :
+Cliquez sur **Manage Magazines**. Une boîte de dialogue demande le nombre de chargeurs de rechange voulu pour chaque arme. Ses champs s'ouvrent avec les chargeurs de rechange portés en ce moment :
 
-| Champ | Armes | Par défaut |
+| Champ | Armes | S'ouvre avec |
 |---|---|---|
-| **Primary** | arme principale (emplacement d'arme 0) | 6 |
-| **Handgun** | arme de poing (emplacement secondaire) | 2 |
-| **Others** | autres armes, lance-roquettes par exemple (roquettes) | 0 |
+| **Primary** | arme principale (emplacement d'arme 0) | ses chargeurs de rechange dans l'inventaire |
+| **Handgun** | arme de poing (emplacement secondaire) | ses chargeurs de rechange dans l'inventaire |
+| **Others** | autres armes, lance-roquettes par exemple (roquettes) | le plus grand nombre porté pour une de ces armes |
 
-La boîte garde les derniers nombres choisis jusqu'à la fermeture du Workbench. Cliquez sur **Add** : pour chaque arme, l'outil compte les chargeurs déjà dans l'inventaire qui vont dans l'arme, et ajoute ce qui manque, avec **le chargeur engagé dans l'arme**. Ils sont rangés comme avec **Distribute Items** (pochettes à chargeurs d'abord). Un nouveau clic n'ajoute rien tant que le compte est atteint. Une arme sans chargeur par défaut est signalée dans la console : choisissez ses chargeurs dans le catalogue (vue **MAGAZINES**).
+Au-dessus des champs, la boîte nomme l'arme de chaque champ, par exemple `Primary: Rifle_M16A2  ·  3 spare magazines`. Un champ sans arme affiche `no weapon`, une arme sans chargeur (lance-roquettes à un coup) `takes no magazine`. Un chargeur compte s'il va dans l'arme (même puits de chargeur) ; celui qui est engagé dans l'arme ne compte pas.
+
+Changez un nombre, puis cliquez sur **OK** :
+
+- **augmenté** : l'outil ajoute les chargeurs qui manquent, avec **le chargeur engagé dans l'arme**. Avec 3 chargeurs portés et le champ passé à 6, 3 sont ajoutés. Ils sont rangés comme avec **Distribute Items** (pochettes à chargeurs d'abord).
+- **baissé** : l'outil retire les chargeurs en trop qui vont dans l'arme, en commençant par le dernier conteneur du panneau, et dans chaque conteneur par ses derniers objets. Avec 6 chargeurs portés et le champ passé à 4, 2 sont retirés.
+- **laissé tel qu'il s'est ouvert** : rien ne change, même pour une arme de **Others** qui porte un autre nombre que celui du champ.
+
+La console liste ce qui a été ajouté ou retiré ; cliquez sur **Apply** pour l'écrire dans le prefab. Une arme sans chargeur par défaut est signalée dans la console : choisissez ses chargeurs dans le catalogue (vue **MAGAZINES**).
 
 ## Catalogue
 
@@ -225,7 +233,7 @@ Le panneau est copié **tel qu'il est affiché**, avec ses modifications pas enc
 | **Clear Inventory** | Vide tout l'inventaire du panneau, après confirmation. |
 | **Distribute Items** | Répartit les objets de **Items To Distribute** dans l'équipement. |
 | **Fix Overflow** | Déplace les objets des rangements au-delà de leurs limites vers ceux qui ont de la place ; ceux qui ne tiennent nulle part vont dans **Items To Distribute**. |
-| **Add Magazines** | Demande le nombre de chargeurs de rechange voulu pour chaque arme, puis ajoute ceux qui manquent. |
+| **Manage Magazines** | Affiche les chargeurs de rechange de chaque arme et demande le nombre voulu, puis ajoute ceux qui manquent ou retire ceux en trop. |
 | **Apply** | Applique les modifications au prefab, puis propose de sauvegarder le monde. |
 | **Search Catalog** | Liste les prefabs qui conviennent au personnage pour la vue choisie. |
 | **Use Picked** | Met sur le loadout les résultats cochés du catalogue. |

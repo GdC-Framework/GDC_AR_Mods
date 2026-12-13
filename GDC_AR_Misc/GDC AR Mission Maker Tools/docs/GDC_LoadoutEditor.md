@@ -8,7 +8,7 @@ The **GDC Loadout Editor** is a World Editor tool to edit the loadout of a chara
 - shows each pocket, pouch or backpack with its real capacity (volume, slots, weight) and flags what will not fit in game;
 - can automatically distribute a list of items (magazines, grenades, medical supplies...) into the worn gear;
 - shows the total weight of the loadout and how full each piece of gear is;
-- adds the spare magazines of each weapon in one click;
+- shows and sets the spare magazines of each weapon in one dialog;
 - lists, like an arsenal, the gear of the loaded mods that fits each slot of the character (catalog);
 - copies a loadout to several other prefabs at once;
 - works with vanilla, RHS or GDC prefabs, as long as they are in an editable project.
@@ -165,17 +165,25 @@ VEST  ·  Vest_ALICE_rifleman
 
 The pouches attached to the gear count in the weight of the gear, not separately. After editing the panel by hand (quantities, prefabs), click **Refresh Containers** to update the summary.
 
-## Adding magazines
+## Managing magazines
 
-Click **Add Magazines**. A dialog asks how many spare magazines each weapon should have:
+Click **Manage Magazines**. A dialog asks how many spare magazines each weapon should have. Its fields open with the spare magazines carried now:
 
-| Field | Weapons | Default |
+| Field | Weapons | Opens with |
 |---|---|---|
-| **Primary** | primary weapon (weapon slot 0) | 6 |
-| **Handgun** | handgun (secondary slot) | 2 |
-| **Others** | other weapons, launchers for example (rockets) | 0 |
+| **Primary** | primary weapon (weapon slot 0) | its spare magazines in the inventory |
+| **Handgun** | handgun (secondary slot) | its spare magazines in the inventory |
+| **Others** | other weapons, launchers for example (rockets) | the most carried by one of these weapons |
 
-The dialog keeps the last counts until Workbench is closed. Click **Add**: for each weapon, the tool counts the magazines already in the inventory that fit it, and adds what is missing, with **the magazine the weapon is loaded with**. They are placed like **Distribute Items** (magazine pouches first). Clicking again adds nothing as long as the count is reached. A weapon without a default magazine is reported in the console: pick its magazines with the catalog (**MAGAZINES** view).
+Above the fields, the dialog names the weapon of each field, for example `Primary: Rifle_M16A2  ·  3 spare magazines`. A field without a weapon shows `no weapon`, a weapon without magazines (single-shot launcher) `takes no magazine`. A magazine counts when it fits the weapon (same magazine well); the one loaded in the weapon does not count.
+
+Change a count, then click **OK**:
+
+- **raised**: the tool adds the missing magazines, with **the magazine the weapon is loaded with**. With 3 carried and the field raised to 6, 3 are added. They are placed like **Distribute Items** (magazine pouches first).
+- **lowered**: the tool removes the extra magazines fitting the weapon, from the last container of the panel first, and in each container from its last items. With 6 carried and the field lowered to 4, 2 are removed.
+- **left as it opened**: nothing changes, even for a weapon of **Others** carrying another count than the field shows.
+
+The console lists what was added or removed; press **Apply** to write it into the prefab. A weapon without a default magazine is reported in the console: pick its magazines with the catalog (**MAGAZINES** view).
 
 ## Catalog
 
@@ -225,7 +233,7 @@ The panel is copied **as shown**, with its changes not applied yet: click **Appl
 | **Clear Inventory** | Empties the whole inventory of the panel, after confirmation. |
 | **Distribute Items** | Distributes the items of **Items To Distribute** into the gear. |
 | **Fix Overflow** | Moves the items of the storages over their limits to storages with room; those that fit nowhere go to **Items To Distribute**. |
-| **Add Magazines** | Asks how many spare magazines each weapon should have, then adds the missing ones. |
+| **Manage Magazines** | Shows the spare magazines of each weapon and asks how many it should have, then adds the missing ones or removes the extra ones. |
 | **Apply** | Applies the changes to the prefab, then offers to save the world. |
 | **Search Catalog** | Lists the prefabs fitting the character for the chosen view. |
 | **Use Picked** | Puts the ticked catalog results on the loadout. |

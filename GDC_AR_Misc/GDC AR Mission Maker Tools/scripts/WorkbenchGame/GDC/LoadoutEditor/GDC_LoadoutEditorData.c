@@ -633,20 +633,99 @@ class GDC_LoadoutSaveDialog
 	}
 }
 
-//! Counts asked by 'Add Magazines': spare magazines wanted per weapon, those already carried included. Add is the default button.
+//! Counts asked by 'Manage Magazines': spare magazines wanted per weapon, those already carried included. The fields
+//! open with the spare magazines carried now (SetCarried). OK is the default button.
 class GDC_LoadoutMagazinesDialog
 {
-	[Attribute(defvalue: "6", desc: "Spare magazines wanted for the primary weapon (weapon slot 0)", params: "0 50 1")]
-	int m_iPrimary = 6;
+	//! Names of the fields, as Workbench shows them
+	static const string PRIMARY = "Primary";
+	static const string HANDGUN = "Handgun";
+	static const string OTHERS = "Others";
 
-	[Attribute(defvalue: "2", desc: "Spare magazines wanted for the handgun (secondary slot)", params: "0 50 1")]
-	int m_iHandgun = 2;
+	[Attribute(defvalue: "0", desc: "Spare magazines wanted for the primary weapon (weapon slot 0), those already in the inventory included. Opens with the count carried now.", params: "0 50 1")]
+	int m_iPrimary;
 
-	[Attribute(defvalue: "0", desc: "Spare magazines or rockets wanted for the other weapons (launchers...)", params: "0 50 1")]
-	int m_iOthers = 0;
+	[Attribute(defvalue: "0", desc: "Spare magazines wanted for the handgun (secondary slot), those already in the inventory included. Opens with the count carried now.", params: "0 50 1")]
+	int m_iHandgun;
 
-	[ButtonAttribute("Add", true)]
-	protected int ButtonAdd()
+	[Attribute(defvalue: "0", desc: "Spare magazines or rockets wanted for each other weapon (launchers...), those already in the inventory included. Opens with the count carried now (the highest of these weapons).", params: "0 50 1")]
+	int m_iOthers;
+
+	//! Fills each field with the spare magazines carried now by its weapon: the highest when the field sets several
+	//! weapons (Others), 0 when it has no weapon or its weapons take no magazine.
+	//! \param weapons the weapons of the character (no grenade slot), \param spares their spare magazines in the
+	//! inventory (CountSpareMagazines, -1 when the weapon takes none)
+	void SetCarried(notnull array<GDC_LoadoutWeaponSlot> weapons, notnull array<int> spares)
+	{
+		m_iPrimary = 0;
+		m_iHandgun = 0;
+		m_iOthers = 0;
+		foreach (int index, GDC_LoadoutWeaponSlot weapon : weapons)
+		{
+			if (!weapon || !spares.IsIndexValid(index))
+				continue;
+
+			int spare = spares[index];
+			string field = FieldOf(weapon);
+			if (field == PRIMARY && spare > m_iPrimary)
+				m_iPrimary = spare;
+			else if (field == HANDGUN && spare > m_iHandgun)
+				m_iHandgun = spare;
+			else if (field == OTHERS && spare > m_iOthers)
+				m_iOthers = spare;
+		}
+	}
+
+	//! \return the field setting the spare magazines of the weapon: PRIMARY, HANDGUN or OTHERS
+	static string FieldOf(notnull GDC_LoadoutWeaponSlot weapon)
+	{
+		if (GDC_LoadoutAnalysis.IsPrimarySlot(weapon))
+			return PRIMARY;
+
+		if (GDC_LoadoutAnalysis.GetSlotType(weapon) == "secondary")
+			return HANDGUN;
+
+		return OTHERS;
+	}
+
+	//! \return the count asked in the field (PRIMARY, HANDGUN or OTHERS)
+	int GetWanted(string field)
+	{
+		if (field == PRIMARY)
+			return m_iPrimary;
+
+		if (field == HANDGUN)
+			return m_iHandgun;
+
+		return m_iOthers;
+	}
+
+	//! Lines shown above the fields, one per weapon in the order of the fields, "Primary: Rifle_M16A2  ·  6 spare
+	//! magazines", and "Handgun: no weapon" for a field without one.
+	//! \param weapons the weapons of the character (no grenade slot), \param spares their spare magazines in the
+	//! inventory (CountSpareMagazines, -1 when the weapon takes none)
+	static void CarriedLines(notnull array<GDC_LoadoutWeaponSlot> weapons, notnull array<int> spares, notnull array<string> outLines)
+	{
+		array<string> fields = {PRIMARY, HANDGUN, OTHERS};
+		foreach (string field : fields)
+		{
+			bool found = false;
+			foreach (int index, GDC_LoadoutWeaponSlot weapon : weapons)
+			{
+				if (!weapon || FieldOf(weapon) != field || !spares.IsIndexValid(index))
+					continue;
+
+				outLines.Insert(string.Format("%1: %2%3%4", field, GDC_LoadoutUtils.ShortName(weapon.m_Prefab), GDC_LoadoutUtils.SEPARATOR, GDC_LoadoutAnalysis.SpareMagazinesText(spares[index])));
+				found = true;
+			}
+
+			if (!found)
+				outLines.Insert(field + ": no weapon");
+		}
+	}
+
+	[ButtonAttribute("OK", true)]
+	protected int ButtonOk()
 	{
 		return 1;
 	}

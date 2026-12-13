@@ -388,8 +388,8 @@ class GDC_MMCheckCatalog
 			"the slot %1 has no spare magazine for its primary weapon %2.",
 			"le slot %1 n'a aucun chargeur de rechange pour son arme principale %2.");
 		rule.SetFix(
-			"add magazines for it to the loadout (Loadout Editor, Items To Distribute).",
-			"ajoutez-lui des chargeurs dans le loadout (éditeur de loadouts, Items To Distribute).");
+			"add magazines for it to the loadout (Loadout Editor, Manage Magazines).",
+			"ajoutez-lui des chargeurs dans le loadout (éditeur de loadouts, Manage Magazines).");
 
 		rule = Declare("3.7", GDC_MMCheckOrigin.VANILLA, GDC_EMMCheckSeverity.ERROR, GDC_EMMCheckFamily.ENGINE);
 		rule.SetTitle("Loadout item missing", "Objet du loadout introuvable");

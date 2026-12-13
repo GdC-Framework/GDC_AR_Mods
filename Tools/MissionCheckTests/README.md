@@ -49,4 +49,4 @@ Chaque lancement vérifie aussi l'absence d'erreur de script dans le log, donc l
 
 ## Recette manuelle
 
-Reste à faire dans le Workbench, ce que la ligne de commande ne couvre pas : les fenêtres de Check Mission (réglages, résultat, boutons), le clic sur les liens de la Log Console, l'éditeur de loadouts (affichage, *Refresh Containers*, répartition, *Fix Overflow*, *Add Magazines*, *Search Catalog* et *Use Picked*, *Copy To Targets*, *Apply*).
+Reste à faire dans le Workbench, ce que la ligne de commande ne couvre pas : les fenêtres de Check Mission (réglages, résultat, boutons), le clic sur les liens de la Log Console, l'éditeur de loadouts (affichage, *Refresh Containers*, répartition, *Fix Overflow*, *Manage Magazines*, *Search Catalog* et *Use Picked*, *Copy To Targets*, *Apply*).
