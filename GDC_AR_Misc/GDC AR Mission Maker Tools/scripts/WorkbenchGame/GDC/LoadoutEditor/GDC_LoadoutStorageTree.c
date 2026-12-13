@@ -518,7 +518,7 @@ class GDC_LoadoutStorageTree
 	}
 
 	//! Reads a list of ECommonItemType values stored either as names or as numbers. NONE and empty values are ignored.
-	protected static void ReadTypeList(notnull BaseContainer container, string field, notnull array<string> outTypes)
+	static void ReadTypeList(notnull BaseContainer container, string field, notnull array<string> outTypes)
 	{
 		array<string> names = {};
 		if (!container.Get(field, names) || !names)
