@@ -82,8 +82,10 @@ Il existe deux sortes de rangements :
 
 | Type | Exemples | Capacité affichée | Ce qui compte en jeu |
 |---|---|---|---|
-| **À volume** | veste, pantalon, sac, gilet, certaines pochettes | `860 / 1600` (volume occupé / volume max) et, si défini, `1.2 / 10.0 kg` | le volume, le poids max et la taille max d'un objet |
+| **À volume** | veste, pantalon, sac, gilet d'un seul tenant, certaines pochettes | `860 / 1600` (volume occupé / volume max) et, si défini, `1.2 / 10.0 kg` | le volume, le poids max et la taille max d'un objet |
 | **À emplacements** | la plupart des pochettes de gilet RHS | `2 / 2 slots` | un seul objet par emplacement, et **seulement les types d'objets acceptés** (par exemple une pochette M67 n'accepte qu'une grenade à fragmentation) |
+
+Beaucoup de gilets ne contiennent rien eux-mêmes : ils ne font que porter leurs pochettes. C'est le cas du ceinturon ALICE, du harnais soviétique et des gilets RHS ou Pattern 69. En jeu, l'inventaire les montre comme un seul rangement qui regroupe leurs pochettes ; l'outil, lui, n'affiche que les pochettes. Un objet qui vise le gilet lui-même n'est pas créé en jeu : son conteneur porte l'alerte `NOT SPAWNED: HOLDS NOTHING ITSELF`. **Fix Overflow** range ces objets ailleurs, **Refresh Containers** les déplace dans **Items To Distribute**. Les sacs ALICE et Pattern 69 ont un vrai compartiment en plus de leurs pochettes : ils restent des rangements à volume.
 
 Les derniers conteneurs de la liste sont particuliers :
 
@@ -98,6 +100,7 @@ Les derniers conteneurs de la liste sont particuliers :
 | ❗ | `OVERWEIGHT +1.2 kg` | Le poids maximum du rangement est dépassé, avec l'excédent (le contenu des pochettes accrochées compte). |
 | ❗ | `NOT ACCEPTED: <objet>` | Ce type d'objet n'est pas accepté par cette pochette (un chargeur dans une pochette à grenade par exemple). |
 | ❗ | `TOO LARGE: <objet>` | L'objet est plus grand que ce que le rangement accepte. |
+| ❗ | `NOT SPAWNED: HOLDS NOTHING ITSELF` | Les objets visent un gilet qui ne contient rien lui-même (ceinturon ALICE par exemple) : le jeu ne les crée pas. |
 | ⚠ | `NOT ON CURRENT GEAR` | Le rangement visé n'existe pas sur l'équipement porté. |
 | 🟡 | `AUTOMATIC PLACEMENT` | Des objets sont en placement automatique : le jeu décidera où ils vont. |
 
@@ -135,7 +138,7 @@ Vérifiez le résultat dans **Inventory**, puis cliquez sur **Apply**.
 
 Quand des conteneurs affichent `❗` (trop pleins, trop lourds, objet refusé ou trop grand), cliquez sur **Fix Overflow** :
 
-1. dans chaque rangement au-delà de ses limites, l'outil garde les objets dans leur ordre tant qu'ils tiennent, et retire le reste (les derniers de la liste d'abord). Les objets refusés quelle que soit la place (type non accepté, trop grand) sont retirés aussi ;
+1. dans chaque rangement au-delà de ses limites, l'outil garde les objets dans leur ordre tant qu'ils tiennent, et retire le reste (les derniers de la liste d'abord). Les objets refusés quelle que soit la place (type non accepté, trop grand) sont retirés aussi, comme tous ceux qui visent un gilet qui ne contient rien lui-même ;
 2. les objets retirés sont rangés dans les rangements qui ont de la place, dans l'ordre de **Distribution Order**, comme avec **Distribute Items** (pochettes compatibles d'abord). Mettez `Back` en premier dans **Distribution Order** pour remplir le sac d'abord ;
 3. les objets qui ne tiennent nulle part vont dans **Items To Distribute** : retirez-en, ou changez d'équipement et cliquez sur **Distribute Items**.
 
@@ -249,8 +252,11 @@ C'est une limite du Workbench : **Paste** est désactivé dans le panneau des ou
 **J'ai appliqué mais mon fichier n'a pas changé.**
 L'outil modifie le prefab en mémoire : sauvegardez le monde (**Save world** dans la fenêtre proposée, ou Ctrl+S).
 
-**Une pochette affiche `0 / 0` ou un gilet pare-balles `OVER CAPACITY` avec un seul objet.**
-Certains équipements n'ont aucune place de rangement (un gilet pare-balles seul par exemple) : tout objet placé dedans ne sera pas créé en jeu. Placez-le ailleurs.
+**Une pochette affiche `0 / 0`, ou un gilet `NOT SPAWNED: HOLDS NOTHING ITSELF`.**
+Certains équipements n'ont aucune place de rangement à eux : un gilet pare-balles seul, ou un gilet qui ne fait que porter ses pochettes (ceinturon ALICE, gilets RHS). Tout objet placé dedans ne sera pas créé en jeu. Cliquez sur **Fix Overflow** pour le ranger ailleurs.
+
+**Le jeu montre moins de rangements que l'éditeur, et des objets du gilet ont disparu.**
+L'inventaire du jeu regroupe un gilet et ses pochettes en un seul rangement : c'est normal. Les objets disparus visaient probablement le gilet lui-même, qui ne contient rien (les versions précédentes de l'outil le proposaient comme rangement). Faites **Load** : leur conteneur porte l'alerte `NOT SPAWNED: HOLDS NOTHING ITSELF`. Cliquez sur **Fix Overflow**, puis **Apply**.
 
 **Des objets restent en `NOT ON CURRENT GEAR` après un Load.**
 Le prefab vise des pochettes qui ne sont pas sur l'équipement actuel. Cliquez sur **Refresh Containers** : les objets sont rattachés à une pochette équivalente, ou déplacés dans **Items To Distribute**.

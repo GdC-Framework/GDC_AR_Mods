@@ -60,9 +60,14 @@ class GDC_LoadoutStorageNode
 	//! MaxItemSize of each storage component; an item must fit in one of them. Empty when not defined.
 	ref array<vector> m_aMaxItemSizes = {};
 
+	//! Gear that holds nothing itself: a cloth node storage (ALICE belt, Soviet harness, RHS vests) only carries the
+	//! storages attached to it, and the game does not spawn the items aimed at it. Kept to name the gear in messages:
+	//! no container is made for it and no item is placed in it.
+	bool m_bHoldsNothing;
+
 	bool IsGeneral()
 	{
-		return GDC_LoadoutUtils.IsGeneralPurpose(m_iPurpose);
+		return !m_bHoldsNothing && GDC_LoadoutUtils.IsGeneralPurpose(m_iPurpose);
 	}
 
 	//! False only when both the item dimensions and the size limits are known and the item fits in none of them.
@@ -337,7 +342,14 @@ class GDC_LoadoutStorageTree
 		GDC_LoadoutStorageNode general = CreateNode(rootSlot, label, prefab, path, 0);
 		general.m_sParentPath = parentPath;
 		if (ReadGeneralStorage(source, general))
+		{
 			outNodes.Insert(general);
+		}
+		else if (HasClothNode(source))
+		{
+			general.m_bHoldsNothing = true;
+			outNodes.Insert(general);
+		}
 
 		array<int> purposes = {};
 		for (int componentIndex, componentCount = source.GetComponentCount(); componentIndex < componentCount; componentIndex++)
@@ -395,24 +407,16 @@ class GDC_LoadoutStorageTree
 		return node;
 	}
 
-	//! Regular storage of an item: cloth node storage (vests), top-level universal storages (jackets, backpacks)
-	//! with their volume and weight limits, or top-level equipment storages (pouches) described by their slots.
+	//! Regular storage of an item: top-level universal storages (jackets, backpacks) with their volume and weight limits,
+	//! or top-level equipment storages (pouches) described by their slots.
+	//! A cloth node storage holds nothing itself: the game only fills the storages attached to it (it skips the node when
+	//! it lists the items, and the inventory shows its pouches in its place), and its MaxCumulativeVolume is theirs
+	//! (ALICE belt: 800 + 800 + 1600 + 100). Vanilla loadouts never aim ordinary items at it, only equipment (canteens).
+	//! On such gear only the universal storages with a volume of their own count, like the main compartment of the
+	//! ALICE backpack; the one of the ALICE belt only carries the canteen slots.
 	protected static bool ReadGeneralStorage(notnull IEntitySource source, notnull GDC_LoadoutStorageNode node)
 	{
-		IEntityComponentSource clothStorage = SCR_BaseContainerTools.FindComponentSource(source, ClothNodeStorageComponent);
-		if (clothStorage && IsEnabled(clothStorage))
-		{
-			float clothVolume;
-			if (clothStorage.Get("MaxCumulativeVolume", clothVolume) && clothVolume > 0)
-			{
-				node.m_fCapacity = clothVolume;
-				node.m_bCapacityKnown = true;
-			}
-
-			AddMaxItemSize(clothStorage, node);
-			return true;
-		}
-
+		bool clothNode = HasClothNode(source);
 		bool volumeFound;
 		bool allKnown = true;
 		array<IEntityComponentSource> equipmentStorages = {};
@@ -437,9 +441,13 @@ class GDC_LoadoutStorageTree
 				continue;
 			}
 
-			volumeFound = true;
 			float volume;
-			if (component.Get("MaxCumulativeVolume", volume) && volume > 0)
+			bool hasVolume = component.Get("MaxCumulativeVolume", volume) && volume > 0;
+			if (clothNode && (!hasVolume || !component.IsVariableSet("MaxCumulativeVolume")))
+				continue;
+
+			volumeFound = true;
+			if (hasVolume)
 				node.m_fCapacity += volume;
 			else
 				allKnown = false;
@@ -469,6 +477,14 @@ class GDC_LoadoutStorageTree
 		node.m_bSlotBased = true;
 		node.m_bCapacityKnown = true;
 		return true;
+	}
+
+	//! True when the gear has a cloth node storage (ClothNodeStorageComponent, RHS and Pronto subclasses included) among
+	//! its components. RHS shirts nest one in their universal storage: their pockets stay a regular storage.
+	protected static bool HasClothNode(notnull IEntitySource source)
+	{
+		IEntityComponentSource clothStorage = SCR_BaseContainerTools.FindComponentSource(source, ClothNodeStorageComponent);
+		return clothStorage && IsEnabled(clothStorage);
 	}
 
 	protected static void AddMaxItemSize(notnull BaseContainer storage, notnull GDC_LoadoutStorageNode node)
@@ -643,6 +659,22 @@ class GDC_LoadoutStorageTree
 		return null;
 	}
 
+	//! Worn gear that holds nothing itself (see GDC_LoadoutStorageNode.m_bHoldsNothing) designated by a TargetStorage
+	//! value with a general purpose, in either format; null otherwise. Items aimed at it are not spawned by the game.
+	static GDC_LoadoutStorageNode FindHoldsNothing(notnull array<ref GDC_LoadoutStorageNode> nodes, string targetStorage, int purpose)
+	{
+		if (targetStorage.IsEmpty() || !GDC_LoadoutUtils.IsGeneralPurpose(purpose))
+			return null;
+
+		foreach (GDC_LoadoutStorageNode node : nodes)
+		{
+			if (node && node.m_bHoldsNothing && IsTargetOf(node, targetStorage))
+				return node;
+		}
+
+		return null;
+	}
+
 	//! Same slot chain on different gear, e.g. "Vest/A.et/radio/X.et" -> "Vest/B.et/radio/Y.et". Only a unique candidate is returned.
 	static GDC_LoadoutStorageNode FindReplacement(notnull array<ref GDC_LoadoutStorageNode> nodes, string oldPath, int purpose)
 	{
@@ -758,7 +790,8 @@ class GDC_LoadoutStorageTree
 		outContainers.Clear();
 		foreach (GDC_LoadoutStorageNode node : nodes)
 		{
-			outContainers.Insert(CreateNodeContainer(node));
+			if (!node.m_bHoldsNothing)
+				outContainers.Insert(CreateNodeContainer(node));
 		}
 
 		foreach (GDC_LoadoutEntryRef entry : entries)
@@ -824,7 +857,7 @@ class GDC_LoadoutStorageTree
 			{
 				container.m_sNodePath = string.Empty;
 				if (outOrphanItems && !container.IsAutomatic())
-					MoveOrphanItems(container, outOrphanItems, outReport);
+					MoveOrphanItems(container, nodes, outOrphanItems, outReport);
 
 				// a container read from prefab entries is kept even when emptied, so that Apply empties those entries
 				if (container.IsAutomatic() || container.CountItems() > 0 || !container.m_aSourceIndices.IsEmpty())
@@ -863,6 +896,9 @@ class GDC_LoadoutStorageTree
 		containers.Clear();
 		foreach (GDC_LoadoutStorageNode orderedNode : nodes)
 		{
+			if (orderedNode.m_bHoldsNothing)
+				continue;
+
 			int boundIndex = boundKeys.Find(orderedNode.GetKey());
 			if (boundIndex >= 0)
 				containers.Insert(bound[boundIndex]);
@@ -878,9 +914,19 @@ class GDC_LoadoutStorageTree
 		EnsureAutomaticContainer(containers);
 	}
 
-	//! Moves the items of a container whose storage is not on the current gear into the given list.
-	protected static void MoveOrphanItems(notnull GDC_LoadoutContainer container, notnull array<ref GDC_LoadoutItem> outItems, array<string> outReport)
+	//! Moves the items of a container whose storage is not on the current gear, or is gear that holds nothing itself, into
+	//! the given list.
+	protected static void MoveOrphanItems(
+		notnull GDC_LoadoutContainer container,
+		notnull array<ref GDC_LoadoutStorageNode> nodes,
+		notnull array<ref GDC_LoadoutItem> outItems,
+		array<string> outReport)
 	{
+		string reason = string.Format("'%1' is not on the current gear", container.m_sTargetStorage);
+		GDC_LoadoutStorageNode holdsNothing = FindHoldsNothing(nodes, container.m_sTargetStorage, container.m_iTargetPurpose);
+		if (holdsNothing)
+			reason = holdsNothing.m_sLabel + " holds nothing itself, only the storages attached to it do";
+
 		foreach (GDC_LoadoutItem item : container.m_aItems)
 		{
 			if (!item || item.m_Prefab.IsEmpty() || item.m_iCount <= 0)
@@ -901,7 +947,7 @@ class GDC_LoadoutStorageTree
 				outItems.Insert(GDC_LoadoutItem.Create(item.m_Prefab, item.m_iCount));
 
 			if (outReport)
-				outReport.Insert(string.Format("%1 x %2 moved to 'Items To Distribute' ('%3' is not on the current gear).", item.m_iCount, GDC_LoadoutUtils.ShortName(item.m_Prefab), container.m_sTargetStorage));
+				outReport.Insert(string.Format("%1 x %2 moved to 'Items To Distribute' (%3).", item.m_iCount, GDC_LoadoutUtils.ShortName(item.m_Prefab), reason));
 		}
 
 		container.m_aItems.Clear();
@@ -1004,8 +1050,21 @@ class GDC_LoadoutStorageTree
 
 			// gear found but no storage with this purpose was detected on it: not an error, the game resolves it
 			GDC_LoadoutStorageNode gear;
+			GDC_LoadoutStorageNode holdsNothing = null;
 			if (!node && !container.m_sTargetStorage.IsEmpty())
+			{
 				gear = Match(nodes, container.m_sTargetStorage, 0);
+				if (!gear)
+					holdsNothing = FindHoldsNothing(nodes, container.m_sTargetStorage, 0);
+
+				// gear that holds nothing itself only loses the items of a general purpose (the canteens of the ALICE
+				// belt go to its equipment slots)
+				if (holdsNothing && !GDC_LoadoutUtils.IsGeneralPurpose(container.m_iTargetPurpose))
+				{
+					gear = holdsNothing;
+					holdsNothing = null;
+				}
+			}
 
 			string name;
 			array<string> details = {};
@@ -1017,6 +1076,12 @@ class GDC_LoadoutStorageTree
 			else if (gear)
 			{
 				name = gear.m_sLabel;
+			}
+			else if (holdsNothing)
+			{
+				name = holdsNothing.m_sLabel;
+				if (container.CountItems() > 0)
+					alerts.Insert(GDC_LoadoutUtils.ICON_OVER_LIMIT + " NOT SPAWNED: HOLDS NOTHING ITSELF");
 			}
 			else if (container.m_sTargetStorage.IsEmpty())
 			{
@@ -1050,7 +1115,14 @@ class GDC_LoadoutStorageTree
 			if (node)
 				DescribeSize(container, node, itemCache, alerts, outWarnings, outOverLimit);
 
-			if (!node && !gear && !container.m_sTargetStorage.IsEmpty() && itemCount > 0)
+			if (holdsNothing && itemCount > 0)
+			{
+				string notSpawned = string.Format("%1: %2 items aimed at this gear, which holds nothing itself (only the storages attached to it do): the game does not spawn them. 'Fix Overflow' moves them to storages with room, 'Refresh Containers' to 'Items To Distribute'.", holdsNothing.m_sLabel, itemCount);
+				outWarnings.Insert(notSpawned);
+				if (outNotOnGear)
+					outNotOnGear.Insert(notSpawned);
+			}
+			else if (!node && !gear && !container.m_sTargetStorage.IsEmpty() && itemCount > 0)
 			{
 				string notOnGear = string.Format("%1 items target '%2', which is not on the current gear. They are kept as configured.", itemCount, container.m_sTargetStorage);
 				GDC_LoadoutStorageNode movedNode = FindMovedPrefab(nodes, container.m_sTargetStorage, container.m_iTargetPurpose);
@@ -1094,24 +1166,29 @@ class GDC_LoadoutStorageTree
 
 			container.m_sLabel = label;
 			bool overLimit = icons.Contains(GDC_LoadoutUtils.ICON_OVER_LIMIT);
-			container.m_Fill = GDC_LoadoutFillBar.Create(FillText(container, node, containers, itemCache, overLimit));
+			container.m_Fill = GDC_LoadoutFillBar.Create(FillText(container, node, containers, itemCache, overLimit, holdsNothing != null));
 		}
 	}
 
 	//! Fill bar of a container: "██████████░░░░░░░░░░  54 %  volume", for the fullest of its slots, volume and weight
 	//! limits; a short reason when no limit is known. Slot-based pouches count the items placed by FitSlots, as the title.
 	//! \param overLimit the title of the container shows ❗: the bar shows it too
+	//! \param holdsNothing the container aims at gear that holds nothing itself
 	protected static string FillText(
 		notnull GDC_LoadoutContainer container,
 		GDC_LoadoutStorageNode node,
 		notnull array<ref GDC_LoadoutContainer> containers,
 		notnull GDC_LoadoutItemCache itemCache,
-		bool overLimit)
+		bool overLimit,
+		bool holdsNothing)
 	{
 		if (!node)
 		{
 			if (container.m_sTargetStorage.IsEmpty())
 				return "no fill: the game picks the storage";
+
+			if (holdsNothing)
+				return "no fill: this gear holds nothing itself, only the storages attached to it do";
 
 			return "no fill: storage not found on the current gear";
 		}
@@ -1436,8 +1513,9 @@ class GDC_LoadoutStorageTree
 	//------------------------------------------------------------------------------------------------
 
 	//! Takes out of each storage the items beyond its limits (type not accepted, too large, slots, volume, weight,
-	//! weight limit of the gear it is attached to), last items of the list first, and places them in the storages with
-	//! room like Distribute, following slotOrder. Storages within their limits are not touched.
+	//! weight limit of the gear it is attached to), last items of the list first, and every item aimed at gear that holds
+	//! nothing itself (ALICE belt), then places them in the storages with room like Distribute, following slotOrder.
+	//! Storages within their limits are not touched.
 	//! \param outUnplaced receives the items that fit nowhere
 	//! \param outReport one line per move: "2 x Mag_STANAG: VEST > pouch -> BACK"
 	//! \param unplaced number of copies added to outUnplaced
@@ -1454,6 +1532,27 @@ class GDC_LoadoutStorageTree
 		unplaced = 0;
 		array<ResourceName> takenPrefabs = {};
 		array<string> takenFrom = {};
+
+		// items aimed at gear that holds nothing itself are never spawned: all of them move, first ones first
+		foreach (GDC_LoadoutContainer lost : containers)
+		{
+			if (!lost || !lost.m_sNodePath.IsEmpty())
+				continue;
+
+			GDC_LoadoutStorageNode holdsNothing = FindHoldsNothing(nodes, lost.m_sTargetStorage, lost.m_iTargetPurpose);
+			if (!holdsNothing)
+				continue;
+
+			int lostIndex = 0;
+			while (lostIndex < lost.m_aItems.Count())
+			{
+				GDC_LoadoutItem lostItem = lost.m_aItems[lostIndex];
+				if (lostItem && !lostItem.m_Prefab.IsEmpty() && lostItem.m_iCount > 0)
+					TakeCopies(lost, lostIndex, lostItem.m_iCount, holdsNothing.m_sLabel, takenPrefabs, takenFrom);
+				else
+					lostIndex++;
+			}
+		}
 
 		// the pouches attached to a gear come before it, the deepest first: when the gear's turn comes, the weight its
 		// pouches add is already within its limit, and its own items only move if they exceed it by themselves

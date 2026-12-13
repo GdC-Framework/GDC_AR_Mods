@@ -257,8 +257,9 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		PrintWarnings("items distributed. Review the containers, then press 'Apply'.");
 	}
 
-	//! Moves the items beyond the limits of their storage to storages with room, following 'Distribution Order'.
-	//! Items that fit nowhere go to 'Items To Distribute'. Storages within their limits are not touched.
+	//! Moves the items beyond the limits of their storage, and those aimed at gear that holds nothing itself (ALICE belt),
+	//! to storages with room, following 'Distribution Order'. Items that fit nowhere go to 'Items To Distribute'.
+	//! Storages within their limits are not touched.
 	[ButtonAttribute("Fix Overflow")]
 	protected void FixOverflow()
 	{
