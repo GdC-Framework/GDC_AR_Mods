@@ -40,6 +40,7 @@ The addon supervision checks it (`Tools/ModSync/mod_supervision.py order`).
 - **Fuel consumption** at the normal scale (`GDC_FuelConsumption.c`).
 - **Weather**: drying of the ground, cracks and puddles follows game time, with GDC durations (8, 10 and 15). See `Terrains/Common/WeatherPresets/WeatherParameters.conf`; the base game does not set these values.
 - **Loading screens** of the GDC missions (`UI/MissionLoadingScreens`).
+- **Map contour lines** denser than in the base game: every 2 m (major every 10 m) at the closest zoom, instead of 20 m, in brown. Override of `Configs/Map/MapFullscreen.conf`; the Reforger Lobby map inherits from it, in the briefing and in game.
 
 ## License
 

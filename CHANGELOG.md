@@ -8,6 +8,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663710CD8BEB01D4/changelog)
 
+### 2.9.0 - not published
+
+- CHANGED: denser contour lines on the map: every 2 m (major every 10 m) at the closest zoom, instead of 20 m, in brown. Override of the base game `Configs/Map/MapFullscreen.conf`, so it also reaches the Reforger Lobby briefing map, which inherits from it.
+
 ### 2.8.0 - 2026-12-09
 
 - ADDED: dead players hear the living around their spectator camera. Under Reforger Lobby a dead player keeps his corpse, and Coalition VON cut every voice of a dead listener: he heard nobody until the end of the game. Direct voice only, once the camera has left the body; no radios. Needs Coalition VON 3.2.6 or later.

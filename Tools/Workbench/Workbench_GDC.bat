@@ -21,10 +21,15 @@ set "WB_ADDONS=%USERPROFILE%\Documents\My Games\ArmaReforgerWorkbench\addons"
 set "PROJECT=%REPO%\GDC_AR_Missions\GDC_Missions\addon.gproj"
 
 rem Repository sources first, then the Workbench profile, then the base game (required).
-rem Add "%REPO%\GDC_AR_ModPack\GDC_AR_Core" first to work on the sources of GDC Core.
-set "DIRS=%REPO%\GDC_AR_ModPack\GDC_RL_Fixes"
-set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Lib"
+rem Every GDC addon comes from its sources, never from the Workshop copy in the profile.
+set "DIRS=%REPO%\GDC_AR_ModPack\GDC_AR_Core"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_AR_Equipment"
+set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_AR_Terrains"
+set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_RL_CVON"
+set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_RL_Fixes"
+set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Lib"
+set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Compositions"
+set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Loadouts"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC AR Mission Maker Tools"
 set "DIRS=%DIRS%,%WB_ADDONS%"
 set "DIRS=%DIRS%,%GAME_ADDONS%"

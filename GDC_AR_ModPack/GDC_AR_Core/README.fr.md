@@ -40,6 +40,7 @@ La supervision des mods le vérifie (`Tools/ModSync/mod_supervision.py order`).
 - **Consommation de carburant** à l'échelle normale (`GDC_FuelConsumption.c`).
 - **Météo** : séchage du sol, des fissures et des flaques réglé sur le temps de jeu, avec des durées propres à GDC (8, 10 et 15). Voir `Terrains/Common/WeatherPresets/WeatherParameters.conf` ; le jeu de base ne fixe pas ces valeurs.
 - **Écrans de chargement** des missions GDC (`UI/MissionLoadingScreens`).
+- **Courbes de niveau** de la carte plus serrées que dans le jeu de base : tous les 2 m (maîtresses tous les 10 m) au zoom maximal, au lieu de 20 m, en brun. Surcharge de `Configs/Map/MapFullscreen.conf` ; la carte de Reforger Lobby en hérite, au briefing comme en jeu.
 
 ## Licence
 
