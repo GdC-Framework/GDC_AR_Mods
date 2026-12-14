@@ -177,7 +177,7 @@ Click **Manage Magazines**. A dialog asks how many spare magazines each weapon s
 
 Above the fields, the dialog names the weapon of each field, for example `Primary: Rifle_M16A2  ·  3 spare magazines`. A field without a weapon shows `no weapon`, a weapon without magazines (single-shot launcher) `takes no magazine`. A magazine counts when it fits the weapon (same magazine well); the one loaded in the weapon does not count.
 
-Change a count, then click **OK**:
+Change a count, then click **OK**. A number typed on the keyboard is taken only once the field is left: press **Tab** or click another field before **OK**. Otherwise Workbench keeps the count the field opened with, and the console says that no count changed.
 
 - **raised**: the tool adds the missing magazines, with **the magazine the weapon is loaded with**. With 3 carried and the field raised to 6, 3 are added. They are placed like **Distribute Items** (magazine pouches first).
 - **lowered**: the tool removes the extra magazines fitting the weapon, from the last container of the panel first, and in each container from its last items. With 6 carried and the field lowered to 4, 2 are removed.
