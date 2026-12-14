@@ -305,6 +305,13 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		magazinesDialog.SetCarried(armed, spares);
 		Check("editor.magazines_prefilled", magazinesDialog.m_iPrimary == 6 && magazinesDialog.GetWanted(GDC_LoadoutMagazinesDialog.PRIMARY) == 6,
 			string.Format("%1 / %2 / %3", magazinesDialog.m_iPrimary, magazinesDialog.m_iHandgun, magazinesDialog.m_iOthers));
+		// a dialog closed as it opened (number typed but not committed) changes nothing; one changed field does
+		GDC_LoadoutMagazinesDialog openedDialog = new GDC_LoadoutMagazinesDialog();
+		openedDialog.SetCarried(armed, spares);
+		bool unchangedSeen = !magazinesDialog.HasChanged(openedDialog);
+		magazinesDialog.m_iPrimary = 4;
+		bool loweredSeen = magazinesDialog.HasChanged(openedDialog);
+		Check("editor.magazines_changed", unchangedSeen && loweredSeen, string.Format("unchanged %1, lowered %2", unchangedSeen, loweredSeen));
 		// lowering a count: the extra magazines leave the containers, an emptied entry with them
 		GDC_LoadoutAnalysis lowered = GDC_LoadoutAnalysis.ReadPrefab(RIFLEMAN);
 		GDC_LoadoutWeaponSlot loweredRifle;

@@ -177,7 +177,7 @@ Cliquez sur **Manage Magazines**. Une boîte de dialogue demande le nombre de ch
 
 Au-dessus des champs, la boîte nomme l'arme de chaque champ, par exemple `Primary: Rifle_M16A2  ·  3 spare magazines`. Un champ sans arme affiche `no weapon`, une arme sans chargeur (lance-roquettes à un coup) `takes no magazine`. Un chargeur compte s'il va dans l'arme (même puits de chargeur) ; celui qui est engagé dans l'arme ne compte pas.
 
-Changez un nombre, puis cliquez sur **OK** :
+Changez un nombre, puis cliquez sur **OK**. Un nombre tapé au clavier n'est pris en compte qu'en quittant le champ : appuyez sur **Tab** ou cliquez dans un autre champ avant **OK**. Sinon, le Workbench garde le nombre d'ouverture et la console indique qu'aucun nombre n'a changé.
 
 - **augmenté** : l'outil ajoute les chargeurs qui manquent, avec **le chargeur engagé dans l'arme**. Avec 3 chargeurs portés et le champ passé à 6, 3 sont ajoutés. Ils sont rangés comme avec **Distribute Items** (pochettes à chargeurs d'abord).
 - **baissé** : l'outil retire les chargeurs en trop qui vont dans l'arme, en commençant par le dernier conteneur du panneau, et dans chaque conteneur par ses derniers objets. Avec 6 chargeurs portés et le champ passé à 4, 2 sont retirés.

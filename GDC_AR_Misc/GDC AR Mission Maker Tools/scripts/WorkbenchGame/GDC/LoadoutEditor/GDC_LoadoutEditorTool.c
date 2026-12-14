@@ -335,9 +335,16 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 		opened.SetCarried(armed, spares);
 		array<string> carriedLines = {};
 		GDC_LoadoutMagazinesDialog.CarriedLines(armed, spares, carriedLines);
-		string question = string.Format("Spare magazines wanted for each weapon of %1. The fields show those in the inventory now:\n%2\n\nRaise a count to add the missing ones, with the magazine the weapon is loaded with. Lower it to remove the extra ones, from the last containers first.", GDC_LoadoutUtils.ShortName(m_Prefab), SCR_StringHelper.Join("\n", carriedLines));
+		string question = string.Format("Spare magazines wanted for each weapon of %1. The fields show those in the inventory now:\n%2\n\nRaise a count to add the missing ones, with the magazine the weapon is loaded with. Lower it to remove the extra ones, from the last containers first.\n\nAfter typing a number, leave the field (Tab, or click another field) before 'OK': Workbench takes the number only then.", GDC_LoadoutUtils.ShortName(m_Prefab), SCR_StringHelper.Join("\n", carriedLines));
 		if (Workbench.ScriptDialog("GDC Loadout Editor - manage magazines", GDC_LoadoutUtils.DialogText(GDC_LoadoutUtils.DIALOG_QUESTION, question), dialog) == 0)
 			return;
+
+		// a number typed and not committed (the field still focused on 'OK') comes back as the field opened
+		if (!dialog.HasChanged(opened))
+		{
+			Print("[GDC LoadoutEditor] no count changed: no magazine added or removed. A number typed in a field counts only once the field is left (Tab, or a click on another field) before 'OK'.", LogLevel.WARNING);
+			return;
+		}
 
 		array<ref GDC_LoadoutItem> toPlace = {};
 		array<string> report = {};

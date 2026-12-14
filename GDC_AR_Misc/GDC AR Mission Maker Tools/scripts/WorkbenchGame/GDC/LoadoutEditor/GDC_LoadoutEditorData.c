@@ -700,6 +700,12 @@ class GDC_LoadoutMagazinesDialog
 		return m_iOthers;
 	}
 
+	//! \return whether a field holds another count than in opened, the dialog as it opened
+	bool HasChanged(notnull GDC_LoadoutMagazinesDialog opened)
+	{
+		return m_iPrimary != opened.m_iPrimary || m_iHandgun != opened.m_iHandgun || m_iOthers != opened.m_iOthers;
+	}
+
 	//! Lines shown above the fields, one per weapon in the order of the fields, "Primary: Rifle_M16A2  ·  6 spare
 	//! magazines", and "Handgun: no weapon" for a field without one.
 	//! \param weapons the weapons of the character (no grenade slot), \param spares their spare magazines in the
