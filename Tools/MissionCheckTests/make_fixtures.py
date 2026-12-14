@@ -60,6 +60,8 @@ CHARACTER_PREFABS = {
     "T_NotOnGear": ("{6C0A11E0C4EC5104}", RIFLEMAN, entry("{6C0A11E0C4EC5203}", [CANTEEN], target="Vest/Vest_Missing_GDCTest.et")),
     # a base game radio CVON does not replace, carried in the inventory: rule 3.5
     "T_VanillaRadio": ("{6C0A11E0C4EC5105}", RIFLEMAN, entry("{6C0A11E0C4EC5204}", [RADIO_R107M])),
+    # the Rifleman without his vest: the entries inherited from him still aim at its pouches (Loadout Editor copy test)
+    "T_NoVest": ("{6C0A11E0C4EC5108}", RIFLEMAN, [], {"Vest": ""}),
 }
 
 
@@ -229,9 +231,18 @@ def write(path, text):
 
 
 def character_prefab(name):
-    guid, base, entries = CHARACTER_PREFABS[name]
-    lines = [f'SCR_ChimeraCharacter : "{base}" {{', " components {", '  SCR_InventoryStorageManagerComponent "{520EA1D2DB118DE5}" {',
-             "   InitialInventoryItems {", *entries, "   }", "  }", " }", "}"]
+    """CHARACTER_PREFABS entry: (GUID, base prefab, inventory entries[, worn slots {slot name: prefab, "" to empty it}])"""
+    guid, base, entries, *rest = CHARACTER_PREFABS[name]
+    worn = rest[0] if rest else {}
+    lines = [f'SCR_ChimeraCharacter : "{base}" {{', " components {"]
+    if worn:
+        lines += ['  BaseLoadoutManagerComponent "{520EA1D2DB11821E}" {', "   Slots {"]
+        for slot, prefab in worn.items():
+            lines += [f"    LoadoutSlotInfo {slot} {{", f'     Prefab "{prefab}"', "    }"]
+        lines += ["   }", "  }"]
+    if entries:
+        lines += ['  SCR_InventoryStorageManagerComponent "{520EA1D2DB118DE5}" {', "   InitialInventoryItems {", *entries, "   }", "  }"]
+    lines += [" }", "}"]
     return "\n".join(lines) + "\n"
 
 

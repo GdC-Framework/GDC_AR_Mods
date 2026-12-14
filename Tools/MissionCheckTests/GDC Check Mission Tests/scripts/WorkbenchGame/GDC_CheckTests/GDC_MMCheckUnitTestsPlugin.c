@@ -367,6 +367,38 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		bool copied = unarmedPlan && !unarmedPlan.IsEmpty() && unarmed.GetPrimaryWeapon() == rifle
 			&& unarmed.GetPrimarySpareMagazines() == 6 && CountItems(unarmed) == CountItems(rifleman);
 		Check("editor.copy_other", copied, string.Format("items %1 / %2, %3", CountItems(unarmed), CountItems(rifleman), PlanDetail(unarmedPlan, report)));
+
+		// the target keeps entries aimed at the pouches of a vest it no longer wears (inherited): the items copied from
+		// those pouches are placed again, not put back in them
+		report.Clear();
+		GDC_LoadoutAnalysis noVest = ReadTest("T_NoVest");
+		if (!noVest)
+		{
+			Check("editor.copy_not_on_gear", false, "T_NoVest not read");
+			return;
+		}
+
+		GDC_LoadoutCopyOptions keepWorn = new GDC_LoadoutCopyOptions();
+		keepWorn.m_bWorn = false;
+		GDC_LoadoutCopy.Merge(rifleman.m_aWorn, rifleman.m_aWeapons, rifleman.m_aGadgets, rifleman.m_aContainers, noVest, keepWorn, report);
+		int leftInPouches;
+		int pouchEntries;
+		foreach (GDC_LoadoutContainer noVestContainer : noVest.m_aContainers)
+		{
+			if (!noVestContainer || !noVestContainer.m_sNodePath.IsEmpty())
+				continue;
+
+			string pouchTarget = noVestContainer.m_sTargetStorage;
+			pouchTarget.ToLower();
+			if (!pouchTarget.StartsWith("vest/vest_alice_rifleman.et/"))
+				continue;
+
+			pouchEntries++;
+			leftInPouches += noVestContainer.CountItems();
+		}
+
+		Check("editor.copy_not_on_gear", pouchEntries > 0 && leftInPouches == 0 && CountItems(noVest) == CountItems(rifleman),
+			string.Format("%1 pouch entries off the gear holding %2 items, items %3 / %4, report: %5", pouchEntries, leftInPouches, CountItems(noVest), CountItems(rifleman), SCR_StringHelper.Join(" | ", report)));
 	}
 
 	//------------------------------------------------------------------------------------------------
