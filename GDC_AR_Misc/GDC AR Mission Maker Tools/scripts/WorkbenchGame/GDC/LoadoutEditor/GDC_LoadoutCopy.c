@@ -139,13 +139,20 @@ class GDC_LoadoutCopy
 
 	//------------------------------------------------------------------------------------------------
 	//! Copies the items of a source container to the target container of the same storage. A source container whose
-	//! storage is not on the source gear is copied as it is; items whose storage is not on the target gear go to toPlace.
+	//! storage is not on the source gear is copied as it is; items whose storage is not on the target gear go to toPlace,
+	//! even when the target keeps an entry aimed at that storage (left by gear it no longer wears, often inherited): that
+	//! entry stays empty.
 	protected static void CopyContainer(notnull GDC_LoadoutContainer source, notnull GDC_LoadoutAnalysis target, notnull array<ref GDC_LoadoutItem> toPlace)
 	{
 		string key = source.GetKey();
+		bool sourceOnGear = !source.m_sNodePath.IsEmpty();
 		foreach (GDC_LoadoutContainer candidate : target.m_aContainers)
 		{
 			if (!candidate || candidate.GetKey() != key)
+				continue;
+
+			// same path, but not on the target gear: the items are placed again below
+			if (sourceOnGear && candidate.m_sNodePath.IsEmpty())
 				continue;
 
 			foreach (GDC_LoadoutItem item : source.m_aItems)

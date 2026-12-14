@@ -219,7 +219,7 @@ La section **Copy** écrit le loadout du panneau dans d'autres prefabs de person
 Comment chaque partie est copiée :
 
 - tenue, armes et équipements : slot par slot, d'après le nom du slot. Un slot que la cible n'a pas est signalé dans la console ;
-- inventaire : l'inventaire de la cible est remplacé par celui du panneau, conteneur par conteneur. Les objets dont la pochette n'est pas sur l'équipement de la cible sont rangés à nouveau, comme avec **Distribute Items** ;
+- inventaire : l'inventaire de la cible est remplacé par celui du panneau, conteneur par conteneur. Les objets dont la pochette n'est pas sur l'équipement de la cible sont rangés à nouveau, comme avec **Distribute Items**, même si la cible garde une entrée vers cette pochette (laissée par un équipement qu'elle ne porte plus, souvent héritée) : cette entrée reste vide ;
 - sans **Copy Inventory**, les cibles gardent leurs objets ; ceux dont le rangement disparaît avec le nouvel équipement y sont rangés.
 
 Le panneau est copié **tel qu'il est affiché**, avec ses modifications pas encore appliquées : cliquez aussi sur **Apply** pour les écrire dans le prefab chargé. Les prefabs qui héritent d'une cible (prefabs enfants, comme les rôles faits à partir d'un soldat de base) changent avec elle, sauf s'ils définissent leur propre loadout : la confirmation le rappelle. Les cibles qui ont déjà ce loadout ne sont pas modifiées, et la console les liste à part. Toute la copie s'annule en un seul **Ctrl+Z**. Comme avec **Apply**, l'outil propose ensuite de sauvegarder le monde.
