@@ -47,7 +47,7 @@ class GDC_MarkerIconEntity : GenericEntity
 	[Attribute("point-of-interest", UIWidgets.EditBox, "Name of the icon in the image set. Open the image set to find it.", category: "Icon")]
 	protected string m_sIconName;
 
-	[Attribute("0 0 0 1", UIWidgets.ColorPicker, "Color of the icon.", category: "Icon")]
+	[Attribute("0 0 0 1", UIWidgets.ColorPicker, "Color of the icon and of the label under it.", category: "Icon")]
 	protected ref Color m_Color;
 
 	[Attribute("32", UIWidgets.EditBox, "Size of the icon: in meters if 'Size In Meters' is checked, else in pixels on the screen.", "1 100000", category: "Icon")]
@@ -65,6 +65,12 @@ class GDC_MarkerIconEntity : GenericEntity
 	[Attribute("", UIWidgets.EditBox, "Text always shown under the icon.", category: "Text")]
 	protected string m_sLabel;
 
+	[Attribute("0.4", UIWidgets.EditBox, "Size of the label text relative to the icon width: the text follows the icon size, and the zoom when the size is in meters. 0.4 gives a 13 pixel text under a 32 pixel icon.", "0.05 10", category: "Text")]
+	protected float m_fLabelScale;
+
+	[Attribute("12", UIWidgets.EditBox, "Smallest size of the label text on the screen, in pixels. 0 = no minimum.", "0 1000", category: "Text")]
+	protected float m_fLabelMinSize;
+
 	[Attribute("", UIWidgets.EditBoxMultiline, "Text shown when the mouse is over the icon.", category: "Text")]
 	protected string m_sDescription;
 
@@ -79,9 +85,12 @@ class GDC_MarkerIconEntity : GenericEntity
 
 	protected Widget m_wRoot;
 	protected ImageWidget m_wIcon;
-	protected Widget m_wLabel;
+	protected TextWidget m_wLabel;
 	protected Widget m_wDescriptionPanel;
 	protected ref GDC_MarkerIconHoverHandler m_HoverHandler;
+
+	//! Font size last given to the label, 0 before the first one.
+	protected int m_iLabelFontSize;
 
 	//! Height / width of the icon image, to keep its proportions.
 	protected float m_fIconRatio = 1;
@@ -122,7 +131,7 @@ class GDC_MarkerIconEntity : GenericEntity
 			return;
 
 		m_wIcon = ImageWidget.Cast(m_wRoot.FindAnyWidget("Icon"));
-		m_wLabel = m_wRoot.FindAnyWidget("Label");
+		m_wLabel = TextWidget.Cast(m_wRoot.FindAnyWidget("Label"));
 		m_wDescriptionPanel = m_wRoot.FindAnyWidget("DescriptionPanel");
 
 		if (m_wIcon)
@@ -141,11 +150,11 @@ class GDC_MarkerIconEntity : GenericEntity
 			m_wIcon.AddHandler(m_HoverHandler);
 		}
 
-		TextWidget label = TextWidget.Cast(m_wLabel);
-		if (label)
+		if (m_wLabel)
 		{
-			label.SetText(m_sLabel);
-			label.SetVisible(!m_sLabel.IsEmpty());
+			m_wLabel.SetText(m_sLabel);
+			m_wLabel.SetColor(m_Color);
+			m_wLabel.SetVisible(!m_sLabel.IsEmpty());
 		}
 
 		RichTextWidget descriptionText = RichTextWidget.Cast(m_wRoot.FindAnyWidget("DescriptionText"));
@@ -193,10 +202,29 @@ class GDC_MarkerIconEntity : GenericEntity
 			m_wIcon.SetRotation(GetYawPitchRoll()[0] - 90);
 
 		if (m_wLabel)
+		{
 			FrameSlot.SetPos(m_wLabel, 0, height * 0.5 + LABEL_GAP);
+			UpdateLabelSize(width);
+		}
 
 		if (m_wDescriptionPanel)
 			FrameSlot.SetPos(m_wDescriptionPanel, 0, -height * 0.5 - DESCRIPTION_GAP);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Sizes the label text from the width of the icon on the screen, never under the minimum size.
+	protected void UpdateLabelSize(float iconWidth)
+	{
+		int fontSize = (int)Math.Round(Math.Max(iconWidth * m_fLabelScale, m_fLabelMinSize));
+		if (fontSize < 1)
+			fontSize = 1;
+
+		// a new font size lays the text out again: only when the size changes
+		if (fontSize == m_iLabelFontSize)
+			return;
+
+		m_iLabelFontSize = fontSize;
+		m_wLabel.SetExactFontSize(fontSize);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -210,6 +238,7 @@ class GDC_MarkerIconEntity : GenericEntity
 		m_wLabel = null;
 		m_wDescriptionPanel = null;
 		m_HoverHandler = null;
+		m_iLabelFontSize = 0;
 	}
 
 	//------------------------------------------------------------------------------------------------
