@@ -59,6 +59,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 ### 1.7.2 - à publier
 
+- ADDED: "Condition Flag" on the map areas and icon markers (GDC_Marker_Area, GDC_Marker_Icon_*): a TILW mission flag which reveals the marker, for example the next objective once documents are read. Hidden as long as the flag is not set, shown at once on a map already open, late joiners included. Empty (default): always shown, as before.
 - FIXED: a map area of only 2 points is shown as a line. With "Is Closed" checked (the prefab default), it was not drawn at all.
 
 ### 1.7.1 - 2026-12-09

@@ -10,6 +10,9 @@ class GDC_MarkerAreaComponent : ScriptComponent
 	[Attribute("0", UIWidgets.CheckBox, "Show this area on the in-game map.")]
 	protected bool m_bShowOnMap;
 
+	[Attribute("", UIWidgets.EditBox, "TILW mission flag which reveals the area on the map, 'Show On Map' being checked: it stays hidden as long as the flag is not set, and is hidden again if the flag is cleared. Empty: no condition.")]
+	protected string m_sConditionFlag;
+
 	[Attribute("1 0.5 0 1", UIWidgets.ColorPicker, "Color of the outline.")]
 	protected ref Color m_OutlineColor;
 
@@ -41,9 +44,12 @@ class GDC_MarkerAreaComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Adds what this area draws on the map.
+	//! Adds what this area draws on the map: nothing as long as its condition flag is not set.
 	void CreateDrawCommands(notnull SCR_MapEntity mapEntity, notnull array<ref CanvasWidgetCommand> commands)
 	{
+		if (!GDC_MarkerConditionFlag.IsRevealed(m_sConditionFlag, GetOwner()))
+			return;
+
 		PolylineShapeEntity shape = PolylineShapeEntity.Cast(GetOwner());
 		if (!shape)
 		{
