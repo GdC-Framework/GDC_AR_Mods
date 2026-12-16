@@ -77,9 +77,6 @@ class GDC_MarkerIconEntity : GenericEntity
 	[Attribute("", UIWidgets.Auto, "Faction keys of the players who see the marker (e.g. US, USSR, FIA). Empty: every player.", category: "Visibility")]
 	protected ref array<string> m_aFactionKeys;
 
-	[Attribute("", UIWidgets.EditBox, "TILW mission flag which reveals the marker: it stays hidden as long as the flag is not set, and is hidden again if the flag is cleared. Empty: no condition.", category: "Visibility")]
-	protected string m_sConditionFlag;
-
 	protected static ref array<GDC_MarkerIconEntity> s_aShownMarkers = {};
 
 	protected const ResourceName LAYOUT = "{2AD1A1AD9AC928D0}UI/layouts/Markers/GDC_MarkerIcon.layout";
@@ -106,12 +103,9 @@ class GDC_MarkerIconEntity : GenericEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \return true if the local player may see this marker: condition flag set and faction allowed
+	//! \return true if the local player may see this marker
 	bool IsShownToLocalPlayer()
 	{
-		if (!GDC_MarkerConditionFlag.IsRevealed(m_sConditionFlag, this))
-			return false;
-
 		if (!m_aFactionKeys || m_aFactionKeys.IsEmpty())
 			return true;
 

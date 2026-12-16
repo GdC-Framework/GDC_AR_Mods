@@ -39,11 +39,11 @@ Les joueurs demandent le tir depuis un panneau ouvert par le menu radial de la c
 
 ### Zones affichées sur la carte
 
-Prefab : `Prefabs/Markers/GDC_Marker_Area.et`, une polyligne affichable sur la carte du jeu avec un contour et, si elle est fermée, un remplissage. Couleurs, épaisseur et opacité sont réglables. Avec un flag de mission TILW dans « Condition Flag », elle reste masquée tant que le flag n'est pas levé. Elle sert aussi à définir les zones de tir de l'appui au mortier.
+Prefab : `Prefabs/Markers/GDC_Marker_Area.et`, une polyligne affichable sur la carte du jeu avec un contour et, si elle est fermée, un remplissage. Couleurs, épaisseur et opacité sont réglables. Elle sert aussi à définir les zones de tir de l'appui au mortier.
 
 ### Icônes affichées sur la carte
 
-Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactical` (icônes tactiques de la carte), `Drawn` (les mêmes, au style dessiné à la main), `Tasks` (tâches), `Topographic` (lieux et repères de la carte), `UnitsOpfor`, `UnitsBlufor` et `UnitsIndfor` (types d'unités). Le nom de l'icône se recopie depuis l'atlas (ouvrir le fichier `.imageset` réglé dans le prefab). Réglages : couleur (de l'icône et de son libellé), taille fixe à l'écran ou en mètres (l'icône suit alors le zoom, avec une taille minimale), rotation avec l'entité pour les flèches, libellé sous l'icône (sa taille suit celle de l'icône, et donc le zoom quand la taille est en mètres : elle se règle par rapport à la largeur de l'icône, 0,4 par défaut, avec une taille minimale à l'écran), description au survol, factions qui voient le marqueur (toutes si la liste est vide) et flag de mission TILW qui le révèle (« Condition Flag » : le marqueur reste masqué tant que le flag n'est pas levé ; vide, il est toujours affiché).
+Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactical` (icônes tactiques de la carte), `Drawn` (les mêmes, au style dessiné à la main), `Tasks` (tâches), `Topographic` (lieux et repères de la carte), `UnitsOpfor`, `UnitsBlufor` et `UnitsIndfor` (types d'unités). Le nom de l'icône se recopie depuis l'atlas (ouvrir le fichier `.imageset` réglé dans le prefab). Réglages : couleur (de l'icône et de son libellé), taille fixe à l'écran ou en mètres (l'icône suit alors le zoom, avec une taille minimale), rotation avec l'entité pour les flèches, libellé sous l'icône (sa taille suit celle de l'icône, et donc le zoom quand la taille est en mètres : elle se règle par rapport à la largeur de l'icône, 0,4 par défaut, avec une taille minimale à l'écran), description au survol et factions qui voient le marqueur (toutes si la liste est vide).
 
 ### Radios par slot
 

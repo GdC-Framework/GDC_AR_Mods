@@ -16,21 +16,12 @@ modded class SCR_MapEntity
 	{
 		GDC_CreateAreaCanvas();
 		GDC_CreateIcons();
-
-		TILW_MissionFrameworkEntity framework = TILW_MissionFrameworkEntity.GetInstance();
-		if (framework)
-			framework.GetOnFlagChanged().Insert(GDC_OnMissionFlagChanged);
-
 		super.OnMapOpen(config);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override protected void OnMapClose()
 	{
-		TILW_MissionFrameworkEntity framework = TILW_MissionFrameworkEntity.GetInstance();
-		if (framework)
-			framework.GetOnFlagChanged().Remove(GDC_OnMissionFlagChanged);
-
 		if (m_wGDC_AreaCanvas)
 			m_wGDC_AreaCanvas.RemoveFromHierarchy();
 
@@ -64,24 +55,6 @@ modded class SCR_MapEntity
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Shows or hides the areas and icons with a condition flag while the map is open.
-	protected void GDC_OnMissionFlagChanged(string flagName, bool isSet)
-	{
-		if (m_wGDC_AreaCanvas)
-			GDC_DrawAreas();
-
-		foreach (GDC_MarkerIconEntity icon : GDC_MarkerIconEntity.GetShownMarkers())
-		{
-			if (!icon.IsShownToLocalPlayer())
-				icon.DeleteMapWidget();
-		}
-
-		// icons already on the map are kept as they are
-		GDC_CreateIcons();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! The canvas is created even if every area is hidden for now, so that it stays under the other markers.
 	protected void GDC_CreateAreaCanvas()
 	{
 		array<GDC_MarkerAreaComponent> areas = GDC_MarkerAreaComponent.GetShownAreas();
@@ -93,22 +66,16 @@ modded class SCR_MapEntity
 			return;
 
 		m_wGDC_AreaCanvas = CanvasWidget.Cast(GetGame().GetWorkspace().CreateWidgets(GDC_AREA_CANVAS_LAYOUT, mapFrame));
-		if (m_wGDC_AreaCanvas)
-			GDC_DrawAreas();
-	}
+		if (!m_wGDC_AreaCanvas)
+			return;
 
-	//------------------------------------------------------------------------------------------------
-	protected void GDC_DrawAreas()
-	{
-		array<ref CanvasWidgetCommand> commands = {};
-		foreach (GDC_MarkerAreaComponent area : GDC_MarkerAreaComponent.GetShownAreas())
+		m_aGDC_AreaCommands = {};
+		foreach (GDC_MarkerAreaComponent area : areas)
 		{
-			area.CreateDrawCommands(this, commands);
+			area.CreateDrawCommands(this, m_aGDC_AreaCommands);
 		}
 
-		// the canvas only keeps a pointer to the array: the previous one is released after the change
-		m_wGDC_AreaCanvas.SetDrawCommands(commands);
-		m_aGDC_AreaCommands = commands;
+		m_wGDC_AreaCanvas.SetDrawCommands(m_aGDC_AreaCommands);
 	}
 
 	//------------------------------------------------------------------------------------------------
