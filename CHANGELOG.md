@@ -159,6 +159,12 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Page sur le Workshop](https://reforger.armaplatform.com/workshop/6AC540B09694CF5F-GDCMissionMakerTools)
 
+### 1.2.1 - 2026-12-17
+
+- CHANGED: Loadout Editor: Add Magazines becomes Manage Magazines. The dialog shows the spare magazines of each weapon and its fields open with them: raise a count to add magazines, lower it to remove the extra ones. Leave the field (Tab) before OK: Workbench only takes a typed number then; the console says when no count changed.
+- FIXED: Loadout Editor: Copy To Targets no longer puts items back in the pouches of a vest the target no longer wears (entries often inherited): they are placed again, like Distribute Items.
+- FIXED: Loadout Editor: after lines are added or removed in the panel (+ in Worn, Weapons, Equipment or Inventory), a dialog explains why the buttons refuse and what to do. The tool seemed frozen.
+
 ### 1.2.0 - 2026-12-17
 
 - FIXED: the mission skeleton sets Disable Time to 0. Reforger Lobby uses this old setting when Hard Freeze Time is 0: skeleton missions still had a 30 s hard freeze at start. Check Mission (rule 4.3) reports a mission whose Disable Time is not 0.
