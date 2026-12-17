@@ -39,11 +39,11 @@ Players request fire from a panel opened through the map's radial menu. They cho
 
 ### Areas shown on the map
 
-Prefab: `Prefabs/Markers/GDC_Marker_Area.et`, a polyline that can be shown on the in-game map with an outline and, if it is closed, a fill. Colours, width and opacity are adjustable. With a TILW mission flag in "Condition Flag", it stays hidden as long as the flag is not set. It is also used to define the target areas of the mortar support.
+Prefab: `Prefabs/Markers/GDC_Marker_Area.et`, a polyline that can be shown on the in-game map with an outline and, if it is closed, a fill. Colours, width and opacity are adjustable. It is also used to define the target areas of the mortar support.
 
 ### Icons shown on the map
 
-Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, one per icon image set: `Tactical` (tactical map icons), `Drawn` (the same, hand-drawn style), `Tasks` (tasks), `Topographic` (map places and landmarks), `UnitsOpfor`, `UnitsBlufor` and `UnitsIndfor` (unit types). The icon name is copied from the image set (open the `.imageset` file set in the prefab). Settings: colour (of the icon and of its label), fixed size on the screen or size in meters (the icon then follows the zoom, with a minimum size), rotation with the entity for arrows, label under the icon (its size follows the icon size, and so the zoom when the size is in meters: it is set relative to the icon width, 0.4 by default, with a smallest size on the screen), description on hover, factions that see the marker (all if the list is empty) and TILW mission flag that reveals it ("Condition Flag": the marker stays hidden as long as the flag is not set; empty, it is always shown).
+Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, one per icon image set: `Tactical` (tactical map icons), `Drawn` (the same, hand-drawn style), `Tasks` (tasks), `Topographic` (map places and landmarks), `UnitsOpfor`, `UnitsBlufor` and `UnitsIndfor` (unit types). The icon name is copied from the image set (open the `.imageset` file set in the prefab). Settings: colour (of the icon and of its label), fixed size on the screen or size in meters (the icon then follows the zoom, with a minimum size), rotation with the entity for arrows, label under the icon (its size follows the icon size, and so the zoom when the size is in meters: it is set relative to the icon width, 0.4 by default, with a smallest size on the screen), description on hover and factions that see the marker (all if the list is empty).
 
 ### Per-slot radios
 
