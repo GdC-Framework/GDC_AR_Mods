@@ -49,6 +49,20 @@ Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, one per icon image set: `Tactica
 
 Short-range and long-range radio frequencies, set per slot on playable groups (`SCR_AIGroup`), with Coalition VON. A slot can have several radios. A common long-range frequency can apply to group members with no frequency of their own.
 
+### Random patrol in a zone
+
+Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, a waypoint for AI groups. The group walks to a random point inside a polyline of the world, stops there, then picks another point, endlessly.
+
+- **Zone Polyline Name:** the name of a polyline of the world, with at least 3 points and sides that do not cross. Its last point joins the first. To draw it: Vector tool (V key) in the World Editor, then New Polyline. The polyline is visible in the World Editor only, not in game.
+- **Min Distance:** shortest distance to the next point (100 m by default), so that the patrol crosses its zone. In a zone too small for it, the farthest point found is used.
+- **Max Slope:** steepest ground the group is sent to (30° by default). Points in water are skipped too.
+- **Min Wait / Max Wait:** length of the stop at each point, drawn between the two (0 to 20 s by default). Both at 0: no stop.
+- **Move Waypoint Prefab:** waypoint used for each move. Patrol (the default) makes the group walk, Move makes it run.
+- **Never completed:** like a Cycle waypoint, the waypoints after it in the group's list are never reached.
+- **Several groups** can share one waypoint, each with its own points, including groups spawned during the mission that receive it by its name.
+- **Unreachable point:** it is given up after a while (2 minutes at least, longer for a far point), and another one is drawn.
+- **Without a valid polyline,** the waypoint behaves as a plain Patrol waypoint, and an error is written in the log.
+
 ## Other features
 
 - **AI artillery:** `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, mortar fire served by AI, triggered by a TILW mission flag.

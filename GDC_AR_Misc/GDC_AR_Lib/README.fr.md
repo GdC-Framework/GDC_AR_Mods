@@ -49,6 +49,20 @@ Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactic
 
 Fréquences des radios courte et longue portée, définies par slot sur les groupes jouables (`SCR_AIGroup`), avec Coalition VON. Un slot peut avoir plusieurs radios. Une fréquence longue portée commune peut s'appliquer aux membres du groupe sans fréquence propre.
 
+### Patrouille aléatoire dans une zone
+
+Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, un waypoint pour groupes d'IA. Le groupe marche jusqu'à un point tiré au hasard dans une polyligne du monde, s'y arrête, puis en choisit un autre, sans fin.
+
+- **Zone Polyline Name :** le nom d'une polyligne du monde, d'au moins 3 points et dont les côtés ne se croisent pas. Son dernier point rejoint le premier. Pour la tracer : outil Vector (touche V) du World Editor, puis New Polyline. La polyligne n'est visible que dans le World Editor, pas en jeu.
+- **Min Distance :** distance minimale jusqu'au point suivant (100 m par défaut), pour que la patrouille traverse sa zone. Dans une zone trop petite pour cela, le point le plus éloigné trouvé est pris.
+- **Max Slope :** pente la plus forte où le groupe est envoyé (30° par défaut). Les points dans l'eau sont aussi écartés.
+- **Min Wait / Max Wait :** durée de l'arrêt à chaque point, tirée entre les deux (de 0 à 20 s par défaut). Les deux à 0 : pas d'arrêt.
+- **Move Waypoint Prefab :** waypoint utilisé pour chaque déplacement. Patrol (par défaut) fait marcher le groupe, Move le fait courir.
+- **Jamais terminé :** comme un waypoint Cycle, les waypoints placés après lui dans la liste du groupe ne sont jamais atteints.
+- **Plusieurs groupes** peuvent partager un même waypoint, chacun avec ses propres points, y compris des groupes créés en cours de mission qui le reçoivent par son nom.
+- **Point inaccessible :** il est abandonné au bout d'un moment (2 minutes au moins, plus pour un point lointain), et un autre est tiré.
+- **Sans polyligne valide,** le waypoint se comporte comme un simple waypoint Patrol, et une erreur est écrite dans le log.
+
 ## Autres fonctionnalités
 
 - **Artillerie IA :** `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, tirs de mortier servi par des IA, déclenchés par un flag de mission TILW.

@@ -57,8 +57,9 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
-### 1.7.2 - à publier
+### 1.8.0 - à publier
 
+- ADDED: random patrol waypoint (Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et). The group walks to random points inside a polyline of the world, with a stop at each point, endlessly. Points in water or on steep ground are skipped, and several groups can share one waypoint.
 - FIXED: a map area of only 2 points is shown as a line. With "Is Closed" checked (the prefab default), it was not drawn at all.
 
 ### 1.7.1 - 2026-12-09
