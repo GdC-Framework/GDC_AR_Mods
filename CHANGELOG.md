@@ -159,6 +159,17 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Page sur le Workshop](https://reforger.armaplatform.com/workshop/6AC540B09694CF5F-GDCMissionMakerTools)
 
+### 1.2.0 - 2026-12-17
+
+- FIXED: the mission skeleton sets Disable Time to 0. Reforger Lobby uses this old setting when Hard Freeze Time is 0: skeleton missions still had a 30 s hard freeze at start. Check Mission (rule 4.3) reports a mission whose Disable Time is not 0.
+- ADDED: Loadout Editor summary: total weight against the character's limit, weight per part, weight and fill of each worn item. Each container shows a fill bar; OVER CAPACITY and OVERWEIGHT give the excess.
+- ADDED: Loadout Editor Fix Overflow button: moves the extra items out of overfull storages, by Distribution Order; what fits nowhere goes to Items To Distribute.
+- ADDED: Loadout Editor Add Magazines button: adds spare magazines for each weapon, up to the numbers asked (primary, handgun, others).
+- ADDED: Loadout Editor catalog (Search Catalog, Use Picked): lists the prefabs of the loaded addons that fit each slot, like an arsenal, and puts the picked ones on the loadout.
+- ADDED: Loadout Editor Copy To Targets: writes the loadout, or some of its parts, to other prefabs, in one Ctrl+Z.
+- CHANGED: Loadout Editor: a missing prefab only blocks Apply when it is worn clothing; other missing items are kept and listed in the console. Items aimed at a storage whose file moved in its mod are put back in place by Refresh Containers.
+- FIXED: Loadout Editor: gear that only carries pouches (ALICE belt, RHS or Pattern 69 vests) is no longer a storage. The game spawns nothing on it; Check Mission rule 3.9 reports items aimed at it.
+
 ### 1.1.0 - 2026-12-09
 
 - ADDED: the MM Markers library includes the GDC AR Lib icon markers.

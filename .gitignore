@@ -5,3 +5,10 @@
 desktop.ini
 
 __pycache__/
+
+# Screenshots and media uploaded to the GDC wiki (kept out of the repo)
+_Media/Wiki_media/
+
+# Workshop thumbnails copied into addon folders by the Publish dialog (sources in _Media)
+thumbnail.png
+!_Media/**/thumbnail.png
