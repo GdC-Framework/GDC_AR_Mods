@@ -1,0 +1,4 @@
+GDC_RandomPatrolWaypoint : "{22A875E30470BD4F}Prefabs/AI/Waypoints/AIWaypoint_Patrol.et" {
+ ID "D93744B02019C57D"
+ Title "Random patrol inside a polyline"
+}
