@@ -49,6 +49,10 @@ Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, one per icon image set: `Tactica
 
 Short-range and long-range radio frequencies, set per slot on playable groups (`SCR_AIGroup`), with Coalition VON. A slot can have several radios. A common long-range frequency can apply to group members with no frequency of their own.
 
+### AI that hold their position
+
+Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, a Defend waypoint whose soldiers stay inside its radius (Completion Radius, 2 m by default) even under fire: they shoot, change stance and heal themselves, but do not look for cover elsewhere, back off or go and investigate. For a trench or a post placed by the mission: one post (`PatrolPoint_ObservationPoint` or `LoiterPoint_LeanLeft/Right`) per soldier, inside the radius. The soldiers are teleported to them at start (FastInit). Option: flee grenades, then come back. The `GDC_AIHoldPositionSetting` setting can also be added to the Settings of another waypoint.
+
 ### Random patrol in a zone
 
 Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, a waypoint for AI groups. The group walks to a random point inside a polyline of the world, stops there, then picks another point, endlessly.

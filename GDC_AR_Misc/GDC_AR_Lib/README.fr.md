@@ -49,6 +49,10 @@ Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactic
 
 Fréquences des radios courte et longue portée, définies par slot sur les groupes jouables (`SCR_AIGroup`), avec Coalition VON. Un slot peut avoir plusieurs radios. Une fréquence longue portée commune peut s'appliquer aux membres du groupe sans fréquence propre.
 
+### IA qui tiennent leur position
+
+Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, un waypoint Defend dont les soldats restent dans son rayon (Completion Radius, 2 m par défaut) même sous le feu : ils tirent, changent de posture et se soignent, mais ne vont pas chercher un couvert ailleurs, ne reculent pas et ne vont pas enquêter. Pour une tranchée ou un poste posés par la mission : un poste (`PatrolPoint_ObservationPoint` ou `LoiterPoint_LeanLeft/Right`) par soldat, dans le rayon. Les soldats y sont téléportés au départ (FastInit). Option : fuir les grenades, puis revenir. Le réglage `GDC_AIHoldPositionSetting` peut aussi s'ajouter aux Settings d'un autre waypoint.
+
 ### Patrouille aléatoire dans une zone
 
 Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, un waypoint pour groupes d'IA. Le groupe marche jusqu'à un point tiré au hasard dans une polyligne du monde, s'y arrête, puis en choisit un autre, sans fin.

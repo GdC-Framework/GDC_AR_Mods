@@ -63,6 +63,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 ### 1.8.0 - à publier
 
+- ADDED: hold position waypoint (Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et), a Defend waypoint whose soldiers stay inside its radius even under fire: they shoot, change stance and heal, but do not move away. For a trench or a post: one post per soldier inside the radius. The GDC_AIHoldPositionSetting setting can be added to another waypoint.
 - ADDED: random patrol waypoint (Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et). The group walks to random points inside a polyline of the world, with a stop at each point, endlessly. Points in water or on steep ground are skipped, and several groups can share one waypoint.
 - FIXED: a map area of only 2 points is shown as a line. With "Is Closed" checked (the prefab default), it was not drawn at all.
 
