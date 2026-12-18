@@ -8,7 +8,7 @@ To use it, add GDC AR Lib as a dependency of your addon, or tick it in "Open Wit
 
 It depends on TILW and Coalition VON. It does not depend on any lobby: it works with Reforger Lobby as with any other.
 
-## New features
+## Features
 
 ### Teleport with time skip
 
@@ -37,21 +37,27 @@ Players request fire from a panel opened through the map's radial menu. They cho
 - **Limits:** number of missions, delay between two missions, allowed or forbidden target areas.
 - **Range:** the range rings of each ammunition are visible in the World Editor. A mortar symbol can also be shown on the in-game map.
 
-### Areas shown on the map
+### Area markers shown on the map
 
-Prefab: `Prefabs/Markers/GDC_Marker_Area.et`, a polyline that can be shown on the in-game map with an outline and, if it is closed, a fill. Colours, width and opacity are adjustable. It is also used to define the target areas of the mortar support.
+Prefab: `Prefabs/Markers/GDC_Marker_Area.et`, a polyline that can be shown on the in-game map with an outline and, if it is closed, a fill. Colours, width and opacity are adjustable. It is also used to define the target areas of the mortar support and the zone of a random patrol.
 
-### Icons shown on the map
+### Markers shown on the map
 
-Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, one per icon image set: `Tactical` (tactical map icons), `Drawn` (the same, hand-drawn style), `Tasks` (tasks), `Topographic` (map places and landmarks), `UnitsOpfor`, `UnitsBlufor` and `UnitsIndfor` (unit types). The icon name is copied from the image set (open the `.imageset` file set in the prefab). Settings: colour (of the icon and of its label), fixed size on the screen or size in meters (the icon then follows the zoom, with a minimum size), rotation with the entity for arrows, label under the icon (its size follows the icon size, and so the zoom when the size is in meters: it is set relative to the icon width, 0.4 by default, with a smallest size on the screen), description on hover and factions that see the marker (all if the list is empty).
+Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, one per icon image set: `Tactical` (tactical map icons), `Drawn` (the same, hand-drawn style), `Tasks` (tasks), `Topographic` (map places and landmarks), `UnitsOpfor`, `UnitsBlufor` and `UnitsIndfor` (unit types). The icon name is copied from the image set (open the `.imageset` file set in the prefab).
+Settings:
+  - colour (of the icon and of its label),
+  - fixed size on the screen or size in meters (the icon then follows the zoom, with a minimum size),
+  - rotation with the entity for arrows,
+  - label under the icon (its size follows the icon size, and so the zoom when the size is in meters: it is set relative to the icon width, 0.4 by default, with a smallest size on the screen), description on hover and factions that see the marker (all if the list is empty).
 
 ### Per-slot radios
 
 Short-range and long-range radio frequencies, set per slot on playable groups (`SCR_AIGroup`), with Coalition VON. A slot can have several radios. A common long-range frequency can apply to group members with no frequency of their own.
 
-### AI that hold their position
+### "Static" AI that hold their position
 
-Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, a Defend waypoint whose soldiers stay inside its radius (Completion Radius, 2 m by default) even under fire: they shoot, change stance and heal themselves, but do not look for cover elsewhere, back off or go and investigate. For a trench or a post placed by the mission: one post (`PatrolPoint_ObservationPoint` or `LoiterPoint_LeanLeft/Right`) per soldier, inside the radius. The soldiers are teleported to them at start (FastInit). Option: flee grenades, then come back. The `GDC_AIHoldPositionSetting` setting can also be added to the Settings of another waypoint.
+Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, a Defend waypoint whose soldiers stay inside its radius (Completion Radius, 2 m by default) even under fire: they shoot, change stance and heal themselves, but do not look for cover elsewhere, back off or go and investigate.
+For a trench or a post placed by the mission: place one post (`PatrolPoint_ObservationPoint` or `LoiterPoint_LeanLeft/Right`) per soldier, inside the radius. The soldiers are teleported to them at start (FastInit). Option: flee grenades, then come back. The `GDC_AIHoldPositionSetting` setting can also be added to the Settings of another waypoint.
 
 ### Random patrol in a zone
 
@@ -67,12 +73,25 @@ Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, a waypoint for AI
 - **Unreachable point:** it is given up after a while (2 minutes at least, longer for a far point), and another one is drawn.
 - **Without a valid polyline,** the waypoint behaves as a plain Patrol waypoint, and an error is written in the log.
 
-## Other features
+### Artillery served by AI
 
-- **AI artillery:** `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, mortar fire served by AI, triggered by a TILW mission flag.
-- **`GDC_FollowNearestPlayerEntity`:** places an entity on the player closest to a reference, at an adjustable interval.
-- **`GDC_ForceGroupActiveLODComponent`:** keeps an AI group in full simulation, regardless of its distance from players.
-- **GDC Import Loading Screens:** Resource Manager plugin that imports the loading screens prepared in `_Media` into GDC Core.
+Prefab: `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, mortar fire served by AI, triggered by a TILW mission flag.
+
+### Trigger on a TILW flag
+
+`GDC_CustomTriggerConditionsTilwFlag`, custom condition for a Scenario Framework trigger: the trigger fires when a TILW mission flag is set, or cleared.
+
+### Entity following the nearest player
+
+`GDC_FollowNearestPlayerEntity` places an entity on the player closest to a reference, at an adjustable interval.
+
+### AI group always active
+
+`GDC_ForceGroupActiveLODComponent` keeps an AI group in full simulation, regardless of its distance from players.
+
+### Loading screens import
+
+GDC Import Loading Screens, Resource Manager plugin that imports the loading screens prepared in `_Media` into GDC Core.
 
 ## License
 

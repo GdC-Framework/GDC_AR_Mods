@@ -8,7 +8,7 @@ Pour l'utiliser, il suffit de mettre GDC AR Lib en dépendance de ton addon, ou 
 
 Elle dépend de TILW et de Coalition VON. Elle ne dépend d'aucun lobby : elle marche avec Reforger Lobby comme avec un autre.
 
-## Nouvelles fonctionnalités
+## Fonctionnalités
 
 ### Téléportation avec ellipse temporelle
 
@@ -37,21 +37,27 @@ Les joueurs demandent le tir depuis un panneau ouvert par le menu radial de la c
 - **Limites :** nombre de missions, délai entre deux missions, zones de tir autorisées ou interdites.
 - **Portée :** les anneaux de portée de chaque munition sont visibles dans le World Editor. Un symbole de mortier peut aussi être affiché sur la carte du jeu.
 
-### Zones affichées sur la carte
+### Marqueurs de zones affichables sur la carte
 
-Prefab : `Prefabs/Markers/GDC_Marker_Area.et`, une polyligne affichable sur la carte du jeu avec un contour et, si elle est fermée, un remplissage. Couleurs, épaisseur et opacité sont réglables. Elle sert aussi à définir les zones de tir de l'appui au mortier.
+Prefab : `Prefabs/Markers/GDC_Marker_Area.et`, une polyligne affichable sur la carte du jeu avec un contour et, si elle est fermée, un remplissage. Couleurs, épaisseur et opacité sont réglables. Elle sert aussi à définir les zones de tir de l'appui au mortier et à définir la zone d'une patrouille aléatoire.
 
-### Icônes affichées sur la carte
+### Marqueurs affichables sur la carte
 
-Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactical` (icônes tactiques de la carte), `Drawn` (les mêmes, au style dessiné à la main), `Tasks` (tâches), `Topographic` (lieux et repères de la carte), `UnitsOpfor`, `UnitsBlufor` et `UnitsIndfor` (types d'unités). Le nom de l'icône se recopie depuis l'atlas (ouvrir le fichier `.imageset` réglé dans le prefab). Réglages : couleur (de l'icône et de son libellé), taille fixe à l'écran ou en mètres (l'icône suit alors le zoom, avec une taille minimale), rotation avec l'entité pour les flèches, libellé sous l'icône (sa taille suit celle de l'icône, et donc le zoom quand la taille est en mètres : elle se règle par rapport à la largeur de l'icône, 0,4 par défaut, avec une taille minimale à l'écran), description au survol et factions qui voient le marqueur (toutes si la liste est vide).
+Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactical` (icônes tactiques de la carte), `Drawn` (les mêmes, au style dessiné à la main), `Tasks` (tâches), `Topographic` (lieux et repères de la carte), `UnitsOpfor`, `UnitsBlufor` et `UnitsIndfor` (types d'unités). Le nom de l'icône se recopie depuis l'atlas (ouvrir le fichier `.imageset` réglé dans le prefab). 
+Réglages : 
+  - couleur (de l'icône et de son libellé), 
+  - taille fixe à l'écran ou en mètres (l'icône suit alors le zoom, avec une taille minimale), 
+  - rotation avec l'entité pour les flèches, 
+  - libellé sous l'icône (sa taille suit celle de l'icône, et donc le zoom quand la taille est en mètres : elle se règle par rapport à la largeur de l'icône, 0,4 par défaut, avec une taille minimale à l'écran), description au survol et factions qui voient le marqueur (toutes si la liste est vide).
 
 ### Radios par slot
 
 Fréquences des radios courte et longue portée, définies par slot sur les groupes jouables (`SCR_AIGroup`), avec Coalition VON. Un slot peut avoir plusieurs radios. Une fréquence longue portée commune peut s'appliquer aux membres du groupe sans fréquence propre.
 
-### IA qui tiennent leur position
+### IA "fixes" qui tiennent leur position
 
-Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, un waypoint Defend dont les soldats restent dans son rayon (Completion Radius, 2 m par défaut) même sous le feu : ils tirent, changent de posture et se soignent, mais ne vont pas chercher un couvert ailleurs, ne reculent pas et ne vont pas enquêter. Pour une tranchée ou un poste posés par la mission : un poste (`PatrolPoint_ObservationPoint` ou `LoiterPoint_LeanLeft/Right`) par soldat, dans le rayon. Les soldats y sont téléportés au départ (FastInit). Option : fuir les grenades, puis revenir. Le réglage `GDC_AIHoldPositionSetting` peut aussi s'ajouter aux Settings d'un autre waypoint.
+Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, un waypoint Defend dont les soldats restent dans son rayon (Completion Radius, 2 m par défaut) même sous le feu : ils tirent, changent de posture et se soignent, mais ne vont pas chercher un couvert ailleurs, ne reculent pas et ne vont pas enquêter.
+Pour une tranchée ou un poste posés par la mission : poser un poste (`PatrolPoint_ObservationPoint` ou `LoiterPoint_LeanLeft/Right`) par soldat, dans le rayon. Les soldats y sont téléportés au départ (FastInit). Option : fuir les grenades, puis revenir. Le réglage `GDC_AIHoldPositionSetting` peut aussi s'ajouter aux Settings d'un autre waypoint.
 
 ### Patrouille aléatoire dans une zone
 
@@ -67,12 +73,25 @@ Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, un waypoint pour
 - **Point inaccessible :** il est abandonné au bout d'un moment (2 minutes au moins, plus pour un point lointain), et un autre est tiré.
 - **Sans polyligne valide,** le waypoint se comporte comme un simple waypoint Patrol, et une erreur est écrite dans le log.
 
-## Autres fonctionnalités
+### Artillerie servie par IA
 
-- **Artillerie IA :** `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, tirs de mortier servi par des IA, déclenchés par un flag de mission TILW.
-- **`GDC_FollowNearestPlayerEntity` :** place une entité sur le joueur le plus proche d'une référence, à intervalle réglable.
-- **`GDC_ForceGroupActiveLODComponent` :** garde un groupe d'IA en simulation complète, quelle que soit la distance aux joueurs.
-- **GDC Import Loading Screens :** plugin du Resource Manager qui importe les écrans de chargement préparés dans `_Media` vers GDC Core.
+Prefab : `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, tirs de mortier servi par des IA, déclenchés par un flag de mission TILW.
+
+### Déclencheur sur flag TILW
+
+`GDC_CustomTriggerConditionsTilwFlag`, condition personnalisée d'un déclencheur Scenario Framework : il se déclenche quand un flag de mission TILW est posé, ou retiré.
+
+### Entité qui suit le joueur le plus proche
+
+`GDC_FollowNearestPlayerEntity` place une entité sur le joueur le plus proche d'une référence, à intervalle réglable.
+
+### Groupe d'IA toujours actif
+
+`GDC_ForceGroupActiveLODComponent` garde un groupe d'IA en simulation complète, quelle que soit la distance aux joueurs.
+
+### Import des écrans de chargement
+
+GDC Import Loading Screens, plugin du Resource Manager qui importe les écrans de chargement préparés dans `_Media` vers GDC Core.
 
 ## Licence
 
