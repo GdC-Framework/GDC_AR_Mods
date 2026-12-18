@@ -61,6 +61,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
+### 1.9.0 - not published
+
+- ADDED: Scenario Framework trigger condition GDC_CustomTriggerConditionsTilwFlag: the trigger waits for a TILW mission flag to be set (or cleared). Moved from the GDC Missions project, so every mission can use it.
+
 ### 1.8.0 - 2026-12-18
 
 - ADDED: hold position waypoint (Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et), a Defend waypoint whose soldiers stay inside its radius even under fire: they shoot, change stance and heal, but do not move away. For a trench or a post: one post per soldier inside the radius. The GDC_AIHoldPositionSetting setting can be added to another waypoint.
