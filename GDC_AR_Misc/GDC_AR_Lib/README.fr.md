@@ -8,7 +8,17 @@ Pour l'utiliser, il suffit de mettre GDC AR Lib en dépendance de ton addon, ou 
 
 Elle dépend de TILW et de Coalition VON. Elle ne dépend d'aucun lobby : elle marche avec Reforger Lobby comme avec un autre.
 
-## Fonctionnalités
+Les guides des créateurs de missions sont sur le [wiki de GDC](https://wiki.grecedecanards.fr/arma:createurs_de_missions:arma_reforger:start), en français.
+
+## Sommaire
+
+- [Joueurs](#joueurs) : téléportation avec ellipse temporelle, appui feu virtuel au mortier
+- [Carte](#carte) : marqueurs de zones affichables sur la carte, marqueurs affichables sur la carte
+- [Radios](#radios) : radios par slot
+- [IA](#ia) : IA "fixes" qui tiennent leur position, patrouille aléatoire dans une zone, artillerie servie par IA, groupe d'IA toujours actif
+- [Logique de mission](#logique-de-mission) : déclencheur sur flag TILW, entité qui suit le joueur le plus proche
+
+## Joueurs
 
 ### Téléportation avec ellipse temporelle
 
@@ -37,6 +47,8 @@ Les joueurs demandent le tir depuis un panneau ouvert par le menu radial de la c
 - **Limites :** nombre de missions, délai entre deux missions, zones de tir autorisées ou interdites.
 - **Portée :** les anneaux de portée de chaque munition sont visibles dans le World Editor. Un symbole de mortier peut aussi être affiché sur la carte du jeu.
 
+## Carte
+
 ### Marqueurs de zones affichables sur la carte
 
 Prefab : `Prefabs/Markers/GDC_Marker_Area.et`, une polyligne affichable sur la carte du jeu avec un contour et, si elle est fermée, un remplissage. Couleurs, épaisseur et opacité sont réglables. Elle sert aussi à définir les zones de tir de l'appui au mortier et à définir la zone d'une patrouille aléatoire.
@@ -54,9 +66,13 @@ Réglages :
   - description au survol,
   - factions qui voient le marqueur (toutes si la liste est vide).
 
+## Radios
+
 ### Radios par slot
 
 Fréquences des radios courte et longue portée, définies par slot sur les groupes jouables (`SCR_AIGroup`), avec Coalition VON. Un slot peut avoir plusieurs radios. Une fréquence longue portée commune peut s'appliquer aux membres du groupe sans fréquence propre.
+
+## IA
 
 ### IA "fixes" qui tiennent leur position
 
@@ -82,6 +98,12 @@ Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, un waypoint pour
 
 Prefab : `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, tirs de mortier servi par des IA, déclenchés par un flag de mission TILW.
 
+### Groupe d'IA toujours actif
+
+`GDC_ForceGroupActiveLODComponent` garde un groupe d'IA en simulation complète, quelle que soit la distance aux joueurs.
+
+## Logique de mission
+
 ### Déclencheur sur flag TILW
 
 `GDC_CustomTriggerConditionsTilwFlag`, condition personnalisée d'un déclencheur Scenario Framework : il se déclenche quand un flag de mission TILW est posé, ou retiré.
@@ -89,14 +111,6 @@ Prefab : `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, tirs de mortier ser
 ### Entité qui suit le joueur le plus proche
 
 `GDC_FollowNearestPlayerEntity` place une entité sur le joueur le plus proche d'une référence, à intervalle réglable.
-
-### Groupe d'IA toujours actif
-
-`GDC_ForceGroupActiveLODComponent` garde un groupe d'IA en simulation complète, quelle que soit la distance aux joueurs.
-
-### Import des écrans de chargement
-
-GDC Import Loading Screens, plugin du Resource Manager qui importe les écrans de chargement préparés dans `_Media` vers GDC Core.
 
 ## Licence
 

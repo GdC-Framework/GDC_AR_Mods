@@ -61,6 +61,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
+### 1.9.1 - not published
+
+- REMOVED: Workbench plugin "GDC Import Loading Screens".
+
 ### 1.9.0 - 2026-12-18
 
 - ADDED: Scenario Framework trigger condition GDC_CustomTriggerConditionsTilwFlag: the trigger waits for a TILW mission flag to be set (or cleared). Moved from the GDC Missions project, so every mission can use it.

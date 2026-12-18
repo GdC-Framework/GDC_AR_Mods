@@ -8,7 +8,17 @@ To use it, add GDC AR Lib as a dependency of your addon, or tick it in "Open Wit
 
 It depends on TILW and Coalition VON. It does not depend on any lobby: it works with Reforger Lobby as with any other.
 
-## Features
+The mission maker guides are on the [GDC wiki](https://wiki.grecedecanards.fr/arma:createurs_de_missions:arma_reforger:start), in French.
+
+## Contents
+
+- [Players](#players): teleport with time skip, virtual mortar fire support
+- [Map](#map): area markers shown on the map, markers shown on the map
+- [Radios](#radios): per-slot radios
+- [AI](#ai): "static" AI that hold their position, random patrol in a zone, artillery served by AI, AI group always active
+- [Mission logic](#mission-logic): trigger on a TILW flag, entity following the nearest player
+
+## Players
 
 ### Teleport with time skip
 
@@ -37,6 +47,8 @@ Players request fire from a panel opened through the map's radial menu. They cho
 - **Limits:** number of missions, delay between two missions, allowed or forbidden target areas.
 - **Range:** the range rings of each ammunition are visible in the World Editor. A mortar symbol can also be shown on the in-game map.
 
+## Map
+
 ### Area markers shown on the map
 
 Prefab: `Prefabs/Markers/GDC_Marker_Area.et`, a polyline that can be shown on the in-game map with an outline and, if it is closed, a fill. Colours, width and opacity are adjustable. It is also used to define the target areas of the mortar support and the zone of a random patrol.
@@ -54,9 +66,13 @@ Settings:
   - description on hover,
   - factions that see the marker (all if the list is empty).
 
+## Radios
+
 ### Per-slot radios
 
 Short-range and long-range radio frequencies, set per slot on playable groups (`SCR_AIGroup`), with Coalition VON. A slot can have several radios. A common long-range frequency can apply to group members with no frequency of their own.
+
+## AI
 
 ### "Static" AI that hold their position
 
@@ -82,6 +98,12 @@ Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_RandomPatrol.et`, a waypoint for AI
 
 Prefab: `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, mortar fire served by AI, triggered by a TILW mission flag.
 
+### AI group always active
+
+`GDC_ForceGroupActiveLODComponent` keeps an AI group in full simulation, regardless of its distance from players.
+
+## Mission logic
+
 ### Trigger on a TILW flag
 
 `GDC_CustomTriggerConditionsTilwFlag`, custom condition for a Scenario Framework trigger: the trigger fires when a TILW mission flag is set, or cleared.
@@ -89,14 +111,6 @@ Prefab: `Prefabs/AI/Artillery/GDC_ArtilleryFireSupport.et`, mortar fire served b
 ### Entity following the nearest player
 
 `GDC_FollowNearestPlayerEntity` places an entity on the player closest to a reference, at an adjustable interval.
-
-### AI group always active
-
-`GDC_ForceGroupActiveLODComponent` keeps an AI group in full simulation, regardless of its distance from players.
-
-### Loading screens import
-
-GDC Import Loading Screens, Resource Manager plugin that imports the loading screens prepared in `_Media` into GDC Core.
 
 ## License
 
