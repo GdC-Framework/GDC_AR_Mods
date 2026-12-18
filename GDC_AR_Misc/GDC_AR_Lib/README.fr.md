@@ -43,12 +43,16 @@ Prefab : `Prefabs/Markers/GDC_Marker_Area.et`, une polyligne affichable sur la c
 
 ### Marqueurs affichables sur la carte
 
-Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactical` (icônes tactiques de la carte), `Drawn` (les mêmes, au style dessiné à la main), `Tasks` (tâches), `Topographic` (lieux et repères de la carte), `UnitsOpfor`, `UnitsBlufor` et `UnitsIndfor` (types d'unités). Le nom de l'icône se recopie depuis l'atlas (ouvrir le fichier `.imageset` réglé dans le prefab). 
-Réglages : 
-  - couleur (de l'icône et de son libellé), 
-  - taille fixe à l'écran ou en mètres (l'icône suit alors le zoom, avec une taille minimale), 
-  - rotation avec l'entité pour les flèches, 
-  - libellé sous l'icône (sa taille suit celle de l'icône, et donc le zoom quand la taille est en mètres : elle se règle par rapport à la largeur de l'icône, 0,4 par défaut, avec une taille minimale à l'écran), description au survol et factions qui voient le marqueur (toutes si la liste est vide).
+Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, un par atlas d'icônes : `Tactical` (icônes tactiques de la carte), `Drawn` (les mêmes, au style dessiné à la main), `Tasks` (tâches), `Topographic` (lieux et repères de la carte), `UnitsOpfor`, `UnitsBlufor` et `UnitsIndfor` (types d'unités). Le nom de l'icône se recopie depuis l'atlas (ouvrir le fichier `.imageset` réglé dans le prefab).
+
+Réglages :
+
+  - couleur (de l'icône et de son libellé),
+  - taille fixe à l'écran ou en mètres (l'icône suit alors le zoom, avec une taille minimale),
+  - rotation avec l'entité pour les flèches,
+  - libellé sous l'icône (sa taille suit celle de l'icône, et donc le zoom quand la taille est en mètres : elle se règle par rapport à la largeur de l'icône, 0,4 par défaut, avec une taille minimale à l'écran),
+  - description au survol,
+  - factions qui voient le marqueur (toutes si la liste est vide).
 
 ### Radios par slot
 
@@ -57,6 +61,7 @@ Fréquences des radios courte et longue portée, définies par slot sur les grou
 ### IA "fixes" qui tiennent leur position
 
 Prefab : `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, un waypoint Defend dont les soldats restent dans son rayon (Completion Radius, 2 m par défaut) même sous le feu : ils tirent, changent de posture et se soignent, mais ne vont pas chercher un couvert ailleurs, ne reculent pas et ne vont pas enquêter.
+
 Pour une tranchée ou un poste posés par la mission : poser un poste (`PatrolPoint_ObservationPoint` ou `LoiterPoint_LeanLeft/Right`) par soldat, dans le rayon. Les soldats y sont téléportés au départ (FastInit). Option : fuir les grenades, puis revenir. Le réglage `GDC_AIHoldPositionSetting` peut aussi s'ajouter aux Settings d'un autre waypoint.
 
 ### Patrouille aléatoire dans une zone

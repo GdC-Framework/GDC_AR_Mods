@@ -44,11 +44,15 @@ Prefab: `Prefabs/Markers/GDC_Marker_Area.et`, a polyline that can be shown on th
 ### Markers shown on the map
 
 Prefabs `Prefabs/Markers/GDC_Marker_Icon_*.et`, one per icon image set: `Tactical` (tactical map icons), `Drawn` (the same, hand-drawn style), `Tasks` (tasks), `Topographic` (map places and landmarks), `UnitsOpfor`, `UnitsBlufor` and `UnitsIndfor` (unit types). The icon name is copied from the image set (open the `.imageset` file set in the prefab).
+
 Settings:
+
   - colour (of the icon and of its label),
   - fixed size on the screen or size in meters (the icon then follows the zoom, with a minimum size),
   - rotation with the entity for arrows,
-  - label under the icon (its size follows the icon size, and so the zoom when the size is in meters: it is set relative to the icon width, 0.4 by default, with a smallest size on the screen), description on hover and factions that see the marker (all if the list is empty).
+  - label under the icon (its size follows the icon size, and so the zoom when the size is in meters: it is set relative to the icon width, 0.4 by default, with a smallest size on the screen),
+  - description on hover,
+  - factions that see the marker (all if the list is empty).
 
 ### Per-slot radios
 
@@ -57,6 +61,7 @@ Short-range and long-range radio frequencies, set per slot on playable groups (`
 ### "Static" AI that hold their position
 
 Prefab: `Prefabs/AI/Waypoints/GDC_AIWaypoint_HoldPosition.et`, a Defend waypoint whose soldiers stay inside its radius (Completion Radius, 2 m by default) even under fire: they shoot, change stance and heal themselves, but do not look for cover elsewhere, back off or go and investigate.
+
 For a trench or a post placed by the mission: place one post (`PatrolPoint_ObservationPoint` or `LoiterPoint_LeanLeft/Right`) per soldier, inside the radius. The soldiers are teleported to them at start (FastInit). Option: flee grenades, then come back. The `GDC_AIHoldPositionSetting` setting can also be added to the Settings of another waypoint.
 
 ### Random patrol in a zone
