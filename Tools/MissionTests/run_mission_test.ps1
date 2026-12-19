@@ -35,7 +35,7 @@ $worlds = @{
     'Support' = 'worlds/tanin69/_Tests/GDC_Support_AutoTest.ent'
     'Teleport' = 'worlds/tanin69/_Tests/GDC_Teleport_AutoTest.ent'
     'Tilw' = 'worlds/tanin69/_Tests/GDC_Tilw_AutoTest.ent'
-    'WIC' = 'worlds/tanin69/_En cours/Winter_Is_Coming/Winter_Is_Coming.ent'
+    'WIC' = 'worlds/tanin69/_En cours/Le_maquis_de_Tyrone/Le_maquis_de_Tyrone.ent'
 }
 # Mods needed by one mission only (IDs), loaded on top of the modset
 $missionAddons = @{

@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{C8284B4B3C581E83}worlds/tanin69/_En cours/Le_maquis_de_Tyrone/Configs/Le_maquis_de_Tyrone_Frequencies.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass PS5 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+  CONFResourceClass Xbox : PC {
+  }
+ }
+}

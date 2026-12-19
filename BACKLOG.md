@@ -47,6 +47,7 @@ Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/R
 
 - Réintégrer **Fixed Load Casualty Vehicles** : surcharge de `Vehicle_base.et` (tout véhicule peut recevoir un blessé) et script à réécrire. Le sien charge le blessé dans une place patient puis aussi dans une place passager, en validant l'action deux fois.
 - Non testé automatiquement : la grenade dégoupillée qui tombe quand un joueur perd connaissance.
+- Retirer les 14 écrans de chargement de mission restants (`UI/MissionLoadingScreens/`, png + edds + meta) après avoir prévenu les MM. Depuis le 19/12/2026, les missions de tanin69 pointent vers des copies dans GDC Missions (nouveaux GUID) ; les écrans restent dans Core pour les missions construites hors du dépôt, qui perdront leur écran au retrait. Les 5 écrans que n'utilisait aucune mission du dépôt ont déjà été supprimés.
 
 ## GDC AR Lib
 
@@ -105,6 +106,14 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
 
 - Proposer un nom à la pose d'un marqueur ou d'une zone servant de repère à un module.
 
+### Loadout Editor
+
+- Tenir compte de `Enabled 0` sur les lots d'inventaire (`ItemsInitConfigurationItem`) : à la lecture (`ReadEntries`, `GDC_LoadoutPrefabIO.c`), ignorer un lot coupé ; à l'écriture, ne jamais mettre d'objets dans un lot coupé. Constaté le 19/12/2026 sur *Le maquis de Tyrone* (alors *Winter is coming*) : le prefab enfant coupe les lots hérités et déclare les siens ; l'éditeur a compté les deux, affiché un faux débordement, et « Fix overflow » a supprimé les lots du prefab et versé leur contenu dans les lots coupés (loadout du SL à moitié vide).
+
+### Configuration serveur (« Server Config »)
+
+- Repérer les mods qui remplacent des fichiers du jeu sur place. Le plugin ne retient que les mods dont la mission référence un fichier. Or un terrain qui remplace le monde du jeu (Winter Everon remplace `worlds/Eden/Eden.ent`) ou un mod qui remplace des prefabs de base (FIA US USSR Winter Uniforms remplace les soldats FIA et USSR) ne laissent dans la mission que des chemins du jeu. Constaté le 19/12/2026 sur *Le maquis de Tyrone* : le json n'avait ni le terrain (le serveur aurait chargé l'Everon sans neige) ni les uniformes FIA ; ajoutés à la main, avec Zagoria 89 Winter Uniforms en dépendance. Piste : pour chaque chemin du jeu référencé (le monde parent compris), chercher les mods chargés dans le Workbench qui le remplacent.
+
 ### Vérification de mission (« Check Mission »)
 
 - Tester en jeu Anarchy Map Markers & Drawings (2.0.26) avec Reforger Lobby (1.6.121) : les deux modifient `SCR_MapMarkersUI` (RL : touche rapide, double-clic, phases où l'on peut poser) et le menu radial de la carte. Selon le résultat, retirer Anarchy de la règle 2.4 (avertissement « possible incompatibilité avec Reforger Lobby », remis le 09/12/2026) ou décrire le conflit dans sa fiche `gdc-excluded-addons`.
@@ -146,6 +155,13 @@ Changer aussi l'ID d'un mod (par exemple « GDC AR Equipment » → « GDC Equip
   - Vérifier qu'au démarrage, le log du serveur affiche « [CVON] Server settings from the server config's missionHeader ».
   - Vérifier en jeu : un joueur sans la fréquence, à moins de 8 m d'une radio posée allumée, entend l'appel par le haut-parleur.
 - **Murabat, fréquence de départ des radios de véhicules** (CVON 3.2.4, [issue #42](https://github.com/CoalitionArma/Coalition-VON/issues/42)) : dans `Configs/Murabat_Frequencies.conf`, régler `m_sVehicleFrequency` à 48000, retirer le contournement (48000 en tête de `m_aSRFrequencies`) et remettre 31000 en premier. Vérifier en jeu qu'après le key fill, la radio d'un véhicule est sur 48000.
+
+## Maintenance du modset
+
+Sujet à reprendre dans son ensemble (11/12/2026), avec la supervision ci-dessous. Idées notées en chemin :
+
+- **Télécharger ou mettre à jour les mods depuis le Workbench**, pour les mission makers (un plugin de GDC Mission Maker Tools qui lit l'`addons.json` de la mission, ajoute les dépendances et télécharge ce qui manque). L'API existe (`WorkshopApi.FindItem`, `WorkshopItem.AskDetail` puis `Download(callback, revision)`, dans le profil en cours), mais rien ne prouve qu'elle marche dans le Workbench hors partie : à sonder d'abord. Un mod téléchargé ne sert qu'après redémarrage. Repli : le serveur dédié sait télécharger dans un dossier choisi (`-addonDownloadDir`). Aujourd'hui : rejoindre le serveur GDC dans le jeu, puis `Tools/ModSync`.
+- **Dépendance au Reforger Lobby** : RL est très actif (10 versions entre le 07/11 et le 09/12), mais ses changements nous cassent parfois des choses (interface forcée en russe, corrigée par GDC RL Fixes 1.0.2). Aujourd'hui : versions de RL et PSCore fixées dans les missions, correctifs dans GDC RL Fixes, signalements sur GitHub. Un fork n'est pas possible sans accord des auteurs : RL est en APL-ND, PSCore en licence propre, les dépôts n'ont pas de licence (environ 42 000 lignes de scripts au total).
 
 ## Supervision des mods sur le serveur GDC
 

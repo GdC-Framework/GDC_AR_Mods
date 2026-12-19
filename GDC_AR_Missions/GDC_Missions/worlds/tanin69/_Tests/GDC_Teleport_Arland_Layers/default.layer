@@ -57,7 +57,7 @@ $grp GenericEntity : "{A83D5F1E06C7B942}Prefabs/Teleport/GDC_Teleport.et" {
     m_bShowZoneOnGround 1
     m_fZoneLineWidth 0.3
     m_sText "Deux heures plus tard..."
-    m_sBackgroundImage "{B1BB90106188632C}UI/MissionLoadingScreens/AFRF_BRT81_Firing.edds"
+    m_sBackgroundImage "{B1BB90106188632D}UI/MissionLoadingScreens/AFRF_BRT81_Firing.edds"
     m_fBackgroundMaxScreenPercent 80
     m_iNewHour 22
     m_iNewMinute 25

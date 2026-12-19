@@ -1,0 +1,422 @@
+$grp PS_MissionDescription : "{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et" {
+ a_Contexte {
+  coords 6392 157.875 6400
+  m_sTitle "Contexte"
+  m_sTextData "<i>Guerre froide</i>"\
+  ""\
+  "Certains abrutis nous disent que la guerre froide, elle est chaude. Ils n'ont quà venir sur le terrain : on se les pèle grave, c'est l'hiver."\
+  ""\
+  "Ces enfoirés de terroristes (les méchants : FIA) ont pris le maquis."\
+  ""\
+  "Nous (les gentils soviétiques) devons rétablir le contrôle sur le territoire."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 0
+ }
+ b_Situation {
+  coords 6392 157.875 6402
+  m_sTitle "Situation"
+  m_sTextData "<color=#E04040><b>Forces amies</b></color>"\
+  ""\
+  "MSV (infanterie méca) avec deux BTR-70 :"\
+  ""\
+  "- Granit (BTR 1) : chef de section (prend place en commandant de bord), groupe d'appui (MG, AT)"\
+  "- Volga (BTR 2) : adjoint (prend place en commandant de bord), groupe de combat (AR, LAT)"\
+  ""\
+  "En combat : pilote et tireur restent à bord, le chef débarque."\
+  ""\
+  "<color=#40C040><b>Forces ennemies</b></color>"\
+  "Une centaine de FIA, retranchés au sud de la ligne rouge."\
+  ""\
+  "<b>Conditions</b>"\
+  "15 janvier, 15h20. Neige, ciel couvert. Nuit vers 16h20 : ne traînez pas."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 1
+ }
+ c_Mission {
+  coords 6392 157.875 6404
+  m_sTitle "Mission"
+  m_sTextData "<color=#40C040><b>Objectifs</b></color>"\
+  "1. <link=FIA_Base0>Sécuriser Tyrone</link>"\
+  "2. Nettoyer le <link=FIA_Main_Base>camp principal</link>, probablement fortifié"\
+  "3. Nettoyer les concentrations voisines : <link=FIA_Base1>est</link> et <link=FIA_Base2>ferme au sud</link>"\
+  ""\
+  "Le chef de section déclare la fin de la mission."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 2
+ }
+ d_Renseignements {
+  coords 6392 157.875 6406
+  m_sTitle "Renseignements"
+  m_sTextData "<i>Notre service de cartographie a amélioré la topo de la carte ; équidistance des courbes de niveau à 2 m. et zones rocheuses repérées dans la zone d'opération.</i>"\
+  ""\
+  "<color=#E04040><b>Positions hostiles</b></color>"\
+  "Les possibles concentrations de troupes sont marquées par les objectifs."\
+  ""\
+  "Mais toute la zone au sud de la ligne rouge est hostile. Attendez-vous à des renforts."\
+  ""\
+  "<color=#E04040><b>Equipement des hostiles</b></color>"\
+  "Armes légères, NSV, RPG7 et au moins un BRDM."\
+  ""\
+  "<b>Radio</b>"\
+  "Section : 40000 (radios des BTR + 2e R-148 des chefs, dans le sac)"\
+  "Granit : 41000. Volga : 42000."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 3
+ }
+ e_Insertion_Extraction {
+  coords 6392 157.875 6408
+  m_sTitle "Insertion et extraction"
+  m_sTextData "<color=#40C040><b>Insertion</b></color>"\
+  "Départ de la <link=CheckPoint4>base</link>."\
+  ""\
+  "<color=#40C040><b>Extraction</b></color>"\
+  "Sur un des checkpoints."
+  m_bEmptyFactionVisibility 1
+  m_bShowForAnyFaction 1
+  m_iOrder 4
+ }
+}
+$grp GDC_MarkerIconEntity : "{5530D10B0724EF73}Prefabs/Markers/GDC_Marker_Icon_Tactical.et" {
+ CheckPoint1 {
+  coords 4529.287 8.021 9352.572
+  angles 0 -136.425 0
+  m_sIconName "dot-2"
+  m_Color 0.502 0 0 1
+  m_fSize 45
+  m_sLabel "Checkpoint"
+  m_sDescription "Checkpoint russe"
+ }
+ CheckPoint2 {
+  coords 5048.122 27.906 10046.794
+  angles 0 208.142 0
+  m_sIconName "dot-2"
+  m_Color 0.502 0 0 1
+  m_fSize 45
+  m_sLabel "Checkpoint"
+ }
+ FIA_Main_Base {
+  coords 4953.035 115.786 8508.251
+  angles 0 -169.788 0
+  m_sIconName "destroy-2"
+  m_Color 0 0.502 0.125 1
+  m_fSize 50
+  m_sLabel "Objectif principal"
+  m_sDescription "Probable position fortifiée - nettoyer"
+ }
+ FIA_Base1 {
+  coords 5093.318 86.56 8599.268
+  angles 0 -169.788 0
+  m_sIconName "destroy-2"
+  m_Color 0 0.502 0.125 1
+  m_fSize 45
+  m_sLabel "Objectif"
+  m_sDescription "Probable concentration de moyens hostiles - nettoyer"
+ }
+ FIA_Base0 {
+  coords 4927.907 36.11 9091.558
+  angles 0 -169.788 0
+  m_sIconName "destroy-2"
+  m_Color 0 0.502 0.125 1
+  m_fSize 45
+  m_sLabel "Sécuriser"
+  m_sDescription "Neutraliser toute présence hostile"
+ }
+ FIA_Base2 {
+  coords 4855.239 111.681 8088.668
+  angles 0 -169.788 0
+  m_sIconName "destroy-2"
+  m_Color 0 0.502 0.125 1
+  m_fSize 45
+  m_sLabel "Objectif"
+  m_sDescription "Probable concentration de moyens hostiles - nettoyer"
+ }
+ CheckPoint3 {
+  coords 5308.559 21.25 9812.741
+  angles 0 208.142 0
+  m_sIconName "dot-2"
+  m_Color 0.502 0 0 1
+  m_fSize 45
+  m_sLabel "Checkpoint"
+ }
+ CheckPoint4 {
+  coords 4848.795 27.844 11072.075
+  angles 0 -136.425 0
+  m_sIconName "flag-2"
+  m_Color 0.502 0 0 1
+  m_fSize 45
+  m_sLabel "Base"
+  m_sDescription "Vous êtes ici"
+ }
+}
+$grp GDC_MarkerIconEntity : "{63ECBA1C88D27BE1}Prefabs/Markers/GDC_Marker_Icon_Topographic.et" {
+ Rochers_1 {
+  coords 5226.423 50 8603.235
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_2 {
+  coords 5036.646 114.846 8499.602
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_3 {
+  coords 4705 126.6 8116
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_4 {
+  coords 5101.814 92.651 8060.167
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_10 {
+  coords 5080.613 90.946 8568.981
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_13 {
+  coords 5061.409 111.954 8531.967
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_5 {
+  coords 5161.389 70.862 8571.593
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_11 {
+  coords 5067.029 100.127 8554.482
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_15 {
+  coords 5022.34 108.144 8465.452
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_7 {
+  coords 5118.601 82.925 8639.094
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_6 {
+  coords 5135.278 78.001 8617.837
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_9 {
+  coords 5079.941 92.533 8592.344
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_12 {
+  coords 5064.699 114.355 8550.893
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_8 {
+  coords 5092.295 86.513 8616.075
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_14 {
+  coords 5055.183 143.296 7701.487
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_16 {
+  coords 5073.532 141.535 7737.308
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_17 {
+  coords 5097.017 138.322 7751.074
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_18 {
+  coords 5079.279 99.901 8003.993
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_19 {
+  coords 5079.566 116.358 7968.353
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_20 {
+  coords 5200.575 51.411 8638.521
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_21 {
+  coords 5265.898 33.303 8633.483
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+ Rochers_22 {
+  coords 5223.542 35.762 8673.173
+  m_sIconName "rocks"
+  m_Color 0.061 0.061 0.061 1
+  m_fSize 15
+  m_bSizeInMeters 1
+  m_fMinScreenSize 10
+  m_sDescription "Rochers"
+ }
+}
+$grp PolylineShapeEntity : "{72B1111AF22BA033}Prefabs/Markers/GDC_Marker_Area.et" {
+ Limite {
+  components {
+   GDC_MarkerAreaComponent "{64E2A91C7B3D5F08}" {
+    m_bShowOnMap 1
+    m_OutlineColor 0.502 0 0 1
+    m_fOutlineWidth 8
+    m_FillColor 0.561 0.021 0.021 1
+    m_fFillOpacity 1
+   }
+  }
+  coords 5793.934 1.932 9391.236
+  angles 7.182 -148.994 -5.009
+  Points {
+   ShapePoint "{6B155703402A88DD}" {
+    Position 1135.49 -195.022 747.604
+   }
+   ShapePoint "{6B1557034242E07B}" {
+    Position -42.618 -2.33 38.412
+   }
+  }
+ }
+ ZOP {
+  components {
+   GDC_MarkerAreaComponent "{64E2A91C7B3D5F08}" {
+    m_bShowOnMap 1
+    m_fFillOpacity 0.05
+   }
+  }
+  coords 5113.792 65.586 8710.376
+  angles 0 80.422 0
+  Points {
+   ShapePoint "{6B17142476513789}" {
+    Position -50.251 10.262 -290.136
+   }
+   ShapePoint "{6B171424706AF663}" {
+    Position -303.525 -21.757 -234.403
+   }
+   ShapePoint "{6B1714247DD1D5BD}" {
+    Position -167.384 -17.951 36.6
+   }
+   ShapePoint "{6B1714247CB993D7}" {
+    Position 194.352 -31.028 143.808
+   }
+   ShapePoint "{6B1714247F9D4F03}" {
+    Position 582.517 -15.026 105.599
+   }
+   ShapePoint "{6B1714247EF21E17}" {
+    Position 781.064 44.795 -166.439
+   }
+   ShapePoint "{6B1714247E2C506F}" {
+    Position 857.211 64.987 -335.567
+   }
+   ShapePoint "{6B171424796D421E}" {
+    Position 822.714 64.175 -543.913
+   }
+   ShapePoint "{6B171424788E5005}" {
+    Position 621.882 55.13 -592.914
+   }
+   ShapePoint "{6B1714247BE8D544}" {
+    Position 223.497 22.78 -534.545
+   }
+   ShapePoint "{6B1714247A820E81}" {
+    Position 28.693 17.33 -399.047
+   }
+  }
+ }
+}

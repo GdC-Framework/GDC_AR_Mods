@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{5EFB84D84D662F70}worlds/tanin69/_En cours/Le_maquis_de_Tyrone/Prefabs/Characters/WIC_Character_USSR_Medic.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+  EntityTemplateResourceClass Xbox : PC {
+  }
+ }
+}

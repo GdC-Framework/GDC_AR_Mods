@@ -13,7 +13,7 @@ class GDC_WICPatrol
 	float m_fContactMinDistance = 1000000;
 }
 
-//! Automated test of the mission "Winter is coming" (worlds/tanin69/_En cours/Winter_Is_Coming, Winter Everon).
+//! Automated test of the mission "Le maquis de Tyrone" (worlds/tanin69/_En cours/Le_maquis_de_Tyrone, Winter Everon).
 //! Checks the FIA around the main camp: the AI census, then at rest the two patrols walk their loop, the reserve
 //! stays grouped at the camp and the posts hold; then the first player shows himself in front of the west post and
 //! fires at it in two bursts, and the test checks that the west patrol and the reserve come, and that the west
@@ -24,7 +24,7 @@ class GDC_WICPatrol
 class GDC_MissionTest_WIC : GDC_MissionTest
 {
 	protected const FactionKey ENEMY_FACTION = "FIA";
-	protected const int EXPECTED_FIA = 96;
+	protected const int EXPECTED_FIA = 114; // 96 on foot + 2 BRDM patrol crew + 16 added by the mission maker (not checked group by group)
 	protected const float SAMPLE_PERIOD = 2;
 	// A patrol has reached a waypoint when its leader comes this close
 	protected const float WAYPOINT_REACHED = 15;
@@ -80,7 +80,7 @@ class GDC_MissionTest_WIC : GDC_MissionTest
 	//------------------------------------------------------------------------------------------------
 	override string GetName()
 	{
-		return "Winter is coming";
+		return "Le maquis de Tyrone";
 	}
 
 	//------------------------------------------------------------------------------------------------

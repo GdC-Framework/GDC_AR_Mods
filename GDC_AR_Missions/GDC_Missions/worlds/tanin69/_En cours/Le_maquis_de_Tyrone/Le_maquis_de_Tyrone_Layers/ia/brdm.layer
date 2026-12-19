@@ -1,0 +1,61 @@
+AIWaypointCycle BRDM_WP_Cycle : "{35BD6541CBB8AC08}Prefabs/AI/Waypoints/AIWaypoint_Cycle.et" {
+ coords 4697 128.3 7805
+ CycleWaypoints {
+  "BRDM_WP_Wait1"
+  "BRDM_WP_Wait2"
+  "BRDM_WP_Wait3"
+  "BRDM_WP_Wait4"
+ }
+}
+Vehicle BRDM_Patrol : "{442939C9617DF228}Prefabs/Vehicles/Wheeled/BRDM2/BRDM2_FIA.et" {
+ components {
+  TILW_VehicleCrewComponent "{6B0D1C2E40A51F01}" {
+   m_crewConfig TILW_CrewConfig "{6B0D1C2E40A51F02}" {
+    m_crewGroups {
+     TILW_CrewGroup "{6B0D1C2E40A51F03}" {
+      m_crewStations {
+       TILW_CrewStation "{6B0D1C2E40A51F04}" {
+        m_allowCargo 0
+        m_characters {
+         "{641AD7731E23454B}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Crew.et"
+         "{641AD7731E23454B}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Crew.et"
+        }
+       }
+      }
+      m_waypointNames {
+       "BRDM_WP_Cycle"
+      }
+      m_waypointDelay 5
+      m_entityName "BRDM_Patrol_Crew"
+     }
+    }
+    m_noTurretDismount 1
+    m_useIdleGroups 0
+   }
+  }
+  ChimeraAIVehicleControlComponent "{61C2E46781A66E82}" {
+   components {
+    AICarMovementComponent "{61C2E46796C28D80}" {
+     "Max Speed" 40
+     CruiseVehicleSpeedKmh 30
+    }
+   }
+  }
+ }
+ coords 4693.439 128.262 7797.125
+ angles 0 28 0
+}
+$grp SCR_TimedWaypoint : "{531EC45063C1F57B}Prefabs/AI/Waypoints/AIWaypoint_Wait.et" {
+ BRDM_WP_Wait1 {
+  coords 4693.439 128.262 7797.125
+ }
+ BRDM_WP_Wait2 {
+  coords 4881.646 112.59 8157.212
+ }
+ BRDM_WP_Wait3 {
+  coords 5248.011 40.463 8382.433
+ }
+ BRDM_WP_Wait4 {
+  coords 5024.967 39.729 9002.326
+ }
+}

@@ -9,6 +9,9 @@ __pycache__/
 # Screenshots and media uploaded to the GDC wiki (kept out of the repo)
 _Media/Wiki_media/
 
+# Screenshot sessions: raw bursts and selections (too heavy for LFS)
+_Media/Shootings/
+
 # Workshop thumbnails copied into addon folders by the Publish dialog (sources in _Media)
 thumbnail.png
 !_Media/**/thumbnail.png

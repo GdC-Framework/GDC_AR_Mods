@@ -1,0 +1,610 @@
+$grp StaticModelEntity : "{04160EF46BEB8758}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_metal_end.et" {
+ Tr1_01 {
+  coords 4926.043 -0.4 8506.154
+  angles -7.167 -65.792 -4.104
+ }
+ Tr2_01 {
+  coords 5005.082 -0.4 8555.57
+  angles 2.662 -164.576 3.762
+ }
+ {
+  coords 4962.915 -0.444 8471.962
+  angles 0 -11.166 0
+ }
+ {
+  coords 4981.204 -0.652 8474.412
+  angles 0 179.169 2.58
+ }
+}
+$grp StaticModelEntity : "{046689B4F2BC7B24}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_roof_4m_forest.et" {
+ {
+  coords 4948.122 1.099 8475.618
+  angles 0 30.359 0
+ }
+ {
+  coords 4928.17 1.308 8489.095
+  angles -0.375 29.557 -13.18
+ }
+ {
+  coords 4966.579 1.161 8557.135
+  angles -3.222 14.643 -2.015
+ }
+ {
+  coords 4979.315 1.112 8557.141
+  angles -3.741 -7.306 -0.666
+ }
+}
+SCR_DestructibleBuildingEntity : "{04761694DBA7CAC9}Prefabs/Structures/Military/Camps/TentFIA_01/TentFIA_01_camonet_V2.et" {
+ coords 4992.267 0 8519.679
+ angles -0.311 -100.013 -1.763
+ {
+  StaticModelEntity : "{0DB05393395683E8}Prefabs/Compositions/Misc/SubCompositions/Furniture/Bed_Notebook_USSR_01.et" {
+   coords 1.643 0.173 -2.328
+   angles 0 -3.358 0
+  }
+  StaticModelEntity : "{172DD50ACF177B9E}Prefabs/Props/Military/Furniture/ChairMilitary_USSR_01.et" {
+   components {
+    Hierarchy "{1C90A939241BD476}" {
+     Enabled 1
+    }
+   }
+   coords -2.077 0.18 0.088
+   angles 0 -76.456 0
+  }
+  $grp GenericEntity : "{18982CB5D0D29247}Prefabs/Props/Civilian/BeerBottle_01_empty_brown.et" {
+   {
+    coords -1.576 0.208 2.762
+    angles 0 -153.092 -87.409
+   }
+   {
+    coords -0.512 0.208 0.381
+    angles 0 -70.35 -87.409
+   }
+   {
+    coords 1.982 0.208 0.181
+    angles 0 50.619 -87.409
+   }
+  }
+  GenericEntity : "{335F55E7E294F9FC}Prefabs/Compositions/Misc/SubCompositions/Furniture/Cabinet_Books_USSR_01.et" {
+   coords 2.457 0.175 0.057
+   angles 0 -90.855 0
+  }
+  $grp GenericEntity : "{590D0CC992E8AC25}Prefabs/Compositions/Misc/SubCompositions/Decorations/Crate_Bottles_01.et" {
+   {
+    coords 0.307 0.182 -0.091
+    angles 0 19.965 0
+   }
+   {
+    coords -0.252 0.182 0.133
+    angles 0 111.07 0
+   }
+  }
+  GenericEntity : "{5BA401397169153B}Prefabs/Compositions/Misc/SubCompositions/Furniture/Table_Desk_USSR_02.et" {
+   coords -2.336 0.193 -0.142
+   angles 0 95.405 0
+  }
+  GenericEntity : "{7C3EFFFA50FEA60C}Prefabs/Compositions/Misc/SubCompositions/Furniture/Cabinet_Stack_USSR_01.et" {
+   coords -2.377 0.177 -2.416
+   angles 0 0 0
+  }
+  StaticModelEntity : "{8E00002363B8FE2C}Prefabs/Compositions/Misc/SubCompositions/Furniture/Chair_NightStand_USSR_01.et" {
+   coords -1.834 0.169 -1.517
+   angles 0 154.503 0
+  }
+  GenericEntity : "{8FE6D62204173656}Prefabs/Props/Civilian/BeerBottle_01_group.et" {
+   coords 2.635 0.173 -0.567
+   angles 0 -27.719 0
+  }
+  GenericEntity : "{9D9312AA9984A5CE}Prefabs/Props/Garbage/Cardboard/Cardboard_Pile_08.et" {
+   coords -1.709 0.177 2.179
+   angles 0 -28.41 0
+  }
+  $grp GenericEntity : "{B898D2A1F45058F6}Prefabs/Props/Garbage/Military/Food/GarbageFoodMilitaryUSSR_01.et" {
+   {
+    components {
+     Hierarchy "{D675CC51B50FA687}" {
+      Enabled 1
+     }
+    }
+    coords 0.244 0.181 0.342
+    angles 0 -1.136 0
+   }
+   {
+    components {
+     Hierarchy "{5A5DDB3A11C658EC}" {
+      Enabled 1
+     }
+    }
+    coords -0.867 0.176 -1.988
+    angles 0 147.413 0
+   }
+  }
+  $grp GenericEntity : "{C6BFE324CCCFE6C4}Prefabs/Props/Military/Furniture/CotMilitary_USSR_01.et" {
+   {
+    components {
+     Hierarchy "{5B2FA5DCC2C76191}" {
+      Enabled 1
+     }
+    }
+    coords 2.159 0.192 1.834
+    angles 0 -105.951 0
+   }
+   {
+    components {
+     Hierarchy "{C877AE3ACA747967}" {
+      Enabled 1
+     }
+    }
+    coords -0.873 0.192 -2.362
+    angles 0 -176.051 0
+   }
+  }
+  GenericEntity : "{DA242761FD59A978}Prefabs/Compositions/Misc/SubCompositions/Furniture/Bed_Blankets_USSR_01.et" {
+   coords -2.152 0.171 1.784
+   angles 0 -78.728 0
+  }
+  StaticModelEntity : "{DF6011FBAA10F835}Prefabs/Compositions/Misc/SubCompositions/Furniture/Chair_NightStand_USSR_05.et" {
+   coords 2.481 0.16 -1.472
+   angles 0 120.313 0
+  }
+ }
+}
+$grp StaticModelEntity : "{05705A754E035004}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_bare_end.et" {
+ {
+  coords 4943.767 -0.399 8607.106
+  angles 11.383 -178.919 2.141
+ }
+ {
+  coords 4932.104 -0.287 8607.166
+  angles -11.367 1.08 -6.332
+ }
+ {
+  coords 5030.606 -0.405 8668.768
+  angles -13.189 1.005 -0.229
+ }
+ {
+  coords 5042.269 -0.412 8668.708
+  angles 12.363 -179.161 -1.569
+ }
+ {
+  coords 5136.186 -0.836 8586.323
+  angles 13.144 -104.394 -7.037
+ }
+ {
+  coords 5133.851 -0.423 8597.477
+  angles -15.7 78.146 21.551
+ }
+}
+GenericEntity : "{07D5C7C755C719BE}Prefabs/Props/Garbage/Generic/Junk_01/Junk_01_pile_medium.et" {
+ coords 4964.292 115.926 8511.258
+}
+GenericEntity : "{1112756E8A13445B}Prefabs/Props/Industrial/Pallets/Pallet_01_Pile.et" {
+ coords 4846 114.969 8066
+ angles 0 30 0
+}
+Vehicle Ural4320_FIA_transport1 : "{16E32C3ABEAFC2C6}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport.et" {
+ coords 4967.65 115.009 8536.942
+ angles -1.297 -55.394 3.451
+}
+$grp StaticModelEntity : "{349214338129EA51}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_wood_end.et" {
+ Tr1_10 {
+  coords 4912.999 -0.326 8542.55
+  angles 2.82 31.572 -10.301
+ }
+ Tr2_16 {
+  coords 4934.757 -0.4 8565.816
+  angles -8.222 -21.149 -2.291
+ }
+}
+GenericEntity : "{3786D96761E703BC}Prefabs/Vegetation/Tree/Debris/T_trunk_debris_fallingTree.et" {
+ coords 4961.691 115.595 8496.885
+ angles 1.847 -49.224 -0.771
+}
+StaticModelEntity : "{3A6FE81BD276FA67}Prefabs/Vegetation/Tree/Debris/FallenLeavesPile_01_V1.et" {
+ coords 4960.021 115.693 8500.414
+}
+GenericEntity : "{3ADFF2151F37334C}Prefabs/Props/Military/Camps/CamoNet_PalletFuel_Soviet.et" {
+ coords 4973.755 115.761 8502.983
+}
+Vehicle Ural4320_ammo_FIA1 : "{3F5D19AC3C7E20DC}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_ammo_FIA.et" {
+ coords 4977.547 115.648 8526.031
+ angles -2.683 0.042 -0.896
+}
+$grp GenericEntity : "{4BE795374BE3D67E}Prefabs/Props/Industrial/BarrelFuel_01_closed.et" {
+ {
+  coords 4975.646 115.746 8501.689
+  angles 4.463 -0.14 -1.795
+ }
+ {
+  coords 4857.201 111.087 8100.912
+ }
+ {
+  coords 4857.365 111.095 8102.273
+ }
+ {
+  coords 4856.498 111.165 8101.743
+ }
+}
+$grp StaticModelEntity : "{56DC80CF8932FC9A}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_bare.et" {
+ {
+  coords 4937.021 -0.361 8607.173
+  angles -11.347 1.258 -6.367
+ }
+ {
+  coords 5035.523 -0.412 8668.774
+  angles -12.337 1.18 -0.252
+ }
+ {
+  coords 5134.866 -0.575 8592.666
+  angles -16.18 76.575 7.495
+ }
+}
+GenericEntity : "{5E38FA40875595CF}Prefabs/Vegetation/Tree/Debris/T_trunk_debris_04.et" {
+ coords 4959.271 115.673 8502.224
+ angles -2.331 24.805 0
+}
+$grp StaticModelEntity : "{60DF61F4D773B54A}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_02/TrenchOld_02_450cm_metal_forest.et" {
+ {
+  coords 4944.956 -0.285 8477.631
+  angles 3.06 32.147 -5.684
+ }
+ {
+  coords 4941.337 -0.236 8480.484
+  angles 5.032 44.812 -7.25
+ }
+ {
+  coords 4937.755 -0.384 8483.614
+  angles 4.385 34.02 -4.291
+ }
+ {
+  coords 4933.652 -0.251 8486.153
+  angles 3.918 28.079 -4.721
+ }
+}
+GenericEntity : "{67B5336A6D63CCA4}Prefabs/Props/Construction/PlankPile/PlankPile_01_Medium.et" {
+ coords 4950.986 115.665 8521.403
+ angles -0.894 0.028 -1.79
+}
+$grp SCR_AIGroup : "{6F72F05752ED62A8}Prefabs/Groups/OPFOR/Group_USSR_FireGroup_Guard.et" {
+ Grp_CheckPoint1 {
+  coords 4530.579 8.251 9350.031
+  angles 0 117.975 0
+  m_aStaticWaypoints {
+   "Grp_CheckPoint1_WP"
+  }
+ }
+ Grp_CheckPoint2 {
+  coords 5048.806 28.058 10043.059
+  angles 0 117.975 0
+  m_aStaticWaypoints {
+   "Grp_CheckPoint2_WP"
+  }
+ }
+ Grp_CheckPoint3 {
+  coords 5314.583 21.25 9815.182
+  angles 0 117.975 0
+  m_aStaticWaypoints {
+   "Grp_CheckPoint3_WP"
+  }
+ }
+}
+Vehicle Base2_Van : "{70DFE5F50B4DC70B}Prefabs/Vehicles/Wheeled/S1203/S1203_cargo_FIA.et" {
+ coords 4838 113.5 8084
+ angles 0 160 0
+}
+$grp GenericEntity : "{741F99C771660C67}Prefabs/Compositions/Misc/FreeRoamBuilding/Emplacement_AA_MG_FIA_NSV_SPP.et" {
+ {
+  coords 5068.5 96.975 8633.271
+  angles -12.795 33.61 -3.348
+ }
+ {
+  coords 4871.362 40.818 9007.094
+  angles -11.933 11.029 1.26
+ }
+ {
+  coords 4926.677 113.44 8497.702
+  angles -13.199 -89.377 0.729
+ }
+}
+$grp StaticModelEntity : "{8CAE228D5D44DD5F}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_metal.et" {
+ Tr1_02 {
+  coords 4927.835 -0.402 8510.593
+  angles -7.308 -73.795 -2.548
+ }
+ Tr1_04 {
+  coords 4928.161 -0.316 8520.082
+  angles -7.351 -98.561 1.647
+ }
+ Tr1_06 {
+  coords 4926.363 -0.266 8529.484
+  angles -6.829 -109.895 4.189
+ }
+ Tr1_08 {
+  coords 4921.027 -0.4 8537.308
+  angles -3.733 -138.757 8.11
+ }
+ Tr2_02 {
+  coords 5000.32 -0.4 8556.884
+  angles 2.105 -164.576 6.956
+ }
+ Tr2_04 {
+  coords 4990.607 -0.4 8558.236
+  angles 5.725 174.234 8.054
+ }
+ Tr2_06 {
+  coords 4980.779 -0.4 8557.218
+  angles 4.132 174.083 0.816
+ }
+ Tr2_08 {
+  coords 4970.941 -0.4 8556.388
+  angles 4.061 -177.757 -0.759
+ }
+ Tr2_10 {
+  coords 4961.602 -0.4 8559.255
+  angles 4.232 -147.988 2.505
+ }
+ Tr2_12 {
+  coords 4953.821 -0.4 8565.298
+  angles 4.503 -150.986 4.246
+ }
+ Tr2_14 {
+  coords 4944.351 -0.4 8567.754
+  angles 6.447 -177.09 3.805
+ }
+ {
+  coords 4969.193 -0.191 8473.592
+  angles 0 -16.448 3.757
+ }
+ {
+  coords 4974.771 -0.084 8474.477
+ }
+}
+$grp StaticModelEntity : "{918E6FC14B162369}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_wood.et" {
+ Tr1_03 {
+  coords 4928.58 -0.4 8515.315
+  angles -7.562 -88.292 -0.244
+ }
+ Tr1_05 {
+  coords 4927.442 -0.276 8524.823
+  angles -7.139 -98.561 2.148
+ }
+ Tr1_07 {
+  coords 4924.2 -0.4 8533.734
+  angles -5.739 -124.401 6.518
+ }
+ Tr1_09 {
+  coords 4917.073 -0.256 8540.044
+  angles -2.434 -148.428 9.509
+ }
+ Tr2_03 {
+  coords 4995.531 -0.4 8558.088
+  angles 2.977 -170.782 11.928
+ }
+ Tr2_05 {
+  coords 4985.693 -0.4 8557.727
+  angles 4.489 174.083 3.733
+ }
+ Tr2_07 {
+  coords 4975.866 -0.4 8556.708
+  angles 4.004 174.083 -0.845
+ }
+ Tr2_09 {
+  coords 4966.084 -0.4 8557.211
+  angles 4.375 -162.948 0.587
+ }
+ Tr2_11 {
+  coords 4957.781 -0.4 8562.368
+  angles 3.234 -136.05 4.147
+ }
+ Tr2_13 {
+  coords 4949.241 -0.4 8567.112
+  angles 5.398 -165.922 3.862
+ }
+ Tr2_15 {
+  coords 4939.44 -0.4 8567.366
+  angles 7.759 168.081 2.848
+ }
+}
+$grp SCR_DefendWaypoint : "{93291E72AC23930F}Prefabs/AI/Waypoints/AIWaypoint_Defend.et" {
+ Grp_CheckPoint1_WP {
+  coords 4529.661 8.027 9353.368
+  CompletionRadius 10
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_CheckPoint2_WP {
+  coords 5047.888 27.834 10046.396
+  CompletionRadius 10
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+ Grp_CheckPoint3_WP {
+  coords 5308.482 21.25 9812.806
+  CompletionRadius 10
+  m_aDefendPresets {
+   SCR_DefendWaypointPreset "{61B0C34477FB8F5E}" {
+    m_fFractionOfSA 1
+   }
+  }
+ }
+}
+GenericEntity : "{986F38072A8DD563}Prefabs/Props/Garbage/Generic/Junk_01/Junk_01_single_planks.et" {
+ coords 4955.333 115.828 8518.354
+}
+SCR_DestructibleBuildingEntity : "{9F2A11E9E112D3ED}Prefabs/Structures/Military/Camps/TentFIA_01/TentFIA_01_camonet.et" {
+ coords 4963.127 0 8518.419
+ angles -0.818 -23.912 0.363
+ {
+  $grp StaticModelEntity : "{172DD50ACF177B9E}Prefabs/Props/Military/Furniture/ChairMilitary_USSR_01.et" {
+   {
+    components {
+     Hierarchy "{80281875AC9070B7}" {
+      Enabled 1
+     }
+    }
+    coords -2.748 0.368 -1.62
+    angles -89.972 59.53 0
+   }
+   {
+    components {
+     Hierarchy "{B8CA9C985EA37B9B}" {
+      Enabled 1
+     }
+    }
+    coords -0.111 0.18 0.664
+    angles 0 -174.159 0
+   }
+   {
+    components {
+     Hierarchy "{A249F5888DCE5BBB}" {
+      Enabled 1
+     }
+    }
+    coords -2.032 0.174 -2.02
+    angles 0 44.267 0
+   }
+  }
+  GenericEntity : "{1ED8F6D056701E7E}Prefabs/Compositions/Misc/SubCompositions/Furniture/Table_RadioStation_FIA_01.et" {
+   components {
+    Hierarchy "{3A80659B5B2E55E9}" {
+     Enabled 1
+    }
+   }
+   coords -0.343 0.177 -2.372
+   angles 0 -2.493 0
+  }
+  GenericEntity : "{3FBCCB3371A2F77B}Prefabs/Compositions/Misc/SubCompositions/Furniture/Table_Typewriter_USSR_01.et" {
+   coords -0.122 0.18 0.458
+   angles 0 -3.554 0
+  }
+  GenericEntity : "{5AC8AEF1B8F230AD}Prefabs/Compositions/Misc/SubCompositions/Furniture/Table_Food_USSR_02.et" {
+   coords -2.115 0.174 -2.304
+   angles 0 13.597 0
+  }
+  GenericEntity : "{7C3EFFFA50FEA60C}Prefabs/Compositions/Misc/SubCompositions/Furniture/Cabinet_Stack_USSR_01.et" {
+   coords 0.819 0.168 -2.491
+   angles 0 -2.493 0
+  }
+  GenericEntity : "{830C68F808E00B67}Prefabs/Compositions/Misc/SubCompositions/Furniture/Table_Desk_USSR_04.et" {
+   coords 2.31 0.187 2.008
+   angles 0 -105.427 0
+  }
+  GenericEntity : "{9641BF196556466E}Prefabs/Compositions/Misc/SubCompositions/Decorations/CardboardBox_Ashtray_01.et" {
+   coords 2.429 0.161 1.644
+   angles 0 -94.79 0
+  }
+  GenericEntity : "{C76C3AF337109066}Prefabs/Props/Crates/CardboardBoxStack_01.et" {
+   components {
+    Hierarchy "{D7EB7A3318BD1532}" {
+     Enabled 1
+    }
+   }
+   coords -2.402 0.161 2.436
+   angles 0 26.516 0
+  }
+ }
+}
+StaticModelEntity : "{9F5263F5269DBE17}Prefabs/Vegetation/Tree/Debris/FallenLeaves_01_aut.et" {
+ coords 4960.031 115.687 8500.74
+}
+$grp GenericEntity : "{9F9924B626C5FA2C}Prefabs/Compositions/Slotted/SlotRoadLarge/Checkpoint_L_USSR_01.et" {
+ {
+  coords 4530.148 8.099 9353.26
+  angles -1.245 131.791 0.229
+ }
+ {
+  coords 5049.928 27.937 10042.888
+  angles 0 152.816 0
+ }
+ {
+  coords 5309.438 21.25 9812.366
+  angles 0 -157.81 0
+ }
+}
+GenericEntity : "{AA1E1DD1D69055EC}Prefabs/Props/Military/MilitaryCrates/CrateStack_01/CrateStack_01_green.et" {
+ coords 4850 111.719 8092
+ angles 0 10 0
+}
+GenericEntity : "{B6370564C0BBAD45}Prefabs/Props/Military/Fuel/MobileWaterTank_FIA_01_fuel.et" {
+ coords 4973.051 115.414 8498.094
+ angles 2.543 -55.347 -3.674
+}
+Vehicle Base2_Truck : "{B70E6D12A8EC2410}Prefabs/Vehicles/Wheeled/Ural4320/Ural4320_FIA_transport_covered.et" {
+ coords 4852.876 111.428 8107.724
+ angles 0 20 0
+}
+StaticModelEntity : "{B922D2F65ABF6D3B}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_roof_2m_forest.et" {
+ coords 4994.892 1.144 8558.456
+ angles -3.399 0.447 -7.489
+}
+GenericEntity : "{C28EA6CE74579379}Prefabs/Vegetation/Tree/Debris/T_trunk_debris_02_dry.et" {
+ coords 4959.901 115.597 8493.97
+ angles 0 0 1.79
+}
+GenericEntity : "{CB033C658E372CED}Prefabs/Props/Construction/PlankPile/PlankPile_01_Large.et" {
+ coords 4948.752 115.497 8525.867
+ angles -1.788 0.056 -1.791
+}
+GenericEntity : "{D1D258E682DFC5E2}Prefabs/Props/Military/AmmoBoxes/EquipmentBoxStack/FIA/EquipmentBoxStack_FIA_01_V2_covered.et" {
+ coords 4855 111.203 8097
+ angles 0 100 0
+}
+$grp GenericEntity : "{DB4F61D5F37432F7}Prefabs/Props/Military/Camps/PalletFuel_01.et" {
+ {
+  coords 4976.444 115.842 8503.516
+  angles 1.947 84.725 1.617
+ }
+ {
+  coords 4859.645 111.101 8106.004
+ }
+}
+GenericEntity : "{E8181E2E360A8AF4}Prefabs/Vegetation/Cuttings/Juniperus_communis_medium_01.et" {
+ coords 4958.99 115.655 8496.917
+ angles 0.895 0.014 0.895
+}
+$grp GenericEntity : "{EDB539C08A95005B}Prefabs/Compositions/Misc/FreeRoamBuilding/Emplacement_MG_USSR_01_PKM.et" {
+ {
+  coords 4987.363 116.09 8479.493
+  angles 0 117.357 0
+ }
+ {
+  coords 4956.454 115.677 8472.438
+  angles -3.252 -165.913 -1.737
+ }
+ {
+  coords 4931.964 113.045 8548.971
+  angles -7.655 -54.485 0.003
+ }
+ {
+  coords 4972.525 114.054 8558.774
+  angles -5.207 -0.774 -0.259
+ }
+ Base2_MG_W {
+  coords 4791.839 120.313 8094.532
+  angles 1.937 175.265 -9.062
+ }
+ Base2_MG_N {
+  coords 4861.196 111.469 8128.725
+  angles 0 43.03 0
+ }
+}
+$grp StaticModelEntity : "{F4D70CC286F0181E}Prefabs/Structures/Military/Fortifications/Trenches/TrenchOld_01/TrenchOld_01_6m_metal_end_forest.et" {
+ {
+  coords 4949.637 -0.415 8474.996
+  angles 0 -150.634 0
+ }
+ {
+  coords 4927.977 -0.282 8489.387
+  angles 0.905 30.268 -9.398
+ }
+}
+Vehicle Base2_Car : "{F7E9AA0C813EABDA}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_FIA.et" {
+ coords 4866.396 110.669 8113.592
+ angles -4.457 89.791 2.692
+}

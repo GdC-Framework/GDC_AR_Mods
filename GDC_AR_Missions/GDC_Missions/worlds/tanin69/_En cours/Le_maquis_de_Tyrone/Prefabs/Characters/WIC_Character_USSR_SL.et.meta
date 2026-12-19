@@ -1,0 +1,19 @@
+MetaFileClass {
+ Name "{327F3B1A6350693C}worlds/tanin69/_En cours/Le_maquis_de_Tyrone/Prefabs/Characters/WIC_Character_USSR_SL.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+  EntityTemplateResourceClass Xbox : PC {
+  }
+ }
+}

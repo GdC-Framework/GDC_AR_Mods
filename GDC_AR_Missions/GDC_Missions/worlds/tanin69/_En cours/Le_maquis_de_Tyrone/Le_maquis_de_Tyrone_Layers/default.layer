@@ -1,0 +1,58 @@
+SCR_AIWorld : "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et" {
+ components {
+  NavmeshWorldComponent "{5584F30E67F617AD}" {
+   NavmeshSettings NavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60B8A297F9E52831}" {
+     NavmeshFile "{A07353FE17EB2C49}worlds/MP/Navmeshes/CTI_Campaign_Eden.nmn"
+    }
+   }
+  }
+  NavmeshWorldComponent "{5584F30EEFEE1223}" {
+   NavmeshSettings ChimeraNavmeshWorld "{50FC63BEBE3973C5}" {
+    NavmeshFilesConfig BaseNavmeshFilesConfig "{60B8A297F3B4EE8A}" {
+     NavmeshFile "{3D08F0F26F771347}worlds/MP/Navmeshes/CTI_Campaign_Eden_vehicles.nmn"
+    }
+   }
+  }
+ }
+ coords 6400 157.875 6400
+ "Active AI limit" 200
+}
+PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 6404 157.875 6400
+}
+PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et" {
+ components {
+  CVON_VONGameModeComponent "{6624E607CC6D4CC8}" {
+   m_sFreqConfig "{C8284B4B3C581E83}worlds/tanin69/_En cours/Le_maquis_de_Tyrone/Configs/Le_maquis_de_Tyrone_Frequencies.conf"
+  }
+  SCR_InitWeatherComponent "{61B68227C35BFE9A}" {
+   m_sInitialStartingWeatherId "AD247_Snowfall"
+   m_iSetWeatherConstant 1
+  }
+  SCR_TimeAndWeatherHandlerComponent "{5EE3229927D4D2F5}" {
+   m_iStartingHours 15
+   m_iStartingMinutes 20
+   m_bFogOverride 1
+   m_fFogAmount 0.15
+   m_bDateOverride 1
+   m_iDay 15
+   m_iMonth 1
+   m_iYear 1989
+  }
+ }
+ coords 6408 157.875 6400
+ m_bTeamSwitch 1
+ m_bPublicCommandBriefing 1
+ m_bRemoveRedundantUnits 0
+ m_bRemoveSquadMarkers 1
+ m_iFreezeTime 0
+ m_iHardFreezeTime 0
+ m_iDisableTime 0
+ m_bStageTimerEnabled 0
+ m_iStageBriefingTime 0
+ m_bDisableChat 0
+ m_bDisableVanillaGroupMenu 0
+ m_bDisableGarbageSystem 1
+ m_bDisableArmaVision 0
+}
