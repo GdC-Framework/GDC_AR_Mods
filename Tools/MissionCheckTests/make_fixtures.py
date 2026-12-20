@@ -19,6 +19,7 @@ UNARMED = "{2F912ED6E399FF47}Prefabs/Characters/Factions/BLUFOR/US_Army/Characte
 FIRE_TEAM = "{84E5BBAB25EA23E5}Prefabs/Groups/BLUFOR/Group_US_FireTeam.et"
 MAGAZINE = "{D8F2CA92583B23D3}Prefabs/Weapons/Magazines/Magazine_556x45_STANAG_30rnd_M855_M856_Last_5Tracer.et"
 CANTEEN = "{630FB4AD4A735264}Prefabs/Items/Equipment/Canteens/Canteen_US_01.et"
+GRENADE_M67 = "{E8F00BF730225B00}Prefabs/Weapons/Grenades/Grenade_M67.et"
 RADIO_R107M = "{54C68E438DD34265}Prefabs/Items/Equipment/Radios/Radio_R107M.et"
 AI_WORLD_ARLAND = "{01DC74137CFDDB6A}Prefabs/AI/SCR_AIWorld_Arland.et"
 AI_WORLD = "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et"
@@ -39,6 +40,8 @@ MAG_ENTRIES = ("{54A49B42D138207E}", "{5538C040738A83D1}")  # the Rifleman's mag
 def entry(entry_id, prefabs, target=None, inherited=True):
     """One ItemsInitConfigurationItem; inherited=True overrides the base prefab's entry of that id."""
     lines = [f'    ItemsInitConfigurationItem "{entry_id}" {{']
+    if prefabs is None:  # disabled entry: what a child prefab writes to switch off an inherited entry
+        return lines + ["     Enabled 0", "    }"]
     if target is not None:
         lines.append(f'     TargetStorage "{target}"')
     lines.append("     PrefabsToSpawn {")
@@ -62,6 +65,10 @@ CHARACTER_PREFABS = {
     "T_VanillaRadio": ("{6C0A11E0C4EC5105}", RIFLEMAN, entry("{6C0A11E0C4EC5204}", [RADIO_R107M])),
     # the Rifleman without his vest: the entries inherited from him still aim at its pouches (Loadout Editor copy test)
     "T_NoVest": ("{6C0A11E0C4EC5108}", RIFLEMAN, [], {"Vest": ""}),
+    # the Rifleman's magazine pouches switched off (Enabled 0), their content (6 magazines, 1 grenade) declared again in
+    # an own entry: the Loadout Editor must neither count nor fill the disabled entries
+    "T_Disabled": ("{6C0A11E0C4EC5109}", RIFLEMAN, [*entry(MAG_ENTRIES[0], None), *entry(MAG_ENTRIES[1], None),
+                                                    *entry("{6C0A11E0C4EC5209}", [MAGAZINE] * 6 + [GRENADE_M67], inherited=False)]),
 }
 
 

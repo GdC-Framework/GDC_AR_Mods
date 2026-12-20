@@ -108,8 +108,6 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
 
 ### Loadout Editor
 
-- Tenir compte de `Enabled 0` sur les lots d'inventaire (`ItemsInitConfigurationItem`) : à la lecture (`ReadEntries`, `GDC_LoadoutPrefabIO.c`), ignorer un lot coupé ; à l'écriture, ne jamais mettre d'objets dans un lot coupé. Constaté le 19/12/2026 sur *Le maquis de Tyrone* (alors *Winter is coming*) : le prefab enfant coupe les lots hérités et déclare les siens ; l'éditeur a compté les deux, affiché un faux débordement, et « Fix overflow » a supprimé les lots du prefab et versé leur contenu dans les lots coupés (loadout du SL à moitié vide).
-
 ### Configuration serveur (« Server Config »)
 
 - Repérer les mods qui remplacent des fichiers du jeu sur place. Le plugin ne retient que les mods dont la mission référence un fichier. Or un terrain qui remplace le monde du jeu (Winter Everon remplace `worlds/Eden/Eden.ent`) ou un mod qui remplace des prefabs de base (FIA US USSR Winter Uniforms remplace les soldats FIA et USSR) ne laissent dans la mission que des chemins du jeu. Constaté le 19/12/2026 sur *Le maquis de Tyrone* : le json n'avait ni le terrain (le serveur aurait chargé l'Everon sans neige) ni les uniformes FIA ; ajoutés à la main, avec Zagoria 89 Winter Uniforms en dépendance. Piste : pour chaque chemin du jeu référencé (le monde parent compris), chercher les mods chargés dans le Workbench qui le remplacent.

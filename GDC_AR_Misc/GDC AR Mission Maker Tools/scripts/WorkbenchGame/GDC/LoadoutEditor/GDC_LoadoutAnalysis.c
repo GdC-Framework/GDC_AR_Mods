@@ -155,7 +155,8 @@ class GDC_LoadoutAnalysis
 
 		foreach (GDC_LoadoutEntryRef entry : snapshot.m_aEntries)
 		{
-			used.InsertAll(entry.m_aPrefabs);
+			if (entry.m_bEnabled)
+				used.InsertAll(entry.m_aPrefabs);
 		}
 
 		outMissing.Clear();

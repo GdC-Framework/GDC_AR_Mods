@@ -796,6 +796,10 @@ class GDC_LoadoutStorageTree
 
 		foreach (GDC_LoadoutEntryRef entry : entries)
 		{
+			// disabled entry (Enabled 0): the game spawns nothing from it, so it holds nothing and receives nothing
+			if (!entry.m_bEnabled)
+				continue;
+
 			GDC_LoadoutStorageNode entryNode = Match(nodes, entry.m_sTargetStorage, entry.m_iTargetPurpose);
 
 			// empty entry aimed at gear that is not worn (typically an inherited entry emptied earlier): nothing to show

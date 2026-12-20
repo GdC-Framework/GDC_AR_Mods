@@ -22,6 +22,10 @@ class GDC_LoadoutEntryRef
 
 	//! Defined in this prefab (not inherited), so it can be removed.
 	bool m_bOwn;
+
+	//! False when the entry is disabled (Enabled 0, usually an inherited entry a child prefab switched off):
+	//! the game spawns nothing from it, so it is neither shown, counted nor written. It keeps its index only.
+	bool m_bEnabled = true;
 }
 
 //! Loadout of a character prefab as read from its entity source.
@@ -45,6 +49,19 @@ class GDC_LoadoutSnapshot
 		return null;
 	}
 
+	//! Number of disabled inventory entries (Enabled 0), ignored by the editor as by the game.
+	int CountDisabledEntries()
+	{
+		int count;
+		foreach (GDC_LoadoutEntryRef entry : m_aEntries)
+		{
+			if (!entry.m_bEnabled)
+				count++;
+		}
+
+		return count;
+	}
+
 	//! Empty when both snapshots hold the same loadout, otherwise a description of the first difference.
 	string Compare(notnull GDC_LoadoutSnapshot other)
 	{
@@ -65,7 +82,8 @@ class GDC_LoadoutSnapshot
 		{
 			GDC_LoadoutEntryRef mine = m_aEntries[i];
 			GDC_LoadoutEntryRef theirs = other.m_aEntries[i];
-			if (mine.m_sTargetStorage != theirs.m_sTargetStorage
+			if (mine.m_bEnabled != theirs.m_bEnabled
+				|| mine.m_sTargetStorage != theirs.m_sTargetStorage
 				|| mine.m_iTargetPurpose != theirs.m_iTargetPurpose
 				|| !GDC_LoadoutUtils.SamePrefabOrder(mine.m_aPrefabs, theirs.m_aPrefabs))
 			{
@@ -168,6 +186,7 @@ class GDC_LoadoutPrefabIO
 	protected static const string TARGET_STORAGE = "TargetStorage";
 	protected static const string TARGET_PURPOSE = "TargetPurpose";
 	protected static const string PREFABS_TO_SPAWN = "PrefabsToSpawn";
+	protected static const string ENABLED = "Enabled";
 
 	//------------------------------------------------------------------------------------------------
 	// Reading
@@ -333,6 +352,10 @@ class GDC_LoadoutPrefabIO
 			BaseContainer entry = entries.Get(entryIndex);
 			if (!entry)
 				continue;
+
+			bool enabled = true;
+			entry.Get(ENABLED, enabled);
+			entryRef.m_bEnabled = enabled;
 
 			string targetStorage;
 			entry.Get(TARGET_STORAGE, targetStorage);
@@ -580,6 +603,11 @@ class GDC_LoadoutPrefabIO
 		for (int entryIndex = 0; entryIndex < entryCount; entryIndex++)
 		{
 			GDC_LoadoutEntryRef original = snapshot.m_aEntries[entryIndex];
+
+			// a disabled entry is never used by a container, so it is left untouched (never removed, never filled)
+			if (!original.m_bEnabled)
+				continue;
+
 			array<ResourceName> finalContent = contents[entryIndex];
 			plan.m_iItemsBefore += original.m_aPrefabs.Count();
 			plan.m_iItemsAfter += finalContent.Count();

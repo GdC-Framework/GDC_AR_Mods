@@ -960,6 +960,12 @@ class GDC_LoadoutEditorTool : WorldEditorTool
 			mode = string.Format("READ-ONLY, it cannot be modified (%1)", reason);
 
 		Print(string.Format("[GDC LoadoutEditor] loaded %1 - %2", prefab.GetPath(), mode));
+		int disabled = snapshot.CountDisabledEntries();
+		if (disabled == 1)
+			Print("[GDC LoadoutEditor] 1 inventory entry is disabled (Enabled 0): the game spawns nothing from it, so it is not shown and never modified.");
+		else if (disabled > 1)
+			Print(string.Format("[GDC LoadoutEditor] %1 inventory entries are disabled (Enabled 0): the game spawns nothing from them, so they are not shown and never modified.", disabled));
+
 		ReportMissingPrefabs(snapshot);
 		PrintWarnings(string.Empty);
 		return true;

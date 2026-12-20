@@ -210,6 +210,49 @@ class GDC_MMCheckUnitTestsPlugin : WorkbenchPlugin
 		Check("loadout.not_on_gear", notOnGear && notOnGear.m_aNotOnGear.Count() == 1 && notOnGear.m_aOverLimit.IsEmpty(), LoadoutDetail(notOnGear));
 
 		Check("loadout.not_a_character", GDC_LoadoutAnalysis.ReadPrefab("{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et") == null);
+
+		TestDisabledEntries(rifleman);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Disabled inventory entries (Enabled 0): read, but neither shown, counted nor written.
+	protected void TestDisabledEntries(GDC_LoadoutAnalysis rifleman)
+	{
+		GDC_LoadoutAnalysis disabled = ReadTest("T_Disabled");
+		if (!disabled || !rifleman)
+		{
+			Check("loadout.disabled_read", false, "T_Disabled or the Rifleman not read");
+			return;
+		}
+
+		array<int> disabledIndices = {};
+		foreach (GDC_LoadoutEntryRef entryRef : disabled.m_Snapshot.m_aEntries)
+		{
+			if (!entryRef.m_bEnabled)
+				disabledIndices.Insert(entryRef.m_iIndex);
+		}
+
+		Check("loadout.disabled_read", disabledIndices.Count() == 2 && disabled.m_Snapshot.CountDisabledEntries() == 2, disabledIndices.Count().ToString());
+
+		bool sourceOfContainer;
+		foreach (GDC_LoadoutContainer container : disabled.m_aContainers)
+		{
+			foreach (int sourceIndex : container.m_aSourceIndices)
+			{
+				if (disabledIndices.Contains(sourceIndex))
+					sourceOfContainer = true;
+			}
+		}
+
+		Check("loadout.disabled_not_shown", !sourceOfContainer);
+		Check("loadout.disabled_not_counted", CountItems(disabled) == CountItems(rifleman) && disabled.GetPrimarySpareMagazines() == 6 && disabled.m_aOverLimit.IsEmpty(),
+			string.Format("items %1 / %2, %3", CountItems(disabled), CountItems(rifleman), LoadoutDetail(disabled)));
+
+		// applying the loadout as read must write nothing, and above all never remove or fill a disabled entry
+		GDC_LoadoutPlan plan = new GDC_LoadoutPlan();
+		array<string> errors = {};
+		bool planned = GDC_LoadoutPrefabIO.Plan(disabled.m_Snapshot, disabled.m_aWorn, disabled.m_aWeapons, disabled.m_aGadgets, disabled.m_aContainers, true, plan, errors);
+		Check("editor.disabled_untouched", planned && plan.IsEmpty(), SCR_StringHelper.Join(" | ", plan.m_aChanges) + SCR_StringHelper.Join(" | ", errors));
 	}
 
 	//------------------------------------------------------------------------------------------------

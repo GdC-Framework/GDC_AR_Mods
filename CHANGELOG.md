@@ -169,6 +169,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Page sur le Workshop](https://reforger.armaplatform.com/workshop/6AC540B09694CF5F-GDCMissionMakerTools)
 
+### 1.2.2 - not published
+
+- FIXED: Loadout Editor: disabled inventory entries (`Enabled 0`, an inherited entry a child prefab switched off) are ignored, as the game does. They were counted, which showed a false overflow, and Fix Overflow could move items into them: those items never spawned. On loading, a line in the log gives how many entries are disabled.
+
 ### 1.2.1 - 2026-12-17
 
 - CHANGED: Loadout Editor: Add Magazines becomes Manage Magazines. The dialog shows the spare magazines of each weapon and its fields open with them: raise a count to add magazines, lower it to remove the extra ones. Leave the field (Tab) before OK: Workbench only takes a typed number then; the console says when no count changed.
