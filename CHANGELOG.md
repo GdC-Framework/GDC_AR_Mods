@@ -8,7 +8,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663710CD8BEB01D4/changelog)
 
-### 2.9.0 - not published
+### 2.9.0 - 2026-12-20
 
 - CHANGED: denser contour lines on the map: every 2 m (major every 10 m) at the closest zoom, instead of 20 m, in brown. Override of the base game `Configs/Map/MapFullscreen.conf`, so it also reaches the Reforger Lobby briefing map, which inherits from it.
 
@@ -61,7 +61,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/690756F509F253EB-GDCARLib/changelog)
 
-### 1.9.1 - not published
+### 1.9.1 - 2026-12-20
 
 - REMOVED: Workbench plugin "GDC Import Loading Screens".
 
@@ -169,7 +169,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Page sur le Workshop](https://reforger.armaplatform.com/workshop/6AC540B09694CF5F-GDCMissionMakerTools)
 
-### 1.2.2 - not published
+### 1.2.2 - 2026-12-20
 
 - FIXED: Loadout Editor: disabled inventory entries (`Enabled 0`, an inherited entry a child prefab switched off) are ignored, as the game does. They were counted, which showed a false overflow, and Fix Overflow could move items into them: those items never spawned. On loading, a line in the log gives how many entries are disabled.
 
