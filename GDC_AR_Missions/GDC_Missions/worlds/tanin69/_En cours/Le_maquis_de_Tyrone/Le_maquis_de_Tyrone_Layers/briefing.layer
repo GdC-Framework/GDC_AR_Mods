@@ -102,7 +102,7 @@ $grp GDC_MarkerIconEntity : "{5530D10B0724EF73}Prefabs/Markers/GDC_Marker_Icon_T
   coords 4953.035 115.786 8508.251
   angles 0 -169.788 0
   m_sIconName "destroy-2"
-  m_Color 0 0.502 0.125 1
+  m_Color 0.502 0 0.376 1
   m_fSize 50
   m_sLabel "Objectif principal"
   m_sDescription "Probable position fortifiée - nettoyer"
@@ -111,7 +111,7 @@ $grp GDC_MarkerIconEntity : "{5530D10B0724EF73}Prefabs/Markers/GDC_Marker_Icon_T
   coords 5093.318 86.56 8599.268
   angles 0 -169.788 0
   m_sIconName "destroy-2"
-  m_Color 0 0.502 0.125 1
+  m_Color 0.502 0 0.376 1
   m_fSize 45
   m_sLabel "Objectif"
   m_sDescription "Probable concentration de moyens hostiles - nettoyer"
@@ -120,7 +120,7 @@ $grp GDC_MarkerIconEntity : "{5530D10B0724EF73}Prefabs/Markers/GDC_Marker_Icon_T
   coords 4927.907 36.11 9091.558
   angles 0 -169.788 0
   m_sIconName "destroy-2"
-  m_Color 0 0.502 0.125 1
+  m_Color 0.502 0 0.376 1
   m_fSize 45
   m_sLabel "Sécuriser"
   m_sDescription "Neutraliser toute présence hostile"
@@ -129,7 +129,7 @@ $grp GDC_MarkerIconEntity : "{5530D10B0724EF73}Prefabs/Markers/GDC_Marker_Icon_T
   coords 4855.239 111.681 8088.668
   angles 0 -169.788 0
   m_sIconName "destroy-2"
-  m_Color 0 0.502 0.125 1
+  m_Color 0.502 0 0.376 1
   m_fSize 45
   m_sLabel "Objectif"
   m_sDescription "Probable concentration de moyens hostiles - nettoyer"
@@ -418,5 +418,6 @@ $grp PolylineShapeEntity : "{72B1111AF22BA033}Prefabs/Markers/GDC_Marker_Area.et
     Position 28.693 17.33 -399.047
    }
   }
+  LineColor 0.502 0 0.3765 1
  }
 }
