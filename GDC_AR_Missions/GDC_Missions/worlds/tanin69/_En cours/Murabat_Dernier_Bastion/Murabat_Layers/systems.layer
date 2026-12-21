@@ -25,7 +25,7 @@ GenericEntity LeaderDocuments : "{65BD05D59E6B4F1D}Prefabs/Props/Military/PaperH
   MeshObject "{5872F0EB7FA40561}" {
    Materials {
     MaterialAssignClass "{65DECBDE574140A0}" {
-     AssignedMaterial "{B0AA36EDE3FF4589}worlds/tanin69/Murabat_Dernier_Bastion/Assets/PaperHolder_01/PaperHolder_01_MuharibuAllah.emat"
+     AssignedMaterial "{B0AA36EDE3FF4589}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Assets/PaperHolder_01/PaperHolder_01_MuharibuAllah.emat"
     }
    }
   }

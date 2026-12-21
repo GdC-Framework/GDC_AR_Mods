@@ -11,7 +11,7 @@ SCR_AIWorld : "{3D0FE80570D5BFCC}Prefabs/AI/SCR_AIWorld_Anizay.et" {
 PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et" {
  components {
   CVON_VONGameModeComponent "{6624E607CC6D4CC8}" {
-   m_sFreqConfig "{0FC8FE4F0844380B}worlds/tanin69/Murabat_Dernier_Bastion/Configs/Murabat_Frequencies.conf"
+   m_sFreqConfig "{0FC8FE4F0844380B}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Configs/Murabat_Frequencies.conf"
   }
   SCR_TimeAndWeatherHandlerComponent "{5EE3229927D4D2F5}" {
    m_iStartingHours 6

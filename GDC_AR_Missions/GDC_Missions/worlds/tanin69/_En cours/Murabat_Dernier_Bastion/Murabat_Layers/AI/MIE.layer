@@ -547,9 +547,9 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
        {
         coords -50.238 7.34 -120.866
         m_aUnitPrefabSlots {
-         "{7BC158017513B71E}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
-         "{7BC158017513B71E}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
-         "{07B7A9B5AB9130AD}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
+         "{7BC158017513B71E}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
+         "{7BC158017513B71E}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
+         "{07B7A9B5AB9130AD}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
         }
         m_aStaticWaypoints {
          "WP_Defend7"
@@ -559,9 +559,9 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
         coords -47.827 7.146 -118.402
         angles 0 -45 0
         m_aUnitPrefabSlots {
-         "{E22BE54CA774A7C6}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_2.et"
-         "{7BC158017513B71E}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
-         "{07B7A9B5AB9130AD}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
+         "{E22BE54CA774A7C6}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_2.et"
+         "{7BC158017513B71E}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
+         "{07B7A9B5AB9130AD}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
         }
         m_aStaticWaypoints {
          "WP_Defend8"
@@ -571,9 +571,9 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
         coords -52.877 6.515 -133.809
         angles 0 -45 0
         m_aUnitPrefabSlots {
-         "{E22BE54CA774A7C6}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_2.et"
-         "{7BC158017513B71E}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
-         "{07B7A9B5AB9130AD}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
+         "{E22BE54CA774A7C6}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_2.et"
+         "{7BC158017513B71E}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
+         "{07B7A9B5AB9130AD}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
         }
         m_aStaticWaypoints {
          "WP_Defend9"
@@ -583,9 +583,9 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
         coords 50.995 4.099 -0.577
         angles 0 -45 0
         m_aUnitPrefabSlots {
-         "{E22BE54CA774A7C6}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_2.et"
-         "{7BC158017513B71E}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
-         "{07B7A9B5AB9130AD}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
+         "{E22BE54CA774A7C6}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_2.et"
+         "{7BC158017513B71E}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_1.et"
+         "{07B7A9B5AB9130AD}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Bomber_3.et"
         }
         m_bSnapToTerrain 0
         m_aStaticWaypoints {
@@ -664,7 +664,7 @@ $grp GenericEntity : "{C72F956E4AC6A6E7}Prefabs/Systems/ScenarioFramework/Compon
        {
         coords -50.019 10.564 -121.891
         m_aUnitPrefabSlots {
-         "{8746F2E7FC8B88E0}worlds/tanin69/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Leader_Dead_Flag.et"
+         "{8746F2E7FC8B88E0}worlds/tanin69/_En cours/Murabat_Dernier_Bastion/Prefabs/Characters/Factions/IND/MEI/Character_MEI_Leader_Dead_Flag.et"
          "{950EDEC6C85F9DC2}Prefabs/Characters/Factions/IND/MEI/Character_MEI_Rifleman2.et"
         }
         m_bSnapToTerrain 0

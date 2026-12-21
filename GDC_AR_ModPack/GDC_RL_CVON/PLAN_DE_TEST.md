@@ -34,7 +34,7 @@ Restent aux joueurs : le vrai son dans TeamSpeak, les radios, la radio de véhic
 
 Mission de test : **Murabat, dernier bastion** (radios par slot, longue portée du CdO, véhicules).
 
-Dans sa liste de mods (`_ServerConfigs/tanin69/Murabat_Dernier_Bastion/addons.json`, reportée dans la config du serveur), remplacer l'entrée d'AFI **à la même place** :
+Dans sa liste de mods (`_ServerConfigs/tanin69/_En cours/Murabat_Dernier_Bastion/RL-Anizay-Murabat.json`, reportée dans la config du serveur), remplacer l'entrée d'AFI **à la même place** :
 
 ```json
 {
