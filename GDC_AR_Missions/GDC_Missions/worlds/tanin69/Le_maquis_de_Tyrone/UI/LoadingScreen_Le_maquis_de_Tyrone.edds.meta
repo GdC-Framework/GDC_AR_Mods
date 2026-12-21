@@ -1,5 +1,5 @@
 MetaFileClass {
- Name "{5E47B7B0E630FCDD}worlds/tanin69/_En cours/Le_maquis_de_Tyrone/UI/LoadingScreen_Le_maquis_de_Tyrone.edds"
+ Name "{5E47B7B0E630FCDD}worlds/tanin69/Le_maquis_de_Tyrone/UI/LoadingScreen_Le_maquis_de_Tyrone.edds"
  Configurations {
   PNGResourceClass PC : "{DC555BD399D92412}Configs/System/ResourceTypes/PC/TextureUnspecified.conf" {
    ColorSpace ToSRGB

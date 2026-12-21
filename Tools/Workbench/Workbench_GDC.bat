@@ -1,7 +1,7 @@
 @echo off
 setlocal
 rem World opened at start, inside GDC Missions (empty: no world). An .ent dropped on this .bat wins.
-set "WORLD=worlds\tanin69\_En cours\Le_maquis_de_Tyrone\Le_maquis_de_Tyrone.ent"
+set "WORLD=worlds\tanin69\Le_maquis_de_Tyrone\Le_maquis_de_Tyrone.ent"
 
 rem Starts the Workbench on GDC Missions with the GDC modset, in a load order the Launcher cannot give:
 rem GDC RL Fixes (defines PS_LOBBY), PSCore and Reforger Lobby BEFORE GDC AR Lib and TILW.

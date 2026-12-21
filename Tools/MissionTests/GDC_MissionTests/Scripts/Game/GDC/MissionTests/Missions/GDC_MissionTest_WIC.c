@@ -13,7 +13,7 @@ class GDC_WICPatrol
 	float m_fContactMinDistance = 1000000;
 }
 
-//! Automated test of the mission "Le maquis de Tyrone" (worlds/tanin69/_En cours/Le_maquis_de_Tyrone, Winter Everon).
+//! Automated test of the mission "Le maquis de Tyrone" (worlds/tanin69/Le_maquis_de_Tyrone, Winter Everon).
 //! Checks the FIA around the main camp: the AI census, then at rest the two patrols walk their loop, the reserve
 //! stays grouped at the camp and the posts hold; then the first player shows himself in front of the west post and
 //! fires at it in two bursts, and the test checks that the west patrol and the reserve come, and that the west

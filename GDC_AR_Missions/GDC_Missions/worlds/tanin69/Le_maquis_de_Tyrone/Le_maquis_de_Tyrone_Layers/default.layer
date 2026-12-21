@@ -24,7 +24,7 @@ PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/Perc
 PS_GameModeCoop PS_GameMode_Lobby1 : "{9C2001FE7A2F2281}Prefabs/MP/Modes/PS_GameMode_Lobby.et" {
  components {
   CVON_VONGameModeComponent "{6624E607CC6D4CC8}" {
-   m_sFreqConfig "{C8284B4B3C581E83}worlds/tanin69/_En cours/Le_maquis_de_Tyrone/Configs/Le_maquis_de_Tyrone_Frequencies.conf"
+   m_sFreqConfig "{C8284B4B3C581E83}worlds/tanin69/Le_maquis_de_Tyrone/Configs/Le_maquis_de_Tyrone_Frequencies.conf"
   }
   SCR_InitWeatherComponent "{61B68227C35BFE9A}" {
    m_sInitialStartingWeatherId "AD247_Snowfall"
