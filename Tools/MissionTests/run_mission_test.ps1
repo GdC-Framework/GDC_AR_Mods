@@ -59,12 +59,15 @@ else {
 }
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path -replace '\\', '/'
+# The mods with their own repository, cloned next to this one
+$repos = (Split-Path $repo -Parent) -replace '\\', '/'
+if (-not (Test-Path "$repos/GDC_AR_Lib/GDC_AR_Lib/addon.gproj")) { "GDC_AR_Lib repository not found: clone it in $repos"; exit 2 }
 $dirs = @(
     "$repo/GDC_AR_ModPack/GDC_AR_Core/",
     "$repo/GDC_AR_ModPack/GDC_AR_Equipment/",
     "$repo/GDC_AR_ModPack/GDC_RL_CVON/",
     "$repo/GDC_AR_ModPack/GDC_RL_Fixes/",
-    "$repo/GDC_AR_Misc/GDC_AR_Lib/",
+    "$repos/GDC_AR_Lib/GDC_AR_Lib/",
     'C:/Dev/Enfusion/Zimnitrita_map/',
     "$repo/GDC_AR_Missions/GDC_Missions/",
     "$repo/Tools/MissionTests/GDC_MissionTests/",

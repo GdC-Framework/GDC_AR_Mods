@@ -1,8 +1,0 @@
-GenericEntity {
- ID "690ABA0781257167"
- components {
-  GDC_ArtilleryFireSupportComponent "{690ABA073A15F1BF}" {
-  }
- }
- coords 6055.204 3.643 8257.226
-}

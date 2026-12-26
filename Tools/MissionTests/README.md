@@ -1,6 +1,6 @@
 # Tests automatisés des missions
 
-Joue une mission sans intervention sur un serveur dédié local (exécutable Diag) avec 2 clients, à partir des sources du dépôt, puis donne un bilan `PASS` / `FAIL` / `WARN` et les erreurs des 3 logs, regroupées.
+Joue une mission sans intervention sur un serveur dédié local (exécutable Diag) avec 2 clients, à partir des sources du dépôt et de celles de GDC_AR_Lib, cloné à côté, puis donne un bilan `PASS` / `FAIL` / `WARN` et les erreurs des 3 logs, regroupées.
 
 ## Lancer
 

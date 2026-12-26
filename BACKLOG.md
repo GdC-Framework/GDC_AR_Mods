@@ -2,104 +2,17 @@
 
 Travaux à faire sur les mods et les missions, sans ordre de priorité imposé. Un point terminé est retiré d'ici ; s'il est publié, il passe dans le [changelog](CHANGELOG.md).
 
+Dans leur propre dépôt : [GDC AR Lib](https://github.com/GdC-Framework/GDC_AR_Lib/blob/main/BACKLOG.md) et [GDC Mission Maker Tools](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/BACKLOG.md).
+
 ## GDC Core
 
 - Réintégrer **Fixed Load Casualty Vehicles** : surcharge de `Vehicle_base.et` (tout véhicule peut recevoir un blessé) et script à réécrire. Le sien charge le blessé dans une place patient puis aussi dans une place passager, en validant l'action deux fois.
 - Non testé automatiquement : la grenade dégoupillée qui tombe quand un joueur perd connaissance.
 - Retirer les 14 écrans de chargement de mission restants (`UI/MissionLoadingScreens/`, png + edds + meta) après avoir prévenu les MM. Depuis le 19/12/2026, les missions de tanin69 pointent vers des copies dans GDC Missions (nouveaux GUID) ; les écrans restent dans Core pour les missions construites hors du dépôt, qui perdront leur écran au retrait. Les 5 écrans que n'utilisait aucune mission du dépôt ont déjà été supprimés.
 
-## GDC AR Lib
-
-### Réduire les dépendances de l'addon
-
-`addon.gproj` déclare TILW et Coalition VON : toute mission qui charge GDC AR Lib entraîne ces mods, même si elle n'utilise pas les fonctions concernées.
-
-| Mod | Origine relevée dans le code |
-|---|---|
-| TILW | `GDC_ArtilleryFireSupportComponent` (module d'artillerie IA) : déclenchement par flag de mission |
-| Coalition VON | `GDC_SCR_GroupsManagerComponent_SlotRadios` (radios par slot) |
-
-### Appui feu
-
-- Regrouper les appuis d'une mission dans une seule entité portant la liste de ses appuis. Une première tentative a été annulée le 2026-10-30 : à refaire avec Workbench fermé, code, prefab et layer changés d'un seul coup.
-- Étendre le module à d'autres appuis : aérien, CAS, logistique.
-
-### Radios par slot
-
-- Corriger la description de `m_sGDC_LongRangeFrequency` : elle dit que les radios de véhicules sont réglées sur cette fréquence, or aucun script GDC ne le fait plus.
-- Dérouler les tests sur serveur dédié (préréglages par slot, reconnexion, respawn). Ils étaient encore à faire en octobre : à confirmer.
-
-### Sac radio avec rangement pour la longue portée CVON
-
-Le combiné partagé de CVON (*Grab Handset* sur le dos du porteur, cordon de 3 m) exige un manpack : une radio longue portée CVON portée **et** un sac radio sur le dos, c'est-à-dire un sac portant un composant radio, même désactivé (`CVON_Manpack.IsWearingRadioBackpack`). Les sacs radio du jeu de base (AN/PRC-77, R-107M) n'ont aucun rangement : leur seul composant d'objet est `SCR_DeployableInventoryItemInventoryComponent` (point de réapparition déployable). Le FILBE radio de RHS non plus. La radio CVON (PRC-117, R-168 : 1,3 kg, volume 300, 10×10×10) doit donc aller ailleurs.
-
-Prefab enfant dans GDC AR Lib, par exemple `GDC_Radio_ANPRC77_Backpack.et` (puis R-107M au besoin) :
-
-- Couper la radio vanilla, comme les sacs « inert » de CRF : `BaseRadioComponent` et `SCR_RadioComponent` désactivés. Le sac reste reconnu par CVON.
-- Remplacer le composant d'objet, sans en ajouter un second (les deux héritent d'`InventoryItemComponent`) : désactiver `SCR_DeployableInventoryItemInventoryComponent`, ajouter `SCR_UniversalInventoryStorageComponent` avec les attributs de la PRC-77 (nom, icône, poids, 2×2, `SLOT_BACKPACK`) et un `m_fMaxWeight`. Variante : `SCR_FilteredInventoryStorageComponent` limité aux radios.
-- Retirer le déploiement : `SCR_RestrictedDeployableSpawnPointComponent` désactivé, actions de déploiement remplacées par celles d'un sac (ouvrir, s'équiper, ramasser).
-- Garder `BaseLoadoutClothComponent`, le maillage et les sons.
-- Choix à faire : rangement libre ou réservé aux radios, poids maximum.
-
-Tests, d'abord sur Arland : inventaire (s'équiper, ranger et sortir la radio, poids) ; sac posé puis ramassé, mort du porteur ; radio rangée réglée par les radios par slot ; sur dédié avec deux clients, *Grab Handset* et haut-parleur du porteur.
-
-Repli sans prefab : `m_bManpackNeedsRadioBackpack` à 0 sur `CVON_VONGameModeComponent`. Toute radio longue portée portée compte alors comme manpack, rangée dans un sac ordinaire, sans le visuel du poste dorsal.
-
-### Filtre de notifications
-
-Le réglage `m_bDisableNotifications` (Community) ou `m_bDisableChat` (RL) des lobbies bloque toutes les notifications des joueurs vivants sauf les pings GM (400-499), dont les résultats d'examen ACE (ajoutés à `ENotification` sans numéro fixé). Sous RL, on ne peut donc pas couper le chat sans couper ACE. Un filtre GDC qui ne masque qu'une liste serait la seule façon de le faire.
-
-- D'abord, regarder en jeu ce qui s'affiche avec le réglage à 0. `PS_GameMode_Lobby.et` règle déjà `m_iKillFeedType` à `DISABLED`, et `SCR_NotificationSenderComponent` peut couper les départs (`m_bShowPlayerLeftNotification`) : le filtre n'est peut-être plus nécessaire.
-- Si le filtre reste utile : un prefab à poser dans la mission (présent, il active le filtre) ; liste des notifications masquées dans un `.conf`, un par défaut dans GDC AR Lib, remplaçable par mission ; ne bloquer que ce qui est listé ; ne pas dépendre du lobby.
-- Laisser tout voir aux admins et aux joueurs morts ou spectateurs (détection vanilla à vérifier au lobby, au briefing et en spectateur).
-- Décider du sort des messages du GM (700 et plus) et de `PLAYER_TELEPORTED_SELF` (117) avec le module `GDC_Teleport`.
-- Tester sur serveur dédié avec un client non admin (un admin voit les résultats ACE malgré le filtre).
-
-### Équipages TILW loin des joueurs
-
-Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). Tester d'abord sur Arland si `GDC_ForceGroupActiveLODComponent` sur un groupe nommé (`m_entityName` du groupe d'équipage) suffit ; sinon, une relance de la montée. Les tireurs en `m_useIdleGroups` ont leur propre groupe.
-
-## GDC Mission Maker Tools
-
-### Bibliothèques MM (« Update MM Libraries »)
-
-- Proposer un nom à la pose d'un marqueur ou d'une zone servant de repère à un module.
-
-### Loadout Editor
-
-- Lancer aussi le Loadout Editor depuis le menu **Plugins > GDC**, comme les autres outils. Aujourd'hui, seule l'icône valise de la barre d'outils l'ouvre.
-
-À discuter avec Migoyan (évolutions du 11 au 14/12/2026) :
-
-- Summary : seul le poids porté par le soldat (ligne `TOTAL`) semble utile au MM. Le détail (`PARTS`, poids et remplissage par vêtement) apporte peu : le simplifier ou le retirer.
-
-### Configuration serveur (« Server Config »)
-
-- Repérer les mods qui remplacent des fichiers du jeu sur place. Le plugin ne retient que les mods dont la mission référence un fichier. Or un terrain qui remplace le monde du jeu (Winter Everon remplace `worlds/Eden/Eden.ent`) ou un mod qui remplace des prefabs de base (FIA US USSR Winter Uniforms remplace les soldats FIA et USSR) ne laissent dans la mission que des chemins du jeu. Constaté le 19/12/2026 sur *Le maquis de Tyrone* : le json n'avait ni le terrain (le serveur aurait chargé l'Everon sans neige) ni les uniformes FIA ; ajoutés à la main, avec Zagoria 89 Winter Uniforms en dépendance. Piste : pour chaque chemin du jeu référencé (le monde parent compris), chercher les mods chargés dans le Workbench qui le remplacent.
-
-### Vérification de mission (« Check Mission »)
-
-- Tester en jeu Anarchy Map Markers & Drawings (2.0.26) avec Reforger Lobby (1.6.121) : les deux modifient `SCR_MapMarkersUI` (RL : touche rapide, double-clic, phases où l'on peut poser) et le menu radial de la carte. Selon le résultat, retirer Anarchy de la règle 2.4 (avertissement « possible incompatibilité avec Reforger Lobby », remis le 09/12/2026) ou décrire le conflit dans sa fiche `gdc-excluded-addons`.
-- Faire signaler par la supervision des mods les règles « comportement d'addon » dont l'addon a changé de version depuis leur vérification.
-- Fausse alerte relevée sur *Purée de poix* (29/11/2026), 5.8 et 5.13 : reconnaître les entités GDC qui lèvent un flag TILW (`GDC_FirstShotFlagEntity`, `GDC_PlayersLostFlagEntity`, `m_sFlagName`).
-- Règles Scenario Framework (point Q8), proposées le 25/11/2026 à partir des cas de *Purée de poix*, à valider règle par règle avant d'écrire quoi que ce soit. Reste aussi à décider si Q8 couvre la logique vanilla ou seulement le SF.
-  - 5.15 (erreur) : nom introuvable dans un champ SF qui désigne une entité (Layer Name d'un Waypoint Set, Layers With Waypoints To Cycle, Name Of Objects To Spawn On Activation, Getter par nom, Pilot Group de REAPER).
-  - 5.16 (avertissement) : layer `ON_TRIGGER_ACTIVATION` qu'aucune action SF ne fait apparaître.
-  - 5.17 (avertissement) : flag lu par `GDC_CustomTriggerConditionsTilwFlag` et posé par aucun TILW.
-  - 5.18 (erreur) : action `SCR_ScenarioFrameworkActionToggleLights` sur un SlotAI (exige un `BaseLightManagerComponent`).
-  - 5.19 (erreur) : TILW Assign Waypoints dont le nom désigne un véhicule au lieu de son groupe d'équipage (`TILW_CrewGroup.m_entityName`).
-  - 6.8 (avertissement) : SlotAI dont les SlotWaypoints, Cycle compris, ne sont pas dans son propre layer.
-  - 6.9 (avertissement) : Waypoint Set qui ne mène à aucun SlotWaypoint ; le SlotAI se rabat sur un Defend sur place.
-  - 6.10 (erreur) : Cycle sans aucun point de passage.
-  - 6.11 (info) : waypoint Animation SF donné à un SlotAI de plus d'un soldat ; seul le premier est animé.
-  - Écartés : l'effet de `m_bSpawnAIOnWPPos` sur les Cycles (non démontré), la lampe des IA, le facteur de perception.
-  - Tests : fixture `T_SF` sur Arland dans `Tools/MissionCheckTests`, plus les tests unitaires en français et en anglais.
-- Idée mise de côté (22/11/2026) : contrôler les indicatifs des groupes jouables dans le lobby RL. Chaque groupe aurait un composant `PS_GroupCallsignAssigner` (compagnie, section, groupe), un indicatif unique dans sa faction, et un `Custom name` (`m_sCustomNameSet`) ; ces numéros donnent l'ordre des groupes dans le lobby et leur canal vocal de groupe. À faire sans rendre MM Tools dépendant de RL. Le bouton « Assign callsigns » de l'outil RL *Mission maker Tool* ne traite qu'un groupe par clic.
-- Idée à discuter (21/11/2026) : un plugin « Check Last Play » (Plugins > GDC), lancé après un Play dans le Workbench. Il lirait le `console.log` du dernier Play et signalerait ce qu'aucun contrôle statique ne voit : « Failed move », prefab invalide, exceptions de script, erreurs TILW, échecs d'apparition des IA sur le navmesh, entités en double. Difficulté : le bruit du jeu et des mods ; ne garder que les lignes qui citent la mission, plus une liste de motifs connus. Préférence : un plugin à part plutôt qu'un bloc 8 de Check Mission. Piste : partir du *Dedicated Server Tool* du World Editor (`SCR_DedicatedServerPlugin`, Ctrl+Shift+D). Sondes d'abord : le tool vanilla marche-t-il Workbench ouvert, et où vont les logs ; `-adminPassword` fonctionne-t-il avec `-addons`.
-
 ## Découpage du dépôt
 
-Décidé le 18/12/2026 : publier un mod ne doit pas entraîner le travail non publié d'un autre, et les relectures se font par mod. Étude d'impact faite le 26/12/2026. **Règle retenue : un mod publié sur le Workshop = un dépôt.** Les PR sont gelées pendant l'opération ; les 16 PR sont fusionnées.
+Décidé le 18/12/2026 : publier un mod ne doit pas entraîner le travail non publié d'un autre, et les relectures se font par mod. Étude d'impact faite le 26/12/2026. **Règle retenue : un mod publié sur le Workshop = un dépôt.** Les 16 PR d'avant le découpage sont fusionnées.
 
 ### Répartition
 
@@ -115,39 +28,29 @@ Décidé le 18/12/2026 : publier un mod ne doit pas entraîner le travail non pu
 
 ### État
 
-**MM Tools et Lib préparés le 26/12/2026**, en local seulement : `C:\Dev\Enfusion\GDC_MM_Tools` et `C:\Dev\Enfusion\GDC_AR_Lib`, extraits du commit `d3e8fe2` avec leur historique, sans adresse d'envoi. Rien n'est retiré d'ici. Fichiers identiques avant adaptation des chemins ; `MissionCheckTests`, `MMLibrariesTests` (sans `--full`) et empaquetage des deux mods réussis. `Publish` accepte `--repo <dossier>`. Reste, pour ces deux mods :
+**Fait le 27/12/2026 : [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools) et [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib)**, avec leur historique, relecture demandée sur `main` (les administrateurs peuvent passer outre). Dernier commit avec tous les mods : tag `avant-decoupage`. À leur ancien emplacement, il ne reste qu'un renvoi par page de documentation : la version publiée de MM Tools et le wiki pointent dessus.
 
-- reprendre dans les copies tout commit fait ici entre-temps ;
-- créer les dépôts sur GitHub, pousser, puis retirer ici les dossiers déplacés, leurs sections du changelog et du backlog, et laisser un renvoi pour chaque fiche de `GDC_AR_MissionCheck_KB` (la version publiée de MM Tools et le wiki pointent dessus) ;
-- adapter ici, au moment du retrait : `Workbench_GDC.bat`, `run_mission_test.ps1`, `mod_supervision.py`, `migrate_missions.py`, README et LICENSING ;
-- publier MM Tools avec la nouvelle adresse des fiches.
+Les outils d'ici cherchent ces dépôts **clonés à côté de celui-ci**, dans le même dossier parent : `Workbench_GDC.bat`, `run_mission_test.ps1`, `mod_supervision.py`, `publish_mod.py`.
+
+- Publier MM Tools avec la nouvelle adresse des fiches, puis corriger les liens du wiki.
+- Prévenir les MM qui travaillent depuis le dépôt.
 
 ### Ce qui ne change pas
 
 GUID, dépendances entre addons, références `{GUID}chemin`, pages du Workshop et listes de mods des serveurs : rien n'y dépend du dépôt.
 
-### Ce qu'il faut adapter
+### Pour les mods suivants
 
-- **Chemins vers les addons**, écrits en dur par rapport à la racine : `Workbench_GDC.bat`, `run_mission_test.ps1`, les deux `run_tests.py`, `check_kb.py`, `rules_doc.py`, `mod_supervision.py`, `migrate_missions.py`. Cloner les dépôts côte à côte et décrire leurs emplacements à un seul endroit.
-- **`Publish`** : un seul dépôt et un seul changelog aujourd'hui ; lui faire chercher les mods dans plusieurs dépôts.
-- **`ModSync`** : lit la règle des listes dans MM Tools (`ServerMods.conf`) et les configs dans `_ServerConfigs`.
-- **Lien de la fiche des règles** (`SHEET_URL` dans `GDC_MMMissionCheckCatalog.c`) : la version publiée de MM Tools ouvre l'adresse actuelle. Laisser à cet endroit une page de renvoi, puis publier MM Tools avec la nouvelle adresse.
-- **Server Config** : écrit dans `_ServerConfigs`, à côté du dossier de l'addon de mission. Garder cette disposition dans le dépôt de GDC Missions.
-- **Fichiers de la racine** : changelog et backlog à répartir par dépôt ; licences, `.gitignore` et règles Git LFS à reprendre dans chacun (les motifs LFS contiennent les anciens chemins).
-- **Sur les postes** : projets récents du Workbench, chemins dans les mémoires et skills de Claude et dans gdc-enfusion-mcp ; Migoyan doit recloner.
+1. Trier ou commiter les modifications locales du mod (GDC Missions surtout). Sauvegarde complète : `git clone --mirror`, plus `.git/lfs`.
+2. Extraire le mod avec son historique (`git filter-repo`) dans une copie : l'historique d'ici n'est pas réécrit. Y ajouter licences, `.gitignore`, `.gitattributes` (règles Git LFS pour Core et Missions), changelog et backlog du mod.
+3. Contrôler en local : fichiers identiques, tests, empaquetage par `Publish` sans envoi.
+4. Créer le dépôt, pousser, retirer le mod d'ici, ajouter le dépôt aux quatre outils ci-dessus et à `run_tests.py` de `MissionCheckTests` (GDC RL Fixes, GDC Missions).
 
-### Déroulé
-
-1. Trier ou commiter les modifications locales (33 entrées dans GDC Missions, plus les outils de test et `Workbench`) ; décider du sort de la branche `test/random-patrol` et de son dossier `GDC_AR_Mods_pr16`.
-2. Sauvegarde complète (`git clone --mirror`, objets LFS compris) et tag sur le dernier commit commun.
-3. Extraire chaque dépôt avec son historique (`git filter-repo`, à installer), dans des copies : l'historique de `GDC_AR_Mods` n'est pas réécrit.
-4. Adapter les outils et contrôler en local : fichiers identiques un à un à ceux du tag, compilation de chaque addon, tests de MM Tools, préparation d'un paquet par `Publish`, sans l'envoyer.
-5. Créer les dépôts sur GitHub et pousser ; seulement ensuite, retirer les dossiers déplacés de `GDC_AR_Mods` et y laisser les renvois.
-6. Prévenir Migoyan et les MM, puis rouvrir les PR.
+Pour GDC Missions : `_ServerConfigs` reste à côté du dossier de l'addon (le plugin Server Config y écrit) ; `migrate_missions.py` et `mod_supervision.py` lisent les missions et leurs configs.
 
 ### À décider
 
-- Noms des dépôts (provisoires : `GDC_MM_Tools`, `GDC_AR_Lib`), droits de chacun, relecture obligatoire ou non sur `main` (non protégée aujourd'hui).
+- Relecture obligatoire ou non sur `main` pour les mods suivants.
 - Sort des anciens addons de missions (Zimnitrita MCM Custom et Modern Combat Missions, 60 Mo) : les garder ou les archiver.
 
 ## Noms des mods sans « AR »

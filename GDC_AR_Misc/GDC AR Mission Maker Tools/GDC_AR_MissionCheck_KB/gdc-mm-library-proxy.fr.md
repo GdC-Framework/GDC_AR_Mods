@@ -1,18 +1,3 @@
-# Proxy de bibliothèque MM utilisé (GDC)
+# Page déplacée
 
-[English](gdc-mm-library-proxy.md) | Français
-
-Règle 2.2 · erreur · convention GDC
-
-## Ce qui se passe
-Les éléments de la Prefab Library (PrefabLibrary/MM Forces, MM Markers, MM Systems) sont des proxys : des prefabs enfants vides, rangés dans votre propre addon GDC Mission Maker Local, qui n'est jamais publié. Une mission qui référence un proxy a besoin de cet addon : sur le serveur et chez les joueurs, l'entité ou la propriété ne pointe vers rien.
-
-## Comment ça arrive
-Déposer un élément dans la vue 3D ne pose pas de problème : MM Tools place le vrai prefab. En revanche, rien ne détecte un proxy choisi ou collé dans une propriété de ressource (spawner, filtre de deleter...).
-
-## Que faire
-- Entité : supprimez-la, puis redéposez l'élément depuis la Prefab Library dans la vue 3D.
-- Propriété : choisissez le vrai prefab dans le Resource Browser.
-
-## Historique
-- Davay : un proxy référencé dans la propriété d'une entité « Bloc ».
+Cette page est maintenant dans le dépôt GDC_MM_Tools : [gdc-mm-library-proxy.fr.md](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/GDC%20AR%20Mission%20Maker%20Tools/GDC_AR_MissionCheck_KB/gdc-mm-library-proxy.fr.md)

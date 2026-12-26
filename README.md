@@ -7,16 +7,22 @@ Arma Reforger stuff made by Grèce de canards community
 ## _Media
 Source images (loading screens, thumbnails, Workshop pages, custom textures), kept outside the addons and stored with Git LFS. See [_Media/README.md](_Media/README.md) (French).
 
-## GDC_AR_Misc
-Various mods, notably GDC AR Lib
+## Mods with their own repository
+To use the tools of this repository, clone them next to it, in the same parent folder.
 
-- [GDC Mission Maker Tools](GDC_AR_Misc/GDC%20AR%20Mission%20Maker%20Tools/README.md): Workbench tools for mission makers: MM prefab libraries and GDC Loadout Editor; never a mission dependency
+- [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib): library of features for missions
+- [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools): GDC Mission Maker Tools, Workbench tools for mission makers; never a mission dependency
+
+## GDC_AR_Misc
+Various unpublished mods
+
 - [GDC Loadouts](GDC_AR_Misc/GDC_AR_Loadouts): player roles per faction (currently RHS USMC), added to the vanilla `LoadoutManager_Editor.et` used by COE2 and Game Master worlds
 
 ## Tools
-Development tools kept outside the addons.
+Development tools kept outside the addons (documentation in French).
 
-- [MMLibrariesTests](Tools/MMLibrariesTests/README.md): automated tests of the MM libraries of GDC Mission Maker Tools (French)
+- [MissionTests](Tools/MissionTests/README.md): automatic tests of the missions on a dedicated server
+- [Publish](Tools/Publish/README.md): publishes a mod to the Workshop from the command line
 
 ## GDC_AR_Missions
 Contains various missions (e.g. Zimnitrita MCM Custom) and auto-generated missions (e.g. Zimnitrita Modern Combat Missions)

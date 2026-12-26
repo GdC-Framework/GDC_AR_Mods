@@ -12,6 +12,8 @@ rem Addons are searched in the -addonsDir folders in order: the first folder hol
 rem Repository root: two levels above this file
 set "REPO=%~dp0..\.."
 for %%I in ("%REPO%") do set "REPO=%%~fI"
+rem The mods with their own repository, cloned next to this one
+for %%I in ("%REPO%\..") do set "REPOS=%%~fI"
 
 set "STEAM=C:\Program Files (x86)\Steam\steamapps\common"
 set "WORKBENCH=%STEAM%\Arma Reforger Tools\Workbench\ArmaReforgerWorkbenchSteamDiag.exe"
@@ -27,10 +29,10 @@ set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_AR_Equipment"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_AR_Terrains"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_RL_CVON"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_RL_Fixes"
-set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Lib"
+set "DIRS=%DIRS%,%REPOS%\GDC_AR_Lib\GDC_AR_Lib"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Compositions"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Loadouts"
-set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC AR Mission Maker Tools"
+set "DIRS=%DIRS%,%REPOS%\GDC_MM_Tools\GDC AR Mission Maker Tools"
 set "DIRS=%DIRS%,%WB_ADDONS%"
 set "DIRS=%DIRS%,%GAME_ADDONS%"
 

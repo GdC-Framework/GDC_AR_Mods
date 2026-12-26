@@ -1,8 +1,0 @@
-GameProject {
- ID "GDC MM Tools Tests"
- GUID "DEB8F2D260181AFF"
- TITLE "GDC MM Tools Tests"
- Dependencies {
-  "6AC540B09694CF5F"
- }
-}

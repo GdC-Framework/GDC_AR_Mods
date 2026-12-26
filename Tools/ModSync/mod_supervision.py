@@ -41,6 +41,8 @@ except ImportError:
     sys.exit("gdc_enfusion_mcp not found: run this script with C:/Dev/Enfusion/gdc-enfusion-mcp/.venv/Scripts/python.exe")
 
 REPO = Path(__file__).resolve().parents[2]
+# The mods with their own repository, cloned next to this one
+MOD_REPOS = [REPO.parent / "GDC_MM_Tools", REPO.parent / "GDC_AR_Lib"]
 SUPERVISION_DIR = Path(__file__).resolve().parent / "supervision"
 STATE_FILE = SUPERVISION_DIR / "state.json"
 CONFIG_FILE = SUPERVISION_DIR / "config.json"
@@ -71,15 +73,18 @@ def read_gproj(path):
 
 
 def local_projects():
-    """GDC projects of the repo, by GUID (the Tools test projects are not GDC addons)."""
+    """GDC projects of the repositories, by GUID (the Tools test projects are not GDC addons)."""
     projects = {}
-    for gproj in REPO.rglob("addon.gproj"):
-        if ".git" in gproj.parts or "Tools" in gproj.relative_to(REPO).parts:
-            continue
-        info = read_gproj(gproj)
-        if info["guid"]:
-            info["folder"] = gproj.parent
-            projects[info["guid"]] = info
+    for repo in [REPO, *MOD_REPOS]:
+        if not repo.is_dir():
+            sys.exit(f"{repo.name} repository not found: clone it in {repo.parent}")
+        for gproj in repo.rglob("addon.gproj"):
+            if ".git" in gproj.parts or "Tools" in gproj.relative_to(repo).parts:
+                continue
+            info = read_gproj(gproj)
+            if info["guid"]:
+                info["folder"] = gproj.parent
+                projects[info["guid"]] = info
     return projects
 
 
@@ -89,7 +94,7 @@ def load_config():
 
 
 # Rule of the server mod lists, shared with the MM Tools plugin "Server Config" (GDC_MMServerModsConfig)
-LIST_RULE_FILE = REPO / "GDC_AR_Misc" / "GDC AR Mission Maker Tools" / "Configs" / "GDC MM" / "ServerMods.conf"
+LIST_RULE_FILE = REPO.parent / "GDC_MM_Tools" / "GDC AR Mission Maker Tools" / "Configs" / "GDC MM" / "ServerMods.conf"
 CONF_TOKEN_RE = re.compile(r'"(?:[^"\\]|\\.)*"|[{}]|[^\s{}"]+')
 
 

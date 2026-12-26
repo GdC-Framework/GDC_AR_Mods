@@ -1,11 +1,11 @@
 """Publishes an update of a GDC mod to the Workshop from the command line, in two separate steps.
 
-  list                      the mods of the repo, with their Workshop version
+  list                      the mods of the GDC repositories, with their Workshop version
   prepare <mod> <version>   checks, clean copy of the last commit, packing, report. Sends nothing.
   send <mod> <version>      sends what 'prepare' packed. Needs --confirm "<mod> <version>".
 
-The mod is given by its TITLE, ID or GUID. The change note is the '### <version>' entry of the mod in CHANGELOG.md,
-or the file given with --notes.
+The mod is given by its TITLE, ID or GUID. The change note is the '### <version>' entry of the mod in the
+CHANGELOG.md of its repository, or the file given with --notes.
 
 What is packed is the last commit, never the working files. The Workbench must be closed: both steps use the default
 profile, which holds the Bohemia login. The Workbench exits with code 0 even when it fails: its log decides.
@@ -33,7 +33,8 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG_FILE = Path(__file__).resolve().parent / "publish.json"
-CHANGELOG = REPO / "CHANGELOG.md"
+# The mods with their own repository, cloned next to this one
+REPOS = [REPO, REPO.parent / "GDC_MM_Tools", REPO.parent / "GDC_AR_Lib"]
 STEAM = Path(r"C:\Program Files (x86)\Steam\steamapps\common")
 GAME = Path(os.environ.get("ENFUSION_GAME_PATH", STEAM / "Arma Reforger"))
 WORKBENCH = Path(os.environ.get("ENFUSION_WORKBENCH_PATH", STEAM / "Arma Reforger Tools")) / "Workbench" / "ArmaReforgerWorkbenchSteamDiag.exe"
@@ -57,24 +58,27 @@ class Stop(Exception):
 
 # --- Repo ------------------------------------------------------------------------------------------------------
 
-def git(*args, binary=False):
-    out = subprocess.run(["git", "-C", str(REPO), "-c", "core.quotepath=off", *args], capture_output=True)
+def git(repo, *args, binary=False):
+    out = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", *args], capture_output=True)
     if out.returncode:
         raise Stop(f"git {' '.join(args[:3])}: {out.stderr.decode('utf-8', 'replace').strip()}")
     return out.stdout if binary else out.stdout.decode("utf-8")
 
 
 def repo_mods():
-    """The mods of the last commit, test projects excluded."""
+    """The mods of the last commit of each repository, test projects excluded."""
     mods = []
-    for path in git("ls-tree", "-r", "--name-only", "-z", "HEAD").split("\0"):
-        if not path.endswith("/addon.gproj") or path.startswith("Tools/"):
-            continue
-        text = git("show", f"HEAD:{path}")
-        field = lambda name: (re.search(rf'^\s*{name}\s+"([^"]*)"', text, re.MULTILINE) or [None, ""])[1]
-        deps = re.search(r"Dependencies\s*\{([^}]*)\}", text)
-        mods.append({"title": field("TITLE"), "id": field("ID"), "guid": field("GUID"), "folder": path.rsplit("/", 1)[0],
-                     "deps": re.findall(r"[0-9A-F]{16}", deps[1]) if deps else []})
+    for repo in REPOS:
+        if not (repo / ".git").exists():
+            raise Stop(f"{repo.name} repository not found: clone it in {repo.parent}")
+        for path in git(repo, "ls-tree", "-r", "--name-only", "-z", "HEAD").split("\0"):
+            if not path.endswith("/addon.gproj") or path.startswith("Tools/"):
+                continue
+            text = git(repo, "show", f"HEAD:{path}")
+            field = lambda name: (re.search(rf'^\s*{name}\s+"([^"]*)"', text, re.MULTILINE) or [None, ""])[1]
+            deps = re.search(r"Dependencies\s*\{([^}]*)\}", text)
+            mods.append({"title": field("TITLE"), "id": field("ID"), "guid": field("GUID"), "repo": repo, "folder": path.rsplit("/", 1)[0],
+                         "deps": re.findall(r"[0-9A-F]{16}", deps[1]) if deps else []})
     return mods
 
 
@@ -85,10 +89,11 @@ def find_mod(name):
     return found[0]
 
 
-def export(folder, target):
-    """Clean copy of a folder of the last commit, with the line endings of the repo (git archive also restores the
+def export(mod, target):
+    """Clean copy of the mod as of the last commit of its repository, with the line endings of the repo (git archive also restores the
     Git LFS files)."""
-    data = git("-c", "core.autocrlf=false", "archive", "--format=tar", "HEAD", folder, binary=True)
+    folder = mod["folder"]
+    data = git(mod["repo"], "-c", "core.autocrlf=false", "archive", "--format=tar", "HEAD", folder, binary=True)
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
         tar.extractall(target, filter="data")
     copy = target / folder
@@ -150,10 +155,10 @@ def change_note(mod, version, notes):
     if notes:
         note = Path(notes).read_text(encoding="utf-8-sig").strip()
     else:
-        entry = changelog_entry(CHANGELOG.read_text(encoding="utf-8"), mod["title"], version)
+        entry = changelog_entry((mod["repo"] / "CHANGELOG.md").read_text(encoding="utf-8"), mod["title"], version)
         note = entry[2] if entry else ""
     if not note:
-        raise Stop(f"no change note: write '### {version} - not published' under '## {mod['title']}' in CHANGELOG.md, or use --notes")
+        raise Stop(f"no change note: write '### {version} - not published' under '## {mod['title']}' in the CHANGELOG.md of {mod['repo'].name}, or use --notes")
     if len(note) > MAX_NOTE:
         raise Stop(f"change note too long: {len(note)} characters, {MAX_NOTE} at most")
     return note
@@ -161,12 +166,13 @@ def change_note(mod, version, notes):
 
 def date_changelog(mod, version):
     """Puts today's date (UTC) on the entry of the version."""
-    text = CHANGELOG.read_bytes().decode("utf-8")
+    changelog = mod["repo"] / "CHANGELOG.md"
+    text = changelog.read_bytes().decode("utf-8")
     entry = changelog_entry(text, mod["title"], version)
     if not entry:
         return False
     heading = f"### {version} - {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d}"
-    CHANGELOG.write_bytes((text[:entry[0]] + heading + text[entry[1]:]).encode("utf-8"))
+    changelog.write_bytes((text[:entry[0]] + heading + text[entry[1]:]).encode("utf-8"))
     return True
 
 
@@ -247,7 +253,7 @@ def cmd_prepare(args):
     check_workbench_closed()
     online = check_version(mod, args.version)
     note = change_note(mod, args.version, args.notes)
-    commit = git("rev-parse", "HEAD").strip()
+    commit = git(mod["repo"], "rev-parse", "HEAD").strip()
 
     work = WORK_DIR / mod["guid"]
     if work.exists():
@@ -256,10 +262,10 @@ def cmd_prepare(args):
     packed.mkdir(parents=True)
     (work / "note.txt").write_text(note, encoding="utf-8")
 
-    # The mod and the GDC mods it needs all come from the same commit, never from an older Workshop copy
-    project = export(mod["folder"], source)
+    # The mod and the GDC mods it needs come from the last commit of their repository, never from an older Workshop copy
+    project = export(mod, source)
     # .gitignore leaves out the Workshop thumbnail of some mods: it then comes from the working folder
-    thumbnail = REPO / mod["folder"] / "thumbnail.png"
+    thumbnail = mod["repo"] / mod["folder"] / "thumbnail.png"
     if not (project / "thumbnail.png").exists() and thumbnail.exists():
         shutil.copy2(thumbnail, project)
     extra = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))["extra_addons"].get(mod["title"], {})
@@ -270,7 +276,7 @@ def cmd_prepare(args):
         if guid in mods and guid != mod["guid"] and guid not in companions:
             companions.append(guid)
             todo += mods[guid]["deps"]
-    dirs = [export(mods[guid]["folder"], source) for guid in companions] + [WB_PROFILE / "addons", GAME / "addons"]
+    dirs = [export(mods[guid], source) for guid in companions] + [WB_PROFILE / "addons", GAME / "addons"]
 
     leftovers = [f for f in project.rglob("*") if FORBIDDEN.search(f.name)]
     if leftovers:
@@ -304,7 +310,7 @@ def cmd_prepare(args):
     diff = {"added": sorted(set(content) - set(old)), "removed": sorted(set(old) - set(content)),
             "changed": sorted(f for f in content if f in old and content[f] != old[f])}
     files = {f.name: {"size": f.stat().st_size, "sha256": sha256(f.read_bytes())} for f in packed.iterdir() if f.is_file()}
-    pending = [line for line in git("status", "--porcelain", "--", mod["folder"]).splitlines() if line]
+    pending = [line for line in git(mod["repo"], "status", "--porcelain", "--", mod["folder"]).splitlines() if line]
     prepared = {"title": mod["title"], "guid": mod["guid"], "version": args.version, "commit": commit, "from_changelog": not args.notes,
                 "gproj": str(gproj), "addons_dirs": [str(d) for d in dirs], "addons": addons, "files": files,
                 "compared_with": old_version, **diff, "not_packed": skipped, "uncommitted": pending,
@@ -327,14 +333,14 @@ def cmd_prepare(args):
         print_files("WARNING: files of the mod left out by the Workbench", skipped)
     if pending:
         print_files("WARNING: uncommitted changes, NOT in the pack", pending, 15)
-    if not is_pushed(commit):
+    if not is_pushed(mod["repo"], commit):
         print("  WARNING: the commit is not pushed; 'send' will refuse")
     print("  Change note:\n" + "\n".join("    " + line for line in note.splitlines()))
     return 0
 
 
-def is_pushed(commit):
-    return bool(git("branch", "-r", "--contains", commit).strip())
+def is_pushed(repo, commit):
+    return bool(git(repo, "branch", "-r", "--contains", commit).strip())
 
 
 def cmd_send(args):
@@ -351,9 +357,9 @@ def cmd_send(args):
     for name, info in prepared["files"].items():
         if not (work / "pack" / name).exists() or sha256((work / "pack" / name).read_bytes()) != info["sha256"]:
             raise Stop(f"{name} changed since 'prepare': run it again")
-    if git("diff", "--name-only", prepared["commit"], "HEAD", "--", mod["folder"]).strip():
+    if git(mod["repo"], "diff", "--name-only", prepared["commit"], "HEAD", "--", mod["folder"]).strip():
         raise Stop("the mod has newer commits than the prepared pack: run 'prepare' again")
-    if not is_pushed(prepared["commit"]):
+    if not is_pushed(mod["repo"], prepared["commit"]):
         raise Stop("the packed commit is not pushed")
     check_workbench_closed()
     check_version(mod, args.version)
@@ -376,7 +382,7 @@ def cmd_send(args):
         raise Stop(f"sent, but the page does not show {args.version} after 10 min: {WORKSHOP_URL}{mod['guid']}")
     print(f"PUBLISHED: {online['name']} {online['version']}, {online['visibility']}, {online['size'] / 1e6:.1f} MB")
     if prepared["from_changelog"] and date_changelog(mod, args.version):
-        print("CHANGELOG.md: date set, to commit")
+        print(f"CHANGELOG.md of {mod['repo'].name}: date set, to commit")
     else:
         print("CHANGELOG.md: not changed (note given with --notes)")
     return 0

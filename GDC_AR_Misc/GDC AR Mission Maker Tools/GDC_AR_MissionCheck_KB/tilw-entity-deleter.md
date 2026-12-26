@@ -1,21 +1,3 @@
-# TILW entity deleter without a filter
+# Page moved
 
-English | [Français](tilw-entity-deleter.fr.md)
-
-Rule 4.1 · warning · addon behaviour
-
-## What happens
-A `PK_EntityDeleter` whose prefab filter list is empty deletes every root entity within its radius when it fires: props, but also managers, game mode entities and AI. Depending on what lies in the sphere, the mission breaks or the server crashes.
-
-## Evidence
-Crash on Davay (2026-11-14) caused by a deleter without a filter. It does not crash every time: it depends on what lies in the sphere.
-
-## What to do
-Fill m_prefabFilterList with the prefabs to delete. An empty filter is fine only if the sphere holds nothing but what must go: then ignore the warning.
-
-## When to remove the rule
-If TILW changes what an empty filter does (for example, deleting nothing).
-
-## History
-- 2026-11-14: crash on Davay.
-- 2026-11-20: rule written as a warning (TILW 1.0.128).
+This page is now in the GDC_MM_Tools repository: [tilw-entity-deleter.md](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/GDC%20AR%20Mission%20Maker%20Tools/GDC_AR_MissionCheck_KB/tilw-entity-deleter.md)
