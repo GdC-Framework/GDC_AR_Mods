@@ -24,11 +24,11 @@ set "PROJECT=%REPO%\GDC_AR_Missions\GDC_Missions\addon.gproj"
 
 rem Repository sources first, then the Workbench profile, then the base game (required).
 rem Every GDC addon comes from its sources, never from the Workshop copy in the profile.
-set "DIRS=%REPO%\GDC_AR_ModPack\GDC_AR_Core"
-set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_AR_Equipment"
+set "DIRS=%REPOS%\GDC_Core\GDC_AR_Core"
+set "DIRS=%DIRS%,%REPOS%\GDC_Equipment\GDC_AR_Equipment"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_AR_Terrains"
-set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_RL_CVON"
-set "DIRS=%DIRS%,%REPO%\GDC_AR_ModPack\GDC_RL_Fixes"
+set "DIRS=%DIRS%,%REPOS%\GDC_RL_CVON\GDC_RL_CVON"
+set "DIRS=%DIRS%,%REPOS%\GDC_RL_Fixes\GDC_RL_Fixes"
 set "DIRS=%DIRS%,%REPOS%\GDC_AR_Lib\GDC_AR_Lib"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Compositions"
 set "DIRS=%DIRS%,%REPO%\GDC_AR_Misc\GDC_AR_Loadouts"

@@ -10,6 +10,10 @@ Source images (loading screens, thumbnails, Workshop pages, custom textures), ke
 ## Mods with their own repository
 To use the tools of this repository, clone them next to it, in the same parent folder.
 
+- [GDC_Core](https://github.com/GdC-Framework/GDC_Core): base addon of the GDC modset
+- [GDC_Equipment](https://github.com/GdC-Framework/GDC_Equipment): weapons, vehicles and equipment
+- [GDC_RL_Fixes](https://github.com/GdC-Framework/GDC_RL_Fixes): workarounds for Reforger Lobby defects
+- [GDC_RL_CVON](https://github.com/GdC-Framework/GDC_RL_CVON): bridge between Reforger Lobby Community and Coalition VON
 - [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib): library of features for missions
 - [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools): GDC Mission Maker Tools, Workbench tools for mission makers; never a mission dependency
 
@@ -28,6 +32,4 @@ Development tools kept outside the addons (documentation in French).
 Contains various missions (e.g. Zimnitrita MCM Custom) and auto-generated missions (e.g. Zimnitrita Modern Combat Missions)
 
 ## GDC_AR_ModPack
-Official mods for the community
-
-- [GDC RL Fixes](GDC_AR_ModPack/GDC_RL_Fixes/README.md): Workbench-only workarounds for Reforger Lobby defects; load it with Reforger Lobby through "Open With Addons", never a mission dependency (French)
+- [GDC Terrains](GDC_AR_ModPack/GDC_AR_Terrains/README.md) (unpublished)

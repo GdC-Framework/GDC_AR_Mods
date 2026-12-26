@@ -42,7 +42,8 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parents[2]
 # The mods with their own repository, cloned next to this one
-MOD_REPOS = [REPO.parent / "GDC_MM_Tools", REPO.parent / "GDC_AR_Lib"]
+MOD_REPOS = [REPO.parent / name for name in
+             ("GDC_Core", "GDC_Equipment", "GDC_RL_Fixes", "GDC_RL_CVON", "GDC_MM_Tools", "GDC_AR_Lib")]
 SUPERVISION_DIR = Path(__file__).resolve().parent / "supervision"
 STATE_FILE = SUPERVISION_DIR / "state.json"
 CONFIG_FILE = SUPERVISION_DIR / "config.json"

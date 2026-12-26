@@ -2,13 +2,7 @@
 
 Travaux à faire sur les mods et les missions, sans ordre de priorité imposé. Un point terminé est retiré d'ici ; s'il est publié, il passe dans le [changelog](CHANGELOG.md).
 
-Dans leur propre dépôt : [GDC AR Lib](https://github.com/GdC-Framework/GDC_AR_Lib/blob/main/BACKLOG.md) et [GDC Mission Maker Tools](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/BACKLOG.md).
-
-## GDC Core
-
-- Réintégrer **Fixed Load Casualty Vehicles** : surcharge de `Vehicle_base.et` (tout véhicule peut recevoir un blessé) et script à réécrire. Le sien charge le blessé dans une place patient puis aussi dans une place passager, en validant l'action deux fois.
-- Non testé automatiquement : la grenade dégoupillée qui tombe quand un joueur perd connaissance.
-- Retirer les 14 écrans de chargement de mission restants (`UI/MissionLoadingScreens/`, png + edds + meta) après avoir prévenu les MM. Depuis le 19/12/2026, les missions de tanin69 pointent vers des copies dans GDC Missions (nouveaux GUID) ; les écrans restent dans Core pour les missions construites hors du dépôt, qui perdront leur écran au retrait. Les 5 écrans que n'utilisait aucune mission du dépôt ont déjà été supprimés.
+Dans leur propre dépôt : [GDC Core](https://github.com/GdC-Framework/GDC_Core/blob/main/BACKLOG.md), [GDC AR Lib](https://github.com/GdC-Framework/GDC_AR_Lib/blob/main/BACKLOG.md) et [GDC Mission Maker Tools](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/BACKLOG.md).
 
 ## Découpage du dépôt
 
@@ -28,7 +22,7 @@ Décidé le 18/12/2026 : publier un mod ne doit pas entraîner le travail non pu
 
 ### État
 
-**Fait le 27/12/2026 : [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools) et [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib)**, avec leur historique, relecture demandée sur `main` (les administrateurs peuvent passer outre). Dernier commit avec tous les mods : tag `avant-decoupage`. À leur ancien emplacement, il ne reste qu'un renvoi par page de documentation : la version publiée de MM Tools et le wiki pointent dessus.
+**Fait le 27/12/2026, avec l'historique** : [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools), [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib), [GDC_Core](https://github.com/GdC-Framework/GDC_Core), [GDC_Equipment](https://github.com/GdC-Framework/GDC_Equipment), [GDC_RL_Fixes](https://github.com/GdC-Framework/GDC_RL_Fixes) et [GDC_RL_CVON](https://github.com/GdC-Framework/GDC_RL_CVON). Relecture demandée sur `main` (les administrateurs peuvent passer outre). **Reste GDC Missions.** Derniers commits avant chaque étape : tags `avant-decoupage` et `avant-decoupage-2`. À l'ancien emplacement, il ne reste qu'un renvoi par page de documentation : la version publiée de MM Tools et le wiki pointent dessus.
 
 Les outils d'ici cherchent ces dépôts **clonés à côté de celui-ci**, dans le même dossier parent : `Workbench_GDC.bat`, `run_mission_test.ps1`, `mod_supervision.py`, `publish_mod.py`.
 
@@ -39,18 +33,18 @@ Les outils d'ici cherchent ces dépôts **clonés à côté de celui-ci**, dans 
 
 GUID, dépendances entre addons, références `{GUID}chemin`, pages du Workshop et listes de mods des serveurs : rien n'y dépend du dépôt.
 
-### Pour les mods suivants
+### Pour GDC Missions, ou un mod nouvellement publié
 
 1. Trier ou commiter les modifications locales du mod (GDC Missions surtout). Sauvegarde complète : `git clone --mirror`, plus `.git/lfs`.
-2. Extraire le mod avec son historique (`git filter-repo`) dans une copie : l'historique d'ici n'est pas réécrit. Y ajouter licences, `.gitignore`, `.gitattributes` (règles Git LFS pour Core et Missions), changelog et backlog du mod.
+2. Extraire le mod avec son historique (`git filter-repo`) dans une copie : l'historique d'ici n'est pas réécrit. Y ajouter licences, `.gitignore`, `.gitattributes` (règles Git LFS des images), changelog et backlog du mod.
 3. Contrôler en local : fichiers identiques, tests, empaquetage par `Publish` sans envoi.
-4. Créer le dépôt, pousser, retirer le mod d'ici, ajouter le dépôt aux quatre outils ci-dessus et à `run_tests.py` de `MissionCheckTests` (GDC RL Fixes, GDC Missions).
+4. Créer le dépôt, pousser, retirer le mod d'ici, ajouter le dépôt aux quatre outils ci-dessus et à `run_tests.py` de `MissionCheckTests`.
 
 Pour GDC Missions : `_ServerConfigs` reste à côté du dossier de l'addon (le plugin Server Config y écrit) ; `migrate_missions.py` et `mod_supervision.py` lisent les missions et leurs configs.
 
 ### À décider
 
-- Relecture obligatoire ou non sur `main` pour les mods suivants.
+- Relecture obligatoire ou non sur `main` pour GDC Missions.
 - Sort des anciens addons de missions (Zimnitrita MCM Custom et Modern Combat Missions, 60 Mo) : les garder ou les archiver.
 
 ## Noms des mods sans « AR »
