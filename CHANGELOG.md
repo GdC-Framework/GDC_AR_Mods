@@ -177,7 +177,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Page sur le Workshop](https://reforger.armaplatform.com/workshop/6AC540B09694CF5F-GDCMissionMakerTools)
 
-### 1.2.3 - not published
+### 1.2.3 - 2026-12-26
 
 - CHANGED: Server Config no longer writes mod versions.
 

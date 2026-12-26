@@ -6,7 +6,7 @@
 
 - Le mod a déjà une page sur le Workshop : la première publication se fait à la main, dans le Workbench.
 - Le Workbench est fermé, et il a déjà servi à publier sur ce PC : le script utilise la connexion Bohemia enregistrée dans son profil. Il ne demande et ne stocke aucun mot de passe.
-- Les modifications à publier sont commitées et poussées. **Le script empaquette le dernier commit**, jamais les fichiers de travail.
+- Les modifications à publier sont commitées et poussées. **Le script empaquette le dernier commit**, jamais les fichiers de travail, sauf la miniature `thumbnail.png` quand Git l'ignore.
 - Les notes de version sont dans `CHANGELOG.md`, sous le titre du mod : `### 2.10.0 - not published`, puis la liste. Pour un mod qui n'y est pas suivi (GDC Missions), les écrire dans un fichier et le donner avec `--notes`.
 
 ## Commandes

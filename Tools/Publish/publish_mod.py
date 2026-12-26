@@ -258,6 +258,10 @@ def cmd_prepare(args):
 
     # The mod and the GDC mods it needs all come from the same commit, never from an older Workshop copy
     project = export(mod["folder"], source)
+    # .gitignore leaves out the Workshop thumbnail of some mods: it then comes from the working folder
+    thumbnail = REPO / mod["folder"] / "thumbnail.png"
+    if not (project / "thumbnail.png").exists() and thumbnail.exists():
+        shutil.copy2(thumbnail, project)
     extra = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))["extra_addons"].get(mod["title"], {})
     mods = {m["guid"]: m for m in repo_mods()}
     companions, todo = [], [*extra, *mod["deps"]]
@@ -285,7 +289,7 @@ def cmd_prepare(args):
     errors = [line for line in text.splitlines() if re.search(r"^\S*\s*SCRIPT\s+\(E\)|cannot be packed", line)]
     if errors:
         raise Stop("packing refused, script errors:\n  " + "\n  ".join(errors[:15]) + f"\n  log: {log}")
-    for name in ("addon.gproj", "data.pak", "resourceDatabase.rdb"):
+    for name in ("addon.gproj", "data.pak", "resourceDatabase.rdb", "thumbnail.png"):
         if not (packed / name).exists():
             raise Stop(f"packing failed: {name} missing; log: {log}")
     if (packed / "addon.gproj").read_bytes().split() != (project / "addon.gproj").read_bytes().split():
