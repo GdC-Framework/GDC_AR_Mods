@@ -1,0 +1,16 @@
+{
+ "_comment": "Addons to load on top of a mod to compile its scripts, when its addon.gproj does not list them. Key: TITLE of the mod. In load order, by GUID; each one brings its dependencies. Same order as Tools/Workbench/Workbench_GDC.bat.",
+ "extra_addons": {
+  "GDC Missions": {
+   "67DDBE71BC69D657": "GDC RL Fixes",
+   "1337133713371337": "PSCore",
+   "5EAF2B0473DB5A99": "Reforger Lobby",
+   "690756F509F253EB": "GDC AR Lib",
+   "61F0E6AB2D06B1C6": "TilW Mission Framework",
+   "663710CD8BEB01D4": "GDC Core",
+   "663E97A021C36ABF": "GDC Equipment",
+   "6A5518CA38D53144": "Winter Everon",
+   "67300C6D4707EBC8": "FIA/US/USSR Winter Uniforms"
+  }
+ }
+}

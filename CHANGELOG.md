@@ -8,6 +8,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663710CD8BEB01D4/changelog)
 
+### 2.10.0 - not published
+
+- ADDED: ACE Wirecutters. Replacement for Wirecutters 2 (deprecated).
+
 ### 2.9.0 - 2026-12-20
 
 - CHANGED: denser contour lines on the map: every 2 m (major every 10 m) at the closest zoom, instead of 20 m, in brown. Override of the base game `Configs/Map/MapFullscreen.conf`, so it also reaches the Reforger Lobby briefing map, which inherits from it.
@@ -52,6 +56,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 ## GDC Equipment
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663E97A021C36ABF/changelog)
+
+### 1.2.0 - not published
+
+- REMOVED: Wirecutters 2 (deprecated).
 
 ### 1.1.4 - 2026-11-05
 
