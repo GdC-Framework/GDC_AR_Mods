@@ -2,47 +2,6 @@
 
 Travaux à faire sur les mods et les missions, sans ordre de priorité imposé. Un point terminé est retiré d'ici ; s'il est publié, il passe dans le [changelog](CHANGELOG.md).
 
-## Migration vers le Reforger Lobby d'origine
-
-Contexte, décisions et faits vérifiés : [Tools/RLMigration/README.md](Tools/RLMigration/README.md).
-
-### Avant la bascule
-
-- Publier GDC Missions (Core 2.8.0, Lib 1.7.1, RL Fixes 1.0.0 et MM Tools 1.1.0 publiés le 09/12/2026). D'abord trier les changements non commités de la copie de travail, et ne plus publier `.vscode/settings.json`.
-- Reforger Lobby 1.6.122 est sorti (vu le 09/12/2026) ; les configs serveur fixent la 1.6.121. Valider la paire RL et PSCore à la prochaine supervision des mods, puis relancer Server Config sur les missions.
-- Séance de test avec des joueurs sur le serveur de test :
-  - bascule briefing → partie : pas de moment sans voix, pas de double voix ; CVON déplace chaque joueur de son salon TeamSpeak habituel vers le salon CVON ;
-  - quelqu'un parle avec la touche de voix du jeu dans le lobby, les autres en TeamSpeak ouvert : gêne de la double voix ;
-  - un mort entend les vivants autour de sa caméra et les autres spectateurs, et reste inaudible des vivants ;
-  - un spectateur sans cadavre (arrivé sans slot, ou slot supprimé) : CVON ne lui fait probablement entendre personne (déduit du code). Si ça gêne : lui donner un personnage spectateur, sinon l'accepter ;
-  - couleurs d'équipe de CSI : le chef change la couleur d'un membre par le menu de groupe, un membre change la sienne (GDC Core 2.8.0) ;
-  - un message TILW filtré par faction s'affiche bien (sous RL, la faction des joueurs vient du code lobby de TILW, compilé grâce à GDC RL Fixes).
-- Missions sans header, `scenarioId` resté `<SCENARIO_ID>` : Davay, Ca Flume, Gulf Coast 06b. Créer le header puis relancer Server Config.
-- Admins :
-  - bascule du serveur ;
-  - garder une config Community pour revenir en arrière (Community + pont GDC RL-CVON + GDC Core 2.7.0 fixé) ;
-  - mots de passe (mis de côté le 05/12/2026) : le serveur ne les lit que dans le json. Piste : fichier de secrets sur le serveur et script qui remplace les `<…>` du json de la mission (et refuse un `<…>` restant) ; liste `admins` par identifiants pour se passer du mot de passe admin ;
-  - vérifier qu'aucune config serveur ne charge GDC AR Lib sans lobby.
-- Ne pas toucher à GDC RL-CVON (ni ses dépendances, ni le retirer) tant que des missions restent sous Community. La config serveur d'*El Golpe Reforged* (Mine) charge GDC Core, GDC RL-CVON, GDC AR Lib, ProjectMine3 et OpsTrack sans version : c'est le pont qui apporte Community et CVON. Ne pas y fixer non plus CVON sous 3.2.6 (GDC Core 2.8.0 ne compilerait pas).
-
-### Messages et documentation
-
-- Mine et Skip : leurs addons déclarent Community, ce qui empêche leurs missions de passer sous RL. Les republier sans cette dépendance, avec les réglages GDC du mode de jeu (dont `m_bDisableChat` à 0). ProjectMine3 1.5.10 (09/12/2026) dépend toujours de Community.
-- Tous les Mission Makers :
-  - cocher GDC RL Fixes avec RL dans « Open with Addons », jamais avec Community (deux lobbies : le jeu ne démarre pas) ;
-  - écrire la config serveur avec Server Config (une mission sous Community est refusée : elle garde sa config) ;
-  - déclarer dans *Faction Respawn Count* chaque faction dont TILW change les tickets.
-- Doc des joueurs : la voix du jeu reste activée et audible dans les options ; ne pas utiliser sa touche de voix.
-- Doc des admins et briefing des missions TvT : chaque camp dans son propre salon TeamSpeak avant le choix des slots.
-
-### Plus tard
-
-- Si la double voix gêne : empêcher RL d'activer sa voix de menu quand CVON est présent (`PS_MenuVoN.Activate`, addon qui dépend de RL), à condition que les morts puissent encore se parler.
-- Faire entendre au mort la radio du vivant qu'il suit avec la caméra de RL (`AttachTo`), par l'écoute radio de CVON (`SetRadioListenTarget` côté client, `CanListenToRadios` côté serveur), dans un addon qui dépend de RL.
-- Tout garder sur TeamSpeak : voir comment Coalition Lobby fait passer sa voix de lobby par CVON, ou demander à l'auteur de CVON.
-- Non testé : une mission sans lobby avec réapparition, où un mort qui regarde la carte de réapparition entendrait peut-être les voix autour de la caméra.
-- [Coalition Lobby](https://github.com/CoalitionArma/COALITION-Lobby) (équipe de CVON et CSI : voix CVON intégrée, pas de PSCore, mode de jeu qui prévient les composants des connexions ; groupes et rôles décrits par configuration). Sonder sans toucher aux missions : le charger avec le modset (`-Compile`, `-Smoke`), voir s'il accepte des soldats placés à la main (`COA_SlottingManager.c`), et s'il peut coexister avec RL (classes `COA_` et `PS_` distinctes) pour une transition mission par mission. Doc : README, [Coalition Reforger Framework](https://github.com/CoalitionArma/Coalition-Reforger-Framework/tree/release/!Docs), leur Discord.
-
 ## GDC Core
 
 - Réintégrer **Fixed Load Casualty Vehicles** : surcharge de `Vehicle_base.et` (tout véhicule peut recevoir un blessé) et script à réécrire. Le sien charge le blessé dans une place patient puis aussi dans une place passager, en validant l'action deux fois.
@@ -108,6 +67,12 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
 
 ### Loadout Editor
 
+- Lancer aussi le Loadout Editor depuis le menu **Plugins > GDC**, comme les autres outils. Aujourd'hui, seule l'icône valise de la barre d'outils l'ouvre.
+
+À discuter avec Migoyan (évolutions du 11 au 14/12/2026) :
+
+- Summary : seul le poids porté par le soldat (ligne `TOTAL`) semble utile au MM. Le détail (`PARTS`, poids et remplissage par vêtement) apporte peu : le simplifier ou le retirer.
+
 ### Configuration serveur (« Server Config »)
 
 - Repérer les mods qui remplacent des fichiers du jeu sur place. Le plugin ne retient que les mods dont la mission référence un fichier. Or un terrain qui remplace le monde du jeu (Winter Everon remplace `worlds/Eden/Eden.ent`) ou un mod qui remplace des prefabs de base (FIA US USSR Winter Uniforms remplace les soldats FIA et USSR) ne laissent dans la mission que des chemins du jeu. Constaté le 19/12/2026 sur *Le maquis de Tyrone* : le json n'avait ni le terrain (le serveur aurait chargé l'Everon sans neige) ni les uniformes FIA ; ajoutés à la main, avec Zagoria 89 Winter Uniforms en dépendance. Piste : pour chaque chemin du jeu référencé (le monde parent compris), chercher les mods chargés dans le Workbench qui le remplacent.
@@ -131,6 +96,59 @@ Loin des joueurs, l'équipage d'un véhicule TILW ne monte pas (IA en LOD max). 
   - Tests : fixture `T_SF` sur Arland dans `Tools/MissionCheckTests`, plus les tests unitaires en français et en anglais.
 - Idée mise de côté (22/11/2026) : contrôler les indicatifs des groupes jouables dans le lobby RL. Chaque groupe aurait un composant `PS_GroupCallsignAssigner` (compagnie, section, groupe), un indicatif unique dans sa faction, et un `Custom name` (`m_sCustomNameSet`) ; ces numéros donnent l'ordre des groupes dans le lobby et leur canal vocal de groupe. À faire sans rendre MM Tools dépendant de RL. Le bouton « Assign callsigns » de l'outil RL *Mission maker Tool* ne traite qu'un groupe par clic.
 - Idée à discuter (21/11/2026) : un plugin « Check Last Play » (Plugins > GDC), lancé après un Play dans le Workbench. Il lirait le `console.log` du dernier Play et signalerait ce qu'aucun contrôle statique ne voit : « Failed move », prefab invalide, exceptions de script, erreurs TILW, échecs d'apparition des IA sur le navmesh, entités en double. Difficulté : le bruit du jeu et des mods ; ne garder que les lignes qui citent la mission, plus une liste de motifs connus. Préférence : un plugin à part plutôt qu'un bloc 8 de Check Mission. Piste : partir du *Dedicated Server Tool* du World Editor (`SCR_DedicatedServerPlugin`, Ctrl+Shift+D). Sondes d'abord : le tool vanilla marche-t-il Workbench ouvert, et où vont les logs ; `-adminPassword` fonctionne-t-il avec `-addons`.
+
+## Découpage du dépôt
+
+Décidé le 18/12/2026 : publier un mod ne doit pas entraîner le travail non publié d'un autre, et les relectures se font par mod. Étude d'impact faite le 26/12/2026. **Règle retenue : un mod publié sur le Workshop = un dépôt.** Les PR sont gelées pendant l'opération ; les 16 PR sont fusionnées.
+
+### Répartition
+
+| Addons | Destination |
+|---|---|
+| Publiés et suivis : GDC Core, GDC Equipment, GDC AR Lib, GDC Mission Maker Tools, GDC RL Fixes, GDC RL-CVON, GDC Missions | un dépôt chacun, avec ses tests, son changelog et son backlog |
+| Publiés, anciens (2025) : Zimnitrita MCM Custom, Zimnitrita Modern Combat Missions | à archiver, sauf s'ils servent encore |
+| Sans page publique : GDC Terrains, GDC Loadouts, GDC Compositions, GDC Missions Everon, GDC COE2 | restent ici ; un dépôt le jour où ils sont publiés |
+
+`GDC_AR_Mods` devient le dépôt commun : outils (`Workbench`, `ModSync`, `Publish`, `ServerLogReport`), skills, backlog général. `MissionTests`, `RLMigration` et `_ServerConfigs` suivent GDC Missions.
+
+**Ordre** : MM Tools et Lib, les seuls addons touchés par les 16 PR ; puis Core, Equipment, RL Fixes et RL-CVON ; Missions en dernier, quand ses modifications en cours sont triées.
+
+### État
+
+**MM Tools et Lib préparés le 26/12/2026**, en local seulement : `C:\Dev\Enfusion\GDC_MM_Tools` et `C:\Dev\Enfusion\GDC_AR_Lib`, extraits du commit `d3e8fe2` avec leur historique, sans adresse d'envoi. Rien n'est retiré d'ici. Fichiers identiques avant adaptation des chemins ; `MissionCheckTests`, `MMLibrariesTests` (sans `--full`) et empaquetage des deux mods réussis. `Publish` accepte `--repo <dossier>`. Reste, pour ces deux mods :
+
+- reprendre dans les copies tout commit fait ici entre-temps ;
+- créer les dépôts sur GitHub, pousser, puis retirer ici les dossiers déplacés, leurs sections du changelog et du backlog, et laisser un renvoi pour chaque fiche de `GDC_AR_MissionCheck_KB` (la version publiée de MM Tools et le wiki pointent dessus) ;
+- adapter ici, au moment du retrait : `Workbench_GDC.bat`, `run_mission_test.ps1`, `mod_supervision.py`, `migrate_missions.py`, README et LICENSING ;
+- publier MM Tools avec la nouvelle adresse des fiches.
+
+### Ce qui ne change pas
+
+GUID, dépendances entre addons, références `{GUID}chemin`, pages du Workshop et listes de mods des serveurs : rien n'y dépend du dépôt.
+
+### Ce qu'il faut adapter
+
+- **Chemins vers les addons**, écrits en dur par rapport à la racine : `Workbench_GDC.bat`, `run_mission_test.ps1`, les deux `run_tests.py`, `check_kb.py`, `rules_doc.py`, `mod_supervision.py`, `migrate_missions.py`. Cloner les dépôts côte à côte et décrire leurs emplacements à un seul endroit.
+- **`Publish`** : un seul dépôt et un seul changelog aujourd'hui ; lui faire chercher les mods dans plusieurs dépôts.
+- **`ModSync`** : lit la règle des listes dans MM Tools (`ServerMods.conf`) et les configs dans `_ServerConfigs`.
+- **Lien de la fiche des règles** (`SHEET_URL` dans `GDC_MMMissionCheckCatalog.c`) : la version publiée de MM Tools ouvre l'adresse actuelle. Laisser à cet endroit une page de renvoi, puis publier MM Tools avec la nouvelle adresse.
+- **Server Config** : écrit dans `_ServerConfigs`, à côté du dossier de l'addon de mission. Garder cette disposition dans le dépôt de GDC Missions.
+- **Fichiers de la racine** : changelog et backlog à répartir par dépôt ; licences, `.gitignore` et règles Git LFS à reprendre dans chacun (les motifs LFS contiennent les anciens chemins).
+- **Sur les postes** : projets récents du Workbench, chemins dans les mémoires et skills de Claude et dans gdc-enfusion-mcp ; Migoyan doit recloner.
+
+### Déroulé
+
+1. Trier ou commiter les modifications locales (33 entrées dans GDC Missions, plus les outils de test et `Workbench`) ; décider du sort de la branche `test/random-patrol` et de son dossier `GDC_AR_Mods_pr16`.
+2. Sauvegarde complète (`git clone --mirror`, objets LFS compris) et tag sur le dernier commit commun.
+3. Extraire chaque dépôt avec son historique (`git filter-repo`, à installer), dans des copies : l'historique de `GDC_AR_Mods` n'est pas réécrit.
+4. Adapter les outils et contrôler en local : fichiers identiques un à un à ceux du tag, compilation de chaque addon, tests de MM Tools, préparation d'un paquet par `Publish`, sans l'envoyer.
+5. Créer les dépôts sur GitHub et pousser ; seulement ensuite, retirer les dossiers déplacés de `GDC_AR_Mods` et y laisser les renvois.
+6. Prévenir Migoyan et les MM, puis rouvrir les PR.
+
+### À décider
+
+- Noms des dépôts (provisoires : `GDC_MM_Tools`, `GDC_AR_Lib`), droits de chacun, relecture obligatoire ou non sur `main` (non protégée aujourd'hui).
+- Sort des anciens addons de missions (Zimnitrita MCM Custom et Modern Combat Missions, 60 Mo) : les garder ou les archiver.
 
 ## Noms des mods sans « AR »
 
@@ -161,6 +179,21 @@ Sujet à reprendre dans son ensemble (11/12/2026), avec la supervision ci-dessou
 - **Télécharger ou mettre à jour les mods depuis le Workbench**, pour les mission makers (un plugin de GDC Mission Maker Tools qui lit l'`addons.json` de la mission, ajoute les dépendances et télécharge ce qui manque). L'API existe (`WorkshopApi.FindItem`, `WorkshopItem.AskDetail` puis `Download(callback, revision)`, dans le profil en cours), mais rien ne prouve qu'elle marche dans le Workbench hors partie : à sonder d'abord. Un mod téléchargé ne sert qu'après redémarrage. Repli : le serveur dédié sait télécharger dans un dossier choisi (`-addonDownloadDir`). Aujourd'hui : rejoindre le serveur GDC dans le jeu, puis `Tools/ModSync`.
 - **Dépendance au Reforger Lobby** : RL est très actif (10 versions entre le 07/11 et le 09/12), mais ses changements nous cassent parfois des choses (interface forcée en russe, corrigée par GDC RL Fixes 1.0.2). Aujourd'hui : versions de RL et PSCore fixées dans les missions, correctifs dans GDC RL Fixes, signalements sur GitHub. Un fork n'est pas possible sans accord des auteurs : RL est en APL-ND, PSCore en licence propre, les dépôts n'ont pas de licence (environ 42 000 lignes de scripts au total).
 
+## Gestion des configurations du serveur
+
+Idée discutée le 26/12/2026, rien de commencé. But : rendre sûr et fluide le passage d'une mission du MM aux admins (5 admins, dont 3 ou 4 actifs sur Arma Reforger), sur un serveur géré par Pterodactyl.
+
+**Principe : le MM ne fournit que ce qui est propre à sa mission**, c'est-à-dire le `scenarioId` et la liste de ses mods. Le reste vient d'un seul fichier commun tenu par les admins : mods communs, réglages du serveur, ACE et CVON. Vérifié sur les 23 configs de `_ServerConfigs/tanin69` : tous les réglages sont identiques ; seuls changent le scénario et 0 à 4 mods, placés avant les 7 mods communs, toujours dans le même ordre.
+
+- **Assemblage** : fichier commun + fichier de la mission + mots de passe, de préférence au démarrage du serveur, sinon dans le script d'envoi. Prévoir des exceptions facultatives par mission (nombre de joueurs, par exemple), signalées à l'admin. Premier essai : redonner exactement les configs actuelles.
+- **Contrôle automatique** : scénario présent dans un des mods de la liste, mods publics sur le Workshop, ni doublon ni `version`, aucun mot de passe, aucun `<…>` restant dans la config assemblée. Il ne remplace pas le test en jeu.
+- **Dépôt par le MM** : formulaire GitHub (*issue form*) dans un dépôt privé de GdC-Framework, distinct de celui-ci. MM en lecture, admins en écriture ; un admin valide par une étiquette, puis le fichier de la mission est enregistré et envoyé au serveur. Il faut un compte GitHub par MM ; sinon un admin remplit le formulaire, ou un bot Discord utilise le même contrôle.
+- **Choix de la mission dans Pterodactyl** : variable `MISSION` en liste déroulante, par une règle `required|in:A,B,C` (vu dans le code du panel 1.11.11 ; absent en 1.4.0). N'y mettre que les missions jouables du moment. L'API ne permet pas de modifier l'egg : la ligne se colle à la main dans le panel. Si le fichier de la mission manque, refuser de démarrer.
+- **Mots de passe** : dans les variables du panel, masquées aux comptes limités, jamais dans un dépôt ni dans la console.
+- **Changer de mission par un redémarrage**, pas en jeu : ACE et CVON ne lisent leurs réglages qu'au premier chargement, et chaque mission a ses mods. Server Admin Tools 1.7.1 ne gère pas les missions ; Scenario Reload Menu ajoute cette fonction, mais sa fiche l'annonce en panne en multijoueur depuis la 1.6.
+- **À réunir avant de commencer** : export de l'egg actuel (sans mot de passe), version du panel, place pour un serveur d'essai, nombre de MM et comptes GitHub.
+- **Ordre proposé** : fichier commun, assemblage et contrôle (`Tools/ServerConfig`) ; puis dépôt et formulaire ; puis egg et envoi au serveur.
+
 ## Supervision des mods sur le serveur GDC
 
 Fait : la supervision tourne sur le PC, avec le skill `gdc-mod-supervision` de Claude Code et `Tools/ModSync` (anciennes versions gardées, comparaison, conflits, ordre des listes, test de compilation, page pour les admins). Elle sait déjà faire télécharger par le serveur dédié Windows une version précise d'un mod (champ `version` de la config, `-addonDownloadDir`).
@@ -185,6 +218,28 @@ Reste le but de cette section : que la supervision ne dépende plus du PC de l'a
   - **Ombrer le relief sur la carte 2D de tous les terrains** (l'équivalent de `drawShaded` dans `RscMapControl` d'Arma 3, que notre mod STDR_map_shadow réglait à 0,4). Dans Reforger, l'ombrage n'existe que s'il est dessiné dans l'image de fond du terrain (`Satellite background image` du `MapEntity`) : un mod doit donc remplacer l'image de chaque terrain, avec la question des licences pour les terrains moddés. Demander un ombrage calculé par le moteur à partir des altitudes, avec une intensité réglable dans la config de la carte (`MapPropsDefault.conf`).
 
 ## Missions
+
+### Reprise et migration des anciennes missions vers RL
+
+Toutes les missions du dépôt sont concernées, sauf *Le maquis de Tyrone*.
+
+- Missions sans header, `scenarioId` resté `<SCENARIO_ID>` : Davay, Ca Flume, Gulf Coast 06b. Créer le header puis relancer Server Config.
+
+### Soldats de GDC Missions
+
+- `Character_USSR_Medic.et` remplace le soldat du jeu sous le même chemin : il s'applique en delta sur celui du jeu de base. Il change le gilet (Lifchik au lieu du harnais médical) sans retoucher deux lots qui visent encore le harnais : la gourde `{7A13C0A0F1A85006}` du jeu de base, et la lampe `{5D7CC173E6675BF5}` que FIA US USSR Winter Uniforms y déplace quand ce mod est chargé. En jeu, ces deux objets n'ont pas de rangement porté (le Loadout Editor les signale « not on the current gear », règle 3.10). Surcharger leur destination, de préférence avec le Loadout Editor, et regarder les autres rôles USSR qui changent de gilet. Dans le même prefab, remplacer le `Enabled 0` de la pochette médicale `{5D2678DF51A4FB4E}` (lot du jeu de base, coupé à la main en 2025) par un lot vidé (`PrefabsToSpawn {}`) : le Loadout Editor n'aura plus de lot coupé à signaler, pour ce soldat comme pour ses enfants (WIC Medic de *Le maquis de Tyrone*). Constaté le 20/12/2026.
+
+### Projet : libération d'otages (en attente)
+
+Décidé le 21/12/2026. Joueurs US modernes en trois groupes : otages, commando, hélico. Les otages sont des joueurs. Les Igla sont tirés par l'IA.
+
+**Mis en attente le 21/12/2026, faute de terrain.** Il faut une carte du Moyen-Orient ou d'Afrique avec une assez grande ville. Seule Mogadishu est utilisable, mais à éviter pour le moment. Kharzabad : villes sans intérêt. Al-Shabur Province 1.0.6 : plante au chargement de son mode GM (monde construit avec des prefabs de Takistan et d'Inyanga non déclarés en dépendances, `dum_istan4.et` absent d'ArmaTerrainCore). Pistes non essayées : Benghazi, Ridgefire Province, Sirte, Ardestan.
+
+- **Briefing séparé par groupe : trois factions alliées.** Le briefing du lobby RL ne se découpe que par faction (`m_aVisibleForFactions` de `PS_MissionDescription`), pas par groupe. Créer deux factions de plus, avec le même équipement US moderne et des prefabs de personnages enfants, amies entre elles et ennemies de l'IA. À vérifier sur serveur dédié : repères 3D de CSI (sans doute limités à la faction), radios CVON, tickets TILW (faction déclarée), verrouillage éventuel de l'hélico par faction.
+- **Neutraliser une sentinelle sans arme à feu** : le jeu de base n'a pas de couteau, seulement la baïonnette sur un fusil (dégâts du coup ×5). Soit un fusil avec baïonnette sans chargeur, soit un mod de couteau (Functional Knives, licence APL ; Knifes ; More Bayonets), à passer par la supervision des mods avant ajout. Tester l'effet d'un coup avec la médecine ACE.
+- **Igla tirés par l'IA** : Igla et Stinger existent dans WCS_Armaments (guidage infrarouge, pas de tir sans accrochage), mais l'IA du jeu de base ne sait pas accrocher sa cible. Il faut un mod (AI Using Stingers, LockingAndFlaresForAIHelis), à tester ; sinon le ZU-23 (déjà dans le modset).
+- **Balise de l'otage** : `GPSRadioBeacon.et` de RHS Status Quo, posée au sol puis allumée ; fréquence 105 à 220, portée 4 km, émission 15 min. Elle se trouve avec le détecteur de spectre RHS (`Device_SpectrumDevice_*`, emplacement d'arme principale), pas sur la carte. Le gestionnaire RHS est dans `GameMode_Base.et`, dont hérite le mode de jeu RL. À vérifier : un otage menotté par ACE peut-il poser et allumer la balise, peut-on la rallumer, les autres signaux affichés par le détecteur.
+- Monde de test sur Arland pour ces quatre points, avant de commencer la mission.
 
 ### Davay, duy na Gruwice
 
