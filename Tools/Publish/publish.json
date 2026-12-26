@@ -1,7 +1,7 @@
 {
  "_comment": "Addons to load on top of a mod to compile its scripts, when its addon.gproj does not list them. Key: TITLE of the mod. In load order, by GUID; each one brings its dependencies. Same order as Tools/Workbench/Workbench_GDC.bat.",
  "extra_addons": {
-  "GDC Missions": {
+  "GDC Missions tanin": {
    "67DDBE71BC69D657": "GDC RL Fixes",
    "1337133713371337": "PSCore",
    "5EAF2B0473DB5A99": "Reforger Lobby",

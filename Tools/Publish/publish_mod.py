@@ -36,6 +36,9 @@ CONFIG_FILE = Path(__file__).resolve().parent / "publish.json"
 # The mods with their own repository, cloned next to this one
 REPOS = [REPO, *(REPO.parent / name for name in
                  ("GDC_Core", "GDC_Equipment", "GDC_RL_Fixes", "GDC_RL_CVON", "GDC_MM_Tools", "GDC_AR_Lib"))]
+# Private mission repository of tanin69: used when it is there
+if (REPO.parent / "GDC_Missions_tanin").is_dir():
+    REPOS.append(REPO.parent / "GDC_Missions_tanin")
 STEAM = Path(r"C:\Program Files (x86)\Steam\steamapps\common")
 GAME = Path(os.environ.get("ENFUSION_GAME_PATH", STEAM / "Arma Reforger"))
 WORKBENCH = Path(os.environ.get("ENFUSION_WORKBENCH_PATH", STEAM / "Arma Reforger Tools")) / "Workbench" / "ArmaReforgerWorkbenchSteamDiag.exe"

@@ -1,51 +1,21 @@
 # Backlog
 
-Travaux à faire sur les mods et les missions, sans ordre de priorité imposé. Un point terminé est retiré d'ici ; s'il est publié, il passe dans le [changelog](CHANGELOG.md).
+Travaux à faire sur les mods et les outils communs, sans ordre de priorité imposé. Un point terminé est retiré d'ici ; s'il est publié, il passe dans le [changelog](CHANGELOG.md).
 
 Dans leur propre dépôt : [GDC Core](https://github.com/GdC-Framework/GDC_Core/blob/main/BACKLOG.md), [GDC AR Lib](https://github.com/GdC-Framework/GDC_AR_Lib/blob/main/BACKLOG.md) et [GDC Mission Maker Tools](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/BACKLOG.md).
 
 ## Découpage du dépôt
 
-Décidé le 18/12/2026 : publier un mod ne doit pas entraîner le travail non publié d'un autre, et les relectures se font par mod. Étude d'impact faite le 26/12/2026. **Règle retenue : un mod publié sur le Workshop = un dépôt.** Les 16 PR d'avant le découpage sont fusionnées.
+Terminé le 27/12/2026. **Règle : un mod publié sur le Workshop = un dépôt**, avec son changelog et son backlog.
 
-### Répartition
+- Dans GdC-Framework, relecture demandée sur `main` (les administrateurs peuvent passer outre) : [GDC_Core](https://github.com/GdC-Framework/GDC_Core), [GDC_Equipment](https://github.com/GdC-Framework/GDC_Equipment), [GDC_RL_Fixes](https://github.com/GdC-Framework/GDC_RL_Fixes), [GDC_RL_CVON](https://github.com/GdC-Framework/GDC_RL_CVON), [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib), [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools).
+- Chez tanin69, en privé : GDC Missions (renommé « GDC Missions tanin »), avec les configs serveur de ses missions et `MissionTests`, et les anciens addons de missions.
+- Ici : les outils communs, la liste générale des mods du serveur et les addons non publiés (GDC Terrains, GDC Loadouts, GDC Compositions). Un addon prend son dépôt le jour où il est publié.
 
-| Addons | Destination |
-|---|---|
-| Publiés et suivis : GDC Core, GDC Equipment, GDC AR Lib, GDC Mission Maker Tools, GDC RL Fixes, GDC RL-CVON, GDC Missions | un dépôt chacun, avec ses tests, son changelog et son backlog |
-| Publiés, anciens (2025) : Zimnitrita MCM Custom, Zimnitrita Modern Combat Missions | à archiver, sauf s'ils servent encore |
-| Sans page publique : GDC Terrains, GDC Loadouts, GDC Compositions, GDC Missions Everon, GDC COE2 | restent ici ; un dépôt le jour où ils sont publiés |
-
-`GDC_AR_Mods` devient le dépôt commun : outils (`Workbench`, `ModSync`, `Publish`, `ServerLogReport`), skills, backlog général. `MissionTests`, `RLMigration` et `_ServerConfigs` suivent GDC Missions.
-
-**Ordre** : MM Tools et Lib, les seuls addons touchés par les 16 PR ; puis Core, Equipment, RL Fixes et RL-CVON ; Missions en dernier, quand ses modifications en cours sont triées.
-
-### État
-
-**Fait le 27/12/2026, avec l'historique** : [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools), [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib), [GDC_Core](https://github.com/GdC-Framework/GDC_Core), [GDC_Equipment](https://github.com/GdC-Framework/GDC_Equipment), [GDC_RL_Fixes](https://github.com/GdC-Framework/GDC_RL_Fixes) et [GDC_RL_CVON](https://github.com/GdC-Framework/GDC_RL_CVON). Relecture demandée sur `main` (les administrateurs peuvent passer outre). **Reste GDC Missions.** Derniers commits avant chaque étape : tags `avant-decoupage` et `avant-decoupage-2`. À l'ancien emplacement, il ne reste qu'un renvoi par page de documentation : la version publiée de MM Tools et le wiki pointent dessus.
-
-Les outils d'ici cherchent ces dépôts **clonés à côté de celui-ci**, dans le même dossier parent : `Workbench_GDC.bat`, `run_mission_test.ps1`, `mod_supervision.py`, `publish_mod.py`.
+Les outils d'ici cherchent les autres dépôts **clonés dans le même dossier parent**. Pour un nouveau dépôt, l'ajouter à `Workbench_GDC.bat`, `mod_supervision.py` et `publish_mod.py`. Derniers commits avant chaque étape : tags `avant-decoupage`, `avant-decoupage-2` et `avant-decoupage-3`. À l'ancien emplacement des mods, il reste un renvoi par page de documentation : la version publiée de MM Tools et le wiki pointent dessus.
 
 - Publier MM Tools avec la nouvelle adresse des fiches, puis corriger les liens du wiki.
-- Prévenir les MM qui travaillent depuis le dépôt.
-
-### Ce qui ne change pas
-
-GUID, dépendances entre addons, références `{GUID}chemin`, pages du Workshop et listes de mods des serveurs : rien n'y dépend du dépôt.
-
-### Pour GDC Missions, ou un mod nouvellement publié
-
-1. Trier ou commiter les modifications locales du mod (GDC Missions surtout). Sauvegarde complète : `git clone --mirror`, plus `.git/lfs`.
-2. Extraire le mod avec son historique (`git filter-repo`) dans une copie : l'historique d'ici n'est pas réécrit. Y ajouter licences, `.gitignore`, `.gitattributes` (règles Git LFS des images), changelog et backlog du mod.
-3. Contrôler en local : fichiers identiques, tests, empaquetage par `Publish` sans envoi.
-4. Créer le dépôt, pousser, retirer le mod d'ici, ajouter le dépôt aux quatre outils ci-dessus et à `run_tests.py` de `MissionCheckTests`.
-
-Pour GDC Missions : `_ServerConfigs` reste à côté du dossier de l'addon (le plugin Server Config y écrit) ; `migrate_missions.py` et `mod_supervision.py` lisent les missions et leurs configs.
-
-### À décider
-
-- Relecture obligatoire ou non sur `main` pour GDC Missions.
-- Sort des anciens addons de missions (Zimnitrita MCM Custom et Modern Combat Missions, 60 Mo) : les garder ou les archiver.
+- `run_mission_test.ps1 -Compile`, que demande la supervision, est dans le dépôt privé des missions : décider s'il doit revenir ici pour que d'autres admins puissent superviser.
 
 ## Noms des mods sans « AR »
 
@@ -56,7 +26,7 @@ Les TITLE des addons ont perdu « AR » (GDC Core, GDC Equipment, GDC Terrains, 
 
 Changer aussi l'ID d'un mod (par exemple « GDC AR Equipment » → « GDC Equipment ») est possible : le GUID, le Workshop, les dépendances, les listes de mods des serveurs et les références `{GUID}chemin` ne bougent pas. À faire au moment de la publication du mod, avec :
 
-- **Passer les lanceurs aux GUID** dans `-addons` : `Tools/MissionTests/run_mission_test.ps1`, `Tools/MMLibrariesTests/run_tests.py`.
+- **Passer les lanceurs aux GUID** dans `-addons` : `run_mission_test.ps1` (dépôt des missions), `Tools/MMLibrariesTests/run_tests.py` (GDC_MM_Tools).
 - **Préfixe `$<ID>:`** : le plugin des écrans de chargement utilise `$GDC AR Core:`, à reprendre si l'ID de GDC Core change.
 - **Relancer *Update MM Libraries*** : l'index `Configs/MM Libraries/LibraryAddons.conf` enregistre l'ID de chaque mod.
 - **Resynchroniser le Workbench après publication** (`Tools/ModSync`) : jusque-là, la copie téléchargée garde l'ancien ID avec le même GUID que le projet local.
@@ -113,63 +83,3 @@ Reste le but de cette section : que la supervision ne dépende plus du PC de l'a
   - **Détecter un tir d'IA sur le serveur** (l'équivalent de l'event handler « Fired » d'Arma 3). `OnProjectileShot` ne concerne que les joueurs ; `SCR_MuzzleEffectComponent.OnFired` ne part que sur les machines qui affichent le tir (pas sur dédié) ; OpsTrack fait relayer les tirs par les clients. Demander un événement serveur pour tout tir (joueur ou IA, à pied ou en tourelle). En attendant, `GDC_FirstShotFlagEntity` (GDC Missions) suit les munitions toutes les 0,5 s.
   - **Compter les joueurs vivants d'une faction, sur un événement** (mort d'un joueur), pour des conditions du type « la moitié du groupe est tombée ». Ni le jeu, ni le Scenario Framework, ni TILW ne le proposent. En attendant, `GDC_PlayersLostFlagEntity` (GDC Missions) compte toutes les 5 s.
   - **Ombrer le relief sur la carte 2D de tous les terrains** (l'équivalent de `drawShaded` dans `RscMapControl` d'Arma 3, que notre mod STDR_map_shadow réglait à 0,4). Dans Reforger, l'ombrage n'existe que s'il est dessiné dans l'image de fond du terrain (`Satellite background image` du `MapEntity`) : un mod doit donc remplacer l'image de chaque terrain, avec la question des licences pour les terrains moddés. Demander un ombrage calculé par le moteur à partir des altitudes, avec une intensité réglable dans la config de la carte (`MapPropsDefault.conf`).
-
-## Missions
-
-### Reprise et migration des anciennes missions vers RL
-
-Toutes les missions du dépôt sont concernées, sauf *Le maquis de Tyrone*.
-
-- Missions sans header, `scenarioId` resté `<SCENARIO_ID>` : Davay, Ca Flume, Gulf Coast 06b. Créer le header puis relancer Server Config.
-
-### Soldats de GDC Missions
-
-- `Character_USSR_Medic.et` remplace le soldat du jeu sous le même chemin : il s'applique en delta sur celui du jeu de base. Il change le gilet (Lifchik au lieu du harnais médical) sans retoucher deux lots qui visent encore le harnais : la gourde `{7A13C0A0F1A85006}` du jeu de base, et la lampe `{5D7CC173E6675BF5}` que FIA US USSR Winter Uniforms y déplace quand ce mod est chargé. En jeu, ces deux objets n'ont pas de rangement porté (le Loadout Editor les signale « not on the current gear », règle 3.10). Surcharger leur destination, de préférence avec le Loadout Editor, et regarder les autres rôles USSR qui changent de gilet. Dans le même prefab, remplacer le `Enabled 0` de la pochette médicale `{5D2678DF51A4FB4E}` (lot du jeu de base, coupé à la main en 2025) par un lot vidé (`PrefabsToSpawn {}`) : le Loadout Editor n'aura plus de lot coupé à signaler, pour ce soldat comme pour ses enfants (WIC Medic de *Le maquis de Tyrone*). Constaté le 20/12/2026.
-
-### Projet : libération d'otages (en attente)
-
-Décidé le 21/12/2026. Joueurs US modernes en trois groupes : otages, commando, hélico. Les otages sont des joueurs. Les Igla sont tirés par l'IA.
-
-**Mis en attente le 21/12/2026, faute de terrain.** Il faut une carte du Moyen-Orient ou d'Afrique avec une assez grande ville. Seule Mogadishu est utilisable, mais à éviter pour le moment. Kharzabad : villes sans intérêt. Al-Shabur Province 1.0.6 : plante au chargement de son mode GM (monde construit avec des prefabs de Takistan et d'Inyanga non déclarés en dépendances, `dum_istan4.et` absent d'ArmaTerrainCore). Pistes non essayées : Benghazi, Ridgefire Province, Sirte, Ardestan.
-
-- **Briefing séparé par groupe : trois factions alliées.** Le briefing du lobby RL ne se découpe que par faction (`m_aVisibleForFactions` de `PS_MissionDescription`), pas par groupe. Créer deux factions de plus, avec le même équipement US moderne et des prefabs de personnages enfants, amies entre elles et ennemies de l'IA. À vérifier sur serveur dédié : repères 3D de CSI (sans doute limités à la faction), radios CVON, tickets TILW (faction déclarée), verrouillage éventuel de l'hélico par faction.
-- **Neutraliser une sentinelle sans arme à feu** : le jeu de base n'a pas de couteau, seulement la baïonnette sur un fusil (dégâts du coup ×5). Soit un fusil avec baïonnette sans chargeur, soit un mod de couteau (Functional Knives, licence APL ; Knifes ; More Bayonets), à passer par la supervision des mods avant ajout. Tester l'effet d'un coup avec la médecine ACE.
-- **Igla tirés par l'IA** : Igla et Stinger existent dans WCS_Armaments (guidage infrarouge, pas de tir sans accrochage), mais l'IA du jeu de base ne sait pas accrocher sa cible. Il faut un mod (AI Using Stingers, LockingAndFlaresForAIHelis), à tester ; sinon le ZU-23 (déjà dans le modset).
-- **Balise de l'otage** : `GPSRadioBeacon.et` de RHS Status Quo, posée au sol puis allumée ; fréquence 105 à 220, portée 4 km, émission 15 min. Elle se trouve avec le détecteur de spectre RHS (`Device_SpectrumDevice_*`, emplacement d'arme principale), pas sur la carte. Le gestionnaire RHS est dans `GameMode_Base.et`, dont hérite le mode de jeu RL. À vérifier : un otage menotté par ACE peut-il poser et allumer la balise, peut-on la rallumer, les autres signaux affichés par le détecteur.
-- Monde de test sur Arland pour ces quatre points, avant de commencer la mission.
-
-### Davay, duy na Gruwice
-
-- Régler la durée du noir sur Zimnitrita, pour le trajet d'environ 7 km depuis la base.
-- Vérifier que les IA utilisent les passerelles et échelles ajoutées, probablement absentes du navmesh de Zimnitrita.
-
-Suite des tests automatiques (`Tools/MissionTests`) : dernier passage le 05/12 sous RL, 115 réussis et 6 échecs. Avec des minuteries réduites (`-TimeScale 0.05`), les trajets des QRF ne sont pas vérifiés jusqu'au bout : relancer en temps réel avant de conclure sur les points 2 et 3.
-
-- **M2HB de PR3 presque jamais servie** : `PR3_grp` (point `PR3_WP_GetIn`, GetInNearest) ne monte pas dans `PR3_Emplacement`. Ce n'est ni la faction `US` de la composition ni le LOD des IA. Ajouter au test un diagnostic de PR3 (positions des 2 hommes, distance à la M2HB, point de passage courant, LOD des agents), puis corriger.
-- **Groupe « Bloc » vers `Wp_Def1` perdu** (15/11) : parti de Spawn_1 (port), il finit en 9810 / 4719 au bord de l'eau, à 920 m de son point. Changer son point d'apparition ou lui donner un point intermédiaire.
-- **QRF arrêtés** : en 10136 / 5365 (3 groupes, 15/11) et en 10166 / 4992 (30/11). Peut-être un combat contre le PL invulnérable à l'hôtel (biais du test) : ajouter l'état de combat des groupes au test pour trancher.
-- **Patrouilles immobiles** (30/11) : `Pat_Center_grp` ou `Pied_SO_grp` selon le lancement. À surveiller.
-- **IA au départ** : 76 au lieu de 78 une fois sur trois le 30/11. À surveiller.
-- Relancer le test après corrections, puis commiter la mission.
-- À la main (passe 3, avec des joueurs) : audio des radios, visuel (briefing, marqueurs, interface d'appui feu, fondu), passage au sous-sol de l'hôtel, difficulté, outils GM, version publiée sur un vrai serveur.
-
-### Purée de poix
-
-- **Vague 4 du réveil de la base** (escouade complète du bâtiment 3, 5 min après le premier tir), demandée le 29/11/2026 : deux escouades, la seconde arrivant 10 minutes après la première.
-
-### Easy Csorgy
-
-`{1DC01AAACFFA8B63}Prefabs/Vehicles/Tracked/BMP1/BMP1_base.et` vient d'un mod externe, absent de la liste de la mission et des mods téléchargés sur ce PC : trois BMP posés (`AI/AI_RUS.layer`) et un `TILW_SpawnVehicleInstruction` (`default.layer`). Charger le mod dans le Workbench, puis relancer Server Config.
-
-### Marsoc 01
-
-Très vieille mission : `{CF0C0D7835A39A79}Character_RHS_USMC_MARSOC_Rifleman_LAT_SF.et` (`players.layer`) n'existe plus dans GDC Missions.
-
-### Maintenance après le retrait de GameMasterFX et de RHIB
-
-En 1.9, GameMasterFX 1.7.0 et RHIB 1.0.20 cassent la compilation des scripts. Ils ont été retirés des dépendances de GDC Core et de GDC Equipment (novembre 2026). Les missions qui les utilisent ne s'ouvrent plus correctement sans eux : les charger à part dans le Workbench pour les reprendre. Attention : enregistrer un monde sans ces mods chargés supprime leurs prefabs des layers.
-
-- **Entre Deux** : les RHIB `RHIB_LZ_*` (`framework.layer`) portent l'interaction « Fin de mission ». Les remplacer par un autre objet et corriger le briefing (« sur l'avant du RHIB », `briefing.layer`).
-- **Gulf Coast Mission 06 et 06b** : 10 feux et 6 fumées de GameMasterFX (`build.layer`). Le terrain reste de toute façon bloqué par le navmesh de Gulfcoast.
-- **Return To Babaorum** : 2 feux et 1 fumée de GameMasterFX (`items.layer`).
-- Pour chaque mission, choisir entre retirer les éléments, les remplacer par des éléments du jeu de base, ou ajouter le mod à la config serveur de la mission une fois corrigé par son auteur.

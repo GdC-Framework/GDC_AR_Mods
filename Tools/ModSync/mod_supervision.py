@@ -44,6 +44,10 @@ REPO = Path(__file__).resolve().parents[2]
 # The mods with their own repository, cloned next to this one
 MOD_REPOS = [REPO.parent / name for name in
              ("GDC_Core", "GDC_Equipment", "GDC_RL_Fixes", "GDC_RL_CVON", "GDC_MM_Tools", "GDC_AR_Lib")]
+# Private mission repository of tanin69 (missions, their server configs, MissionTests): used when it is there
+MISSIONS_REPO = REPO.parent / "GDC_Missions_tanin"
+if MISSIONS_REPO.is_dir():
+    MOD_REPOS.append(MISSIONS_REPO)
 SUPERVISION_DIR = Path(__file__).resolve().parent / "supervision"
 STATE_FILE = SUPERVISION_DIR / "state.json"
 CONFIG_FILE = SUPERVISION_DIR / "config.json"
@@ -51,7 +55,7 @@ CONFIG_FILE = SUPERVISION_DIR / "config.json"
 WORK_DIR = Path(sync.MY_GAMES) / "GDC_ModSupervision"
 LAST_RUN = WORK_DIR / "last_run.json"
 GAME_PATH = Path(os.environ.get("ENFUSION_GAME_PATH", r"C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger"))
-MISSION_TESTS_SCRIPT = REPO / "Tools" / "MissionTests" / "run_mission_test.ps1"
+MISSION_TESTS_SCRIPT = MISSIONS_REPO / "Tools" / "MissionTests" / "run_mission_test.ps1"
 
 GPROJ_ID_RE = re.compile(r'^\s*ID\s+"([^"]+)"', re.MULTILINE)
 GPROJ_GUID_RE = re.compile(r'^\s*GUID\s+"([0-9A-F]{16})"', re.MULTILINE)
@@ -401,8 +405,7 @@ class OrderRule:
         self.pinned = list(self.rule.get("pinned_after_core", {}))
         # Lobby mods listed without a version, right after the pinned ones (PSCore, Reforger Lobby, GDC RL Fixes)
         self.after_pinned = self.rule.get("after_pinned", {})
-        mission_root = REPO / "GDC_AR_Missions"
-        self.missions = {g for g, p in projects.items() if mission_root in Path(p["folder"]).parents}
+        self.missions = {g for g, p in projects.items() if MISSIONS_REPO in Path(p["folder"]).parents}
 
     def dependencies(self, guid):
         if guid in self.projects:
@@ -499,16 +502,16 @@ def order_checks(projects, workbench, game):
     for path in server_lists():
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         entries = data["mods"] if "mods" in data else data.get("game", {}).get("mods", [])
-        issues += [{"addon": str(path.relative_to(REPO)), "check": "load order rule", "detail": p}
+        issues += [{"addon": str(path.relative_to(REPO.parent)), "check": "load order rule", "detail": p}
                    for p in rule.check_list(entries, path == SERVER_CONFIG)]
     return issues
 
 
 def server_lists():
-    root = REPO / "GDC_AR_Missions" / "_ServerConfigs"
+    root = MISSIONS_REPO / "_ServerConfigs"
     # Mission server configs (MM Tools Server Config plugin) mirror the world path, at any depth (<author>/<mission>/,
-    # <author>/_En cours/<mission>/...); the global list addons.json stays at the root
-    return [root / "addons.json"] + sorted(p for p in root.rglob("*.json") if p.parent != root)
+    # <author>/_En cours/<mission>/...); the global list is in this repository
+    return [SERVER_CONFIG] + sorted(root.rglob("*.json"))
 
 
 def cmd_order(args):
@@ -523,7 +526,7 @@ def cmd_order(args):
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         entries = data["mods"] if "mods" in data else data.get("game", {}).get("mods", [])
-        label = path.relative_to(REPO) if REPO in path.parents else path
+        label = path.relative_to(REPO.parent) if REPO.parent in path.parents else path
         full = path == SERVER_CONFIG
         if args.apply:
             new = rule.reorder(entries, full)
@@ -609,7 +612,7 @@ def cmd_candidate(args):
     ids = ",".join(a.id for a in new_addons.values())
     print(f"\n  Conflicts: mod_conflicts tool, server_config {SERVER_CONFIG}, mods [\"{folder}\"]")
     print("  Compile test with it (Workbench closed):\n"
-          f"  powershell -ExecutionPolicy Bypass -File Tools/MissionTests/run_mission_test.ps1 -Compile "
+          f"  powershell -ExecutionPolicy Bypass -File \"{MISSION_TESTS_SCRIPT}\" -Compile "
           f"-ExtraAddonsDir \"{folder.parent}\" -ExtraAddons \"{ids}\"")
     print(f"\nDetails: {out}")
     return 0

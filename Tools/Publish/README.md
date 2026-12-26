@@ -8,7 +8,7 @@
 - Le Workbench est fermé, et il a déjà servi à publier sur ce PC : le script utilise la connexion Bohemia enregistrée dans son profil. Il ne demande et ne stocke aucun mot de passe.
 - Les modifications à publier sont commitées et poussées. **Le script empaquette le dernier commit**, jamais les fichiers de travail, sauf la miniature `thumbnail.png` quand Git l'ignore.
 - Les dépôts des mods GDC sont clonés à côté de celui-ci : le script cherche les mods dans tous. La liste est dans `REPOS`, au début du script.
-- Les notes de version sont dans le `CHANGELOG.md` du dépôt du mod, sous le titre du mod : `### 2.10.0 - not published`, puis la liste. Pour un mod qui n'y est pas suivi (GDC Missions), les écrire dans un fichier et le donner avec `--notes`.
+- Les notes de version sont dans le `CHANGELOG.md` du dépôt du mod, sous le titre du mod : `### 2.10.0 - not published`, puis la liste. Pour un mod qui n'y est pas suivi, les écrire dans un fichier et le donner avec `--notes`.
 
 ## Commandes
 
@@ -26,7 +26,7 @@ set PY=C:\Dev\Enfusion\gdc-enfusion-mcp\.venv\Scripts\python.exe
 - **`prepare`** : vérifie que la version est plus récente que celle du Workshop, empaquette une copie propre du dernier commit, puis affiche ce qui partira : fichiers ajoutés, retirés et modifiés par rapport à la copie téléchargée sur ce PC, modifications non commitées laissées de côté, notes de version. S'arrête à la première erreur de script.
 - **`send`** : envoie le paquet préparé, attend que la page du Workshop affiche la nouvelle version, puis date l'entrée de `CHANGELOG.md` (à commiter). Refuse si le paquet a changé, si le mod a de nouveaux commits, si le commit n'est pas poussé ou sans `--confirm`.
 
-Quand plusieurs mods vont ensemble, publier d'abord ceux dont les autres dépendent : GDC Core, GDC Equipment, puis GDC Missions.
+Quand plusieurs mods vont ensemble, publier d'abord ceux dont les autres dépendent : GDC Core, GDC Equipment, puis les missions.
 
 ## À savoir
 

@@ -20,7 +20,7 @@ set "WORKBENCH=%STEAM%\Arma Reforger Tools\Workbench\ArmaReforgerWorkbenchSteamD
 set "GAME_ADDONS=%STEAM%\Arma Reforger\addons"
 set "WB_ADDONS=%USERPROFILE%\Documents\My Games\ArmaReforgerWorkbench\addons"
 
-set "PROJECT=%REPO%\GDC_AR_Missions\GDC_Missions\addon.gproj"
+set "PROJECT=%REPOS%\GDC_Missions_tanin\GDC_Missions\addon.gproj"
 
 rem Repository sources first, then the Workbench profile, then the base game (required).
 rem Every GDC addon comes from its sources, never from the Workshop copy in the profile.
@@ -59,7 +59,7 @@ rem FIA/US/USSR Winter Uniforms
 set "ADDONS=%ADDONS%,67300C6D4707EBC8"
 
 rem World to open: the .ent dropped on this .bat (or given as first argument), else WORLD
-if not "%WORLD%"=="" set "WORLD=%REPO%\GDC_AR_Missions\GDC_Missions\%WORLD%"
+if not "%WORLD%"=="" set "WORLD=%REPOS%\GDC_Missions_tanin\GDC_Missions\%WORLD%"
 if not "%~1"=="" set "WORLD=%~f1"
 set "LOAD="
 if not "%WORLD%"=="" set LOAD=-load "%WORLD%"

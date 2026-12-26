@@ -25,11 +25,14 @@ Various unpublished mods
 ## Tools
 Development tools kept outside the addons (documentation in French).
 
-- [MissionTests](Tools/MissionTests/README.md): automatic tests of the missions on a dedicated server
+- [ModSync](Tools/ModSync/README.md): mod synchronisation and supervision
 - [Publish](Tools/Publish/README.md): publishes a mod to the Workshop from the command line
 
 ## GDC_AR_Missions
-Contains various missions (e.g. Zimnitrita MCM Custom) and auto-generated missions (e.g. Zimnitrita Modern Combat Missions)
+- `_ServerConfigs/addons.json`: general list of the server's mods
+- [Server settings](GDC_AR_Missions/_ServerConfigs/server/README.md) (French)
+
+The missions left this repository in December 2026.
 
 ## GDC_AR_ModPack
 - [GDC Terrains](GDC_AR_ModPack/GDC_AR_Terrains/README.md) (unpublished)

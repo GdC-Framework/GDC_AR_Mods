@@ -141,7 +141,7 @@ before fixing.
 Report each `checks` issue with what to do. Then, with the Workbench closed, run the compile test:
 
 ```
-powershell -ExecutionPolicy Bypass -File Tools/MissionTests/run_mission_test.ps1 -Compile
+powershell -ExecutionPolicy Bypass -File ../GDC_Missions_tanin/Tools/MissionTests/run_mission_test.ps1 -Compile
 ```
 
 About 3 s, it compiles the scripts of the whole modset and stops before the world. On failure, read the errors

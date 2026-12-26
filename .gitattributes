@@ -7,6 +7,3 @@ _Media/**/*.xcf filter=lfs diff=lfs merge=lfs -text
 _Media/**/*.kra filter=lfs diff=lfs merge=lfs -text
 _Media/**/*.tif filter=lfs diff=lfs merge=lfs -text
 _Media/**/*.tiff filter=lfs diff=lfs merge=lfs -text
-
-# PNG sources next to mission UI images (loading screens, icons); needed to publish the mission addon
-GDC_AR_Missions/**/UI/**/*.png filter=lfs diff=lfs merge=lfs -text
