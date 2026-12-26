@@ -52,7 +52,6 @@ Seuls les réglages qui diffèrent du défaut du mod sont listés.
 | `m_fPneumothoraxDeteriorationChancePerMinute` | 0 | 0,5 |
 | `m_fPneumothoraxArrestEnabled` (arrêt cardiaque par pneumothorax) | false | true |
 | `m_fTensionPneumothoraxChance` (pneumothorax sous tension) | 0 | 0,15 |
-| `m_fCPRPassiveVentilationRateBPM` (ventilation passive pendant la RCP) | 0,3 | 0,5 |
 | `m_bPaCO2Enabled` (simulation du CO2 sanguin) | false | true |
 
 Les autres mods ACE n'ont pas de bloc : ils gardent leurs réglages par défaut.

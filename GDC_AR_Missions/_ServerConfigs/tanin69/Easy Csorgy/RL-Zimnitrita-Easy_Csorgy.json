@@ -83,7 +83,7 @@
                         "m_fTensionPneumothoraxStrokeVolumeScale": 0.455,
                         "m_fDefaultRespiratoryRateBPM": 14.573,
                         "m_fMaxRespiratoryRateBPM": 40.0,
-                        "m_fCPRPassiveVentilationRateBPM": 0.3,
+                        "m_fCPRPassiveVentilationRateBPM": 0.5,
                         "m_fDefaultOxygenConsumptionMMOLPS": 0.208,
                         "m_fHypoxicOxygenConsumptionMMOLPS": 0.013,
                         "m_fDefaultRER": 0.8,
