@@ -105,6 +105,10 @@
             "name": "ACE All in One Dev"
         },
         {
+            "modId": "6A6B47EE931B1A21",
+            "name": "ACE Wirecutters Dev"
+        },
+        {
             "modId": "6624E618B9058265",
             "name": "Coalition VON"
         },
@@ -227,10 +231,6 @@
         {
             "modId": "5B02128D896F7DE8",
             "name": "STRYKER"
-        },
-        {
-            "modId": "62F364B35E9B51B0",
-            "name": "Wirecutters 2"
         },
         {
             "modId": "696AFA6207142000",

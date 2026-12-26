@@ -12,6 +12,7 @@ Socle commun des parties Arma Reforger de la communauté Grèce de Canards : les
 | Mod | Rôle |
 |---|---|
 | ACE All-in-One | Médical avancé, explosifs, captifs, porter/traîner, etc. |
+| ACE Wirecutters | Couper clôtures et barbelés. Ne fait pas partie d'ACE All in One. |
 | Coalition VON | Radios (réseaux CP et LP) |
 | COALITION Squad Interface | Étiquettes et couleurs d'équipe au-dessus des joueurs. Le radar n'est pas utilisé. |
 | Fixed Load Casualty Vehicles | Charger un blessé dans un véhicule |

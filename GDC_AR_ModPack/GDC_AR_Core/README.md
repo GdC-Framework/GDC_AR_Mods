@@ -12,6 +12,7 @@ The common base of every Arma Reforger game of the Grèce de canards community: 
 | Addon | Purpose |
 |---|---|
 | ACE All-in-One | Advanced medical, explosives, captives, carrying and dragging, etc. |
+| ACE Wirecutters | Cutting fences and barbed wire. Not part of ACE All in One. |
 | Coalition VON | Radios (short range and long range nets) |
 | COALITION Squad Interface | Name tags and team colours above players. The radar is not used. |
 | Fixed Load Casualty Vehicles | Loading a casualty into a vehicle |
