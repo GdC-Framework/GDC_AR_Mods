@@ -8,7 +8,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663710CD8BEB01D4/changelog)
 
-### 2.10.0 - not published
+### 2.10.0 - 2026-12-26
 
 - ADDED: ACE Wirecutters. Replacement for Wirecutters 2 (deprecated).
 
@@ -57,7 +57,7 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 
 [Historique sur le Workshop](https://reforger.armaplatform.com/workshop/663E97A021C36ABF/changelog)
 
-### 1.2.0 - not published
+### 1.2.0 - 2026-12-26
 
 - REMOVED: Wirecutters 2 (deprecated).
 
@@ -176,6 +176,10 @@ Versions publiées sur le Workshop Bohemia, par mod, de la plus récente à la p
 ## GDC Mission Maker Tools
 
 [Page sur le Workshop](https://reforger.armaplatform.com/workshop/6AC540B09694CF5F-GDCMissionMakerTools)
+
+### 1.2.3 - not published
+
+- CHANGED: Server Config no longer writes mod versions.
 
 ### 1.2.2 - 2026-12-20
 

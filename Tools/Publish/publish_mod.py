@@ -102,7 +102,8 @@ def export(folder, target):
 
 def workshop(guid):
     """State of the mod on its public Workshop page, None if it has no page."""
-    request = urllib.request.Request(WORKSHOP_URL + guid, headers={"User-Agent": "Mozilla/5.0"})
+    # The site caches each address for minutes: a new query string gives the current page
+    request = urllib.request.Request(f"{WORKSHOP_URL}{guid}?t={time.time()}", headers={"User-Agent": "Mozilla/5.0"})
     try:
         page = urllib.request.urlopen(request, timeout=30).read().decode("utf-8")
     except urllib.error.HTTPError as error:
