@@ -156,7 +156,7 @@ a mission's server config for one mission), `families` = the `families` of confi
 to see them all (100). The load order is an admin choice: the tool resolves it from the list the way the game does
 (list order, each mod preceded by its dependencies not loaded yet). The global list is kept in the order of the GDC
 rule (the MM Tools config `Configs/GDC MM/ServerMods.conf`, shared with the Server Config plugin: terrain, mission
-mods with their pinned dependencies, GDC Core, PSCore + lobby and GDC RL Fixes for RL missions, GDC AR Lib, GDC
+mods, GDC Core, PSCore + lobby and GDC RL Fixes for RL missions, GDC AR Lib, GDC
 Equipment, mission addon); `order` checks any list against it (`--apply` rewrites the repo's lists), and `after`
 reports rule breaks among its checks. Local projects (GDC's) are read from their folders, so every supervised
 addon counts; conflicts inside one family of addons made by the same authors are left out.

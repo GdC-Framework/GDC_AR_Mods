@@ -46,7 +46,7 @@ User guide and list of every check: [docs/GDC_CheckMission.md](docs/GDC_CheckMis
 
 ## A server config per mission
 
-A World Editor plugin (Plugins > GDC > Server Config) that writes the dedicated server config of the open mission from the group's template: its scenario and its mods, in the right order, pinned at the versions the mission was built with. The file goes next to the mission addon, never published with it.
+A World Editor plugin (Plugins > GDC > Server Config) that writes the dedicated server config of the open mission from the group's template: its scenario and its mods, in the right order. The file goes next to the mission addon, never published with it.
 
 User guide: [docs/GDC_ServerConfig.md](docs/GDC_ServerConfig.md).
 

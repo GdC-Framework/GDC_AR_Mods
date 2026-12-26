@@ -46,7 +46,7 @@ Mode d'emploi et liste de tous les contrôles : [docs/GDC_CheckMission.fr.md](do
 
 ## Une config serveur par mission
 
-Un plugin du World Editor (Plugins > GDC > Server Config) qui écrit la config du serveur dédié pour la mission ouverte à partir du modèle du groupe : son scénario et ses mods, dans le bon ordre, fixés aux versions avec lesquelles la mission a été construite. Le fichier va à côté de l'addon de la mission, jamais publié avec elle.
+Un plugin du World Editor (Plugins > GDC > Server Config) qui écrit la config du serveur dédié pour la mission ouverte à partir du modèle du groupe : son scénario et ses mods, dans le bon ordre. Le fichier va à côté de l'addon de la mission, jamais publié avec elle.
 
 Mode d'emploi : [docs/GDC_ServerConfig.fr.md](docs/GDC_ServerConfig.fr.md).
 

@@ -143,8 +143,11 @@ def load_list_rule():
     for lobby in conf.get("m_aLobbies") or []:
         lobby_pinned = mods(lobby.get("m_aPinned"))
         pinned.update({m["modId"]: m["name"] for m in lobby_pinned})
-        for m in mods(lobby.get("m_aUnpinned")):
-            after_pinned[m["modId"]] = {"name": m["name"], "with": lobby_pinned[-1]["modId"] if lobby_pinned else ""}
+        unpinned = mods(lobby.get("m_aUnpinned"))
+        for m in unpinned:
+            # One mod of a lobby listed: all of them must be
+            after_pinned[m["modId"]] = {"name": m["name"],
+                                        "with": [o["modId"] for o in lobby_pinned + unpinned if o is not m]}
     load_before = conf.get("m_LoadBefore") or {}
     return {
         "sequence": mods(conf.get("m_aBase")),
@@ -388,10 +391,9 @@ class OrderRule:
         self.projects, self.workbench, self.game = projects, workbench, game
         self.sequence = [e["modId"] for e in self.rule["sequence"]]
         self.core = self.sequence[0]
-        # PSCore and the lobby: listed by hand with a fixed version, right after GDC Core (never dropped)
+        # Lobby mods the rule wants with a fixed version, right after GDC Core (never dropped). None in the GDC rule
         self.pinned = list(self.rule.get("pinned_after_core", {}))
-        # Addons listed without a version right after the pinned mods, when the lobby they go with is listed
-        # (GDC RL Fixes with Reforger Lobby)
+        # Lobby mods listed without a version, right after the pinned ones (PSCore, Reforger Lobby, GDC RL Fixes)
         self.after_pinned = self.rule.get("after_pinned", {})
         mission_root = REPO / "GDC_AR_Missions"
         self.missions = {g for g, p in projects.items() if mission_root in Path(p["folder"]).parents}
@@ -420,8 +422,8 @@ class OrderRule:
 
     def reorder(self, entries, full_list):
         """Entries ({modId, name[, version]}) rearranged by the rule, each kept whole. A mission list keeps top-level
-        mods only: entries that are dependencies of other entries are dropped, except the pinned ones (PSCore and the
-        lobby), placed right after GDC Core. The global list (full_list) holds every mod, dependencies included, in the
+        mods only: entries that are dependencies of other entries are dropped, except the lobby mods, placed right after
+        GDC Core, and the ones with a fixed version. The global list (full_list) holds every mod, dependencies included, in the
         resolved load order."""
         ids = [e["modId"] for e in entries]
         by_id = {e["modId"]: e for e in entries}
@@ -431,7 +433,7 @@ class OrderRule:
                   and g not in self.after_pinned]
         if not full_list:
             # Drop entries another entry already brings (TilW comes with GDC AR Lib, for instance), except pinned ones:
-            # a pinned dependency of a mission mod is listed on purpose (Server Config plugin)
+            # a version fixed by hand works around a broken update
             others = [g for g in others if by_id.get(g, {}).get("version")
                       or not any(g in self.closure([o]) - {o} for o in others if o != g)]
         top = others + [g for g in self.expected_sequence(ids) if g in ids] + [g for g in ids if g in self.missions]
@@ -459,8 +461,9 @@ class OrderRule:
                 problems.append(f"{self.name(entry['modId'])} listed without a fixed version")
         if not full_list:
             for g, spec in self.after_pinned.items():
-                if spec["with"] in ids and g not in ids:
-                    problems.append(f"{spec['name']} missing: list it right after {self.name(spec['with'])}")
+                listed = [w for w in spec["with"] if w in ids]
+                if listed and g not in ids:
+                    problems.append(f"{spec['name']} missing: list it with {self.name(listed[-1])}")
         ace = self.rule["ace"]
         if ace in order:
             rank = {g: i for i, g in enumerate(order)}

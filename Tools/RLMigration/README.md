@@ -26,8 +26,8 @@ Coalition Lobby a été écarté pour l'instant (01/12/2026) : il impose un autr
 
 ## Décisions
 
-- Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : ni GDC Core ni GDC AR Lib ne l'apportent. Il est listé dans la config serveur de chaque mission RL avec **PSCore, les deux avec une version fixée** (PSCore sort avec chaque version de RL), plus GDC RL Fixes sans version. Ordre : GDC Core → PSCore → RL → GDC RL Fixes → GDC AR Lib → GDC Equipment. La règle est dans `Configs/GDC MM/ServerMods.conf` (MM Tools), lue par le plugin Server Config et par `Tools/ModSync/mod_supervision.py`.
-- Montée de version de la paire : validée lors de la supervision des mods.
+- Le lobby est un choix de mission (les missions COE2 ne le chargent pas) : ni GDC Core ni GDC AR Lib ne l'apportent. Il est listé dans la config serveur de chaque mission RL avec **PSCore et GDC RL Fixes, sans version fixée**. Ordre : GDC Core → PSCore → RL → GDC RL Fixes → GDC AR Lib → GDC Equipment. La règle est dans `Configs/GDC MM/ServerMods.conf` (MM Tools), lue par le plugin Server Config et par `Tools/ModSync/mod_supervision.py`.
+- Plus aucune version fixée dans les listes de serveur (tanin69, 26/12/2026) : une mission est retestée avant chaque séance, première fois ou reprise, donc avec les versions que le serveur chargera. Une version ne se fixe que pour dépanner, si une mise à jour casse une mission, et se retire ensuite.
 - Pas de contournement de RL dans GDC RL Fixes (tanin69, 04/12/2026). On suit le fonctionnement de RL : un véhicule d'IA qui roule dès le début de la partie apparaît au passage en partie (code lobby de TILW, compilé grâce à GDC RL Fixes) ; un véhicule qui doit rouler pendant le gel prend `m_bEnableMoveOnFreeze` ; caisses, objets et infanterie peuvent apparaître avant la partie.
 - Valeurs GDC écrites dans chaque mission plutôt que de remplacer le prefab de RL (tanin69, 05/12/2026). Le squelette de mission de MM Tools les écrit, la règle 4.3 de Check Mission les contrôle.
 

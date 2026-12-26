@@ -110,19 +110,12 @@
         },
         "mods": [
             {
-                "modId": "5E1735DB431EE29B",
-                "name": "GC_Buildings",
-                "version": "1.0.33"
-            },
-            {
                 "modId": "5DB95DA85FDC5120",
-                "name": "Gulfcoast Islands",
-                "version": "1.0.34"
+                "name": "Gulfcoast Islands"
             },
             {
                 "modId": "62D15D0025AE021B",
-                "name": "ZSU-23-4 Shilka",
-                "version": "1.1.6"
+                "name": "ZSU-23-4 Shilka"
             },
             {
                 "modId": "663710CD8BEB01D4",
@@ -130,13 +123,11 @@
             },
             {
                 "modId": "1337133713371337",
-                "name": "PSCore",
-                "version": "1.6.13"
+                "name": "PSCore"
             },
             {
                 "modId": "5EAF2B0473DB5A99",
-                "name": "Reforger Lobby",
-                "version": "1.6.121"
+                "name": "Reforger Lobby"
             },
             {
                 "modId": "67DDBE71BC69D657",

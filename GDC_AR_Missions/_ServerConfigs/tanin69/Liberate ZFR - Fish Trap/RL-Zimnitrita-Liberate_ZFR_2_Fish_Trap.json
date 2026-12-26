@@ -110,19 +110,12 @@
         },
         "mods": [
             {
-                "modId": "672166DE5926F11F",
-                "name": "MinusBuildingPack",
-                "version": "1.0.68"
-            },
-            {
                 "modId": "597697D81A1EA202",
-                "name": "Zimnitrita",
-                "version": "1.2.3"
+                "name": "Zimnitrita"
             },
             {
                 "modId": "69A4D664A6284E06",
-                "name": "REAPER_AiHelicopters",
-                "version": "1.0.11"
+                "name": "REAPER_AiHelicopters"
             },
             {
                 "modId": "663710CD8BEB01D4",
@@ -130,13 +123,11 @@
             },
             {
                 "modId": "1337133713371337",
-                "name": "PSCore",
-                "version": "1.6.13"
+                "name": "PSCore"
             },
             {
                 "modId": "5EAF2B0473DB5A99",
-                "name": "Reforger Lobby",
-                "version": "1.6.121"
+                "name": "Reforger Lobby"
             },
             {
                 "modId": "67DDBE71BC69D657",

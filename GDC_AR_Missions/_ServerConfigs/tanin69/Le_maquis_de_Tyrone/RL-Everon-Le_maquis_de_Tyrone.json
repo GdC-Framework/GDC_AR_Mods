@@ -111,23 +111,11 @@
         "mods": [
             {
                 "modId": "6A5518CA38D53144",
-                "name": "Winter Everon",
-                "version": "1.0.0"
-            },
-            {
-                "modId": "6202D71060375C2D",
-                "name": "Zagoria 89 Winter Uniforms",
-                "version": "1.0.16"
-            },
-            {
-                "modId": "5DC2B1B38FF98DEC",
-                "name": "Winter camo gear",
-                "version": "1.0.4"
+                "name": "Winter Everon"
             },
             {
                 "modId": "67300C6D4707EBC8",
-                "name": "FIA US USSR Winter Uniforms",
-                "version": "1.0.3"
+                "name": "FIA US USSR Winter Uniforms"
             },
             {
                 "modId": "663710CD8BEB01D4",
@@ -135,13 +123,11 @@
             },
             {
                 "modId": "1337133713371337",
-                "name": "PSCore",
-                "version": "1.6.13"
+                "name": "PSCore"
             },
             {
                 "modId": "5EAF2B0473DB5A99",
-                "name": "Reforger Lobby",
-                "version": "1.6.121"
+                "name": "Reforger Lobby"
             },
             {
                 "modId": "67DDBE71BC69D657",
