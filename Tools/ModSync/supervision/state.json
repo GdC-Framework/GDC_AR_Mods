@@ -1,26 +1,26 @@
 {
  "artifact_url": "https://claude.ai/artifact/4qyWzYTEFXQYg1Wvs7oyah",
- "supervised_at": "2026-12-06",
+ "supervised_at": "2026-12-26",
  "versions": {
   "5EAF2B0473DB5A99": {
    "name": "Reforger Lobby",
-   "version": "1.6.121"
+   "version": "1.6.127"
   },
   "1337133713371337": {
    "name": "PSCore",
-   "version": "1.6.13"
+   "version": "1.6.14"
   },
   "6AC540B09694CF5F": {
    "name": "GDC Mission Maker Tools",
-   "version": "local"
+   "version": "1.1.0"
   },
   "690756F509F253EB": {
    "name": "GDC AR Lib",
-   "version": "1.5.1"
+   "version": "1.9.0"
   },
   "6624E618B9058265": {
    "name": "Coalition VON",
-   "version": "3.2.6"
+   "version": "3.2.8"
   },
   "61F0E6AB2D06B1C6": {
    "name": "TilW Mission Framework",
@@ -72,15 +72,15 @@
   },
   "595F2BF2F44836FB": {
    "name": "RHS - Status Quo",
-   "version": "0.17.5281"
+   "version": "0.17.5335"
   },
   "BADC0DEDABBEDA5E": {
    "name": "RHS - Content Pack 02",
-   "version": "0.17.5281"
+   "version": "0.17.5320"
   },
   "1337C0DE5DABBEEF": {
    "name": "RHS - Content Pack 01",
-   "version": "0.17.5281"
+   "version": "0.17.5320"
   },
   "617A2E90EA218AC4": {
    "name": "Gs Mountable BTR-70",
@@ -111,8 +111,8 @@
    "version": "1.0.35"
   },
   "663710CD8BEB01D4": {
-   "name": "GDC AR Core",
-   "version": "2.7.0"
+   "name": "GDC Core",
+   "version": "2.8.0"
   },
   "6660ABEECE887CC5": {
    "name": "OpsTrack",
@@ -144,103 +144,103 @@
   },
   "5B0D1E4380971EBD": {
    "name": "COALITION Squad Interface",
-   "version": "1.9.12"
+   "version": "1.9.14"
   },
   "65AD7BE594439A52": {
    "name": "ACE All in One Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "68FC0EDE9F677A3C": {
    "name": "ACE Scopes Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7D0D9941A380": {
    "name": "ACE Core Dev",
-   "version": "1.5.42"
+   "version": "1.5.45"
   },
   "671F73D99978B4F2": {
    "name": "ACE Medical Breathing Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7D4F994EA327": {
    "name": "ACE Medical Circulation Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "6586079789278413": {
    "name": "ACE Medical Core Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "68F77A54920B80AF": {
    "name": "ACE Ballistics Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "68EAA4B96976D557": {
    "name": "ACE Facepaint Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "667B230F9505C8BA": {
    "name": "ACE Weather Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "664AFDC993C9CE1A": {
    "name": "ACE Cook-Off Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65B8EA178A3E94E3": {
    "name": "ACE Overheating Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7CD09CAEC4E2": {
    "name": "ACE Tactical Periscope Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7C75826B46C6": {
    "name": "ACE Radio Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7CB89F219E38": {
    "name": "ACE Tactical Ladder Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7C249E4ECDFB": {
    "name": "ACE Captives Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7D1E9EEAFA53": {
    "name": "ACE Explosives Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7D4099944EBD": {
    "name": "ACE Magazine Repack Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7CE59E8DB349": {
    "name": "ACE Trenches Dev",
-   "version": "1.5.43"
+   "version": "1.5.44"
   },
   "65B343F799FB521B": {
    "name": "ACE Medical Hitzones Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7D2E9866FA6E": {
    "name": "ACE Finger Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7CF69FAF1FDD": {
    "name": "ACE Compass Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7BCC9F6B3B4E": {
    "name": "ACE Chopping Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7C379CBD394D": {
    "name": "ACE Carrying Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   },
   "65AD7C139EB4C1A1": {
    "name": "ACE Backblast Dev",
-   "version": "1.5.42"
+   "version": "1.5.44"
   }
  }
 }

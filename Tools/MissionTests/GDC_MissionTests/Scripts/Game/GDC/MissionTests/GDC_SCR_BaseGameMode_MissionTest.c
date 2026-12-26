@@ -60,6 +60,9 @@ modded class SCR_BaseGameMode
 			case "Voice":
 				return new GDC_MissionTest_Voice();
 
+			case "RLNew":
+				return new GDC_MissionTest_RLNew();
+
 			case "PDP":
 				return new GDC_MissionTest_PDP();
 
@@ -96,6 +99,9 @@ modded class SCR_BaseGameMode
 
 			case "Voice":
 				return new GDC_MissionTestClient_Voice();
+
+			case "RLNew":
+				return new GDC_MissionTestClient_RLNew();
 
 			case "PDP":
 				return new GDC_MissionTestClient_PDP();

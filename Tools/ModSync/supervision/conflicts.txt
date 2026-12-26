@@ -1,32 +1,32 @@
 Load order: 63 mods, from server config C:/Dev/Enfusion/GDC_AR_Mods/GDC_AR_Missions/_ServerConfigs/addons.json (each mod after its dependencies):
    1. Minus Building Pack 1.0.68 [workbench]
    2. Zimnitrita [local project]
-   3. ACE Core Dev 1.5.42 [workbench]
-   4. ACE Backblast Dev 1.5.42 [workbench]
-   5. ACE Carrying Dev 1.5.42 [workbench]
-   6. ACE Chopping Dev 1.5.42 [workbench]
-   7. ACE Compass Dev 1.5.42 [workbench]
-   8. ACE Finger Dev 1.5.42 [workbench]
-   9. ACE Medical Core Dev 1.5.42 [workbench]
-  10. ACE Medical Hitzones Dev 1.5.42 [workbench]
-  11. ACE Medical Circulation Dev 1.5.42 [workbench]
-  12. ACE Trenches Dev 1.5.43 [workbench]
-  13. ACE Magazine Repack Dev 1.5.42 [workbench]
-  14. ACE Explosives Dev 1.5.42 [workbench]
-  15. ACE Captives Dev 1.5.42 [workbench]
-  16. ACE Tactical Ladder Dev 1.5.42 [workbench]
-  17. ACE Radio Dev 1.5.42 [workbench]
-  18. ACE Tactical Periscope Dev 1.5.42 [workbench]
-  19. ACE Overheating Dev 1.5.42 [workbench]
-  20. ACE Cook-Off Dev 1.5.42 [workbench]
-  21. ACE Weather Dev 1.5.42 [workbench]
-  22. ACE Facepaint Dev 1.5.42 [workbench]
-  23. ACE Ballistics Dev 1.5.42 [workbench]
-  24. ACE Medical Breathing Dev 1.5.42 [workbench]
-  25. ACE Scopes Dev 1.5.42 [workbench]
-  26. ACE All in One Dev 1.5.42 [workbench]
-  27. Coalition VON 3.2.6 [workbench]
-  28. COALITION Squad Interface 1.9.12 [workbench]
+   3. ACE Core Dev 1.5.45 [workbench]
+   4. ACE Backblast Dev 1.5.44 [workbench]
+   5. ACE Carrying Dev 1.5.44 [workbench]
+   6. ACE Chopping Dev 1.5.44 [workbench]
+   7. ACE Compass Dev 1.5.44 [workbench]
+   8. ACE Finger Dev 1.5.44 [workbench]
+   9. ACE Medical Core Dev 1.5.44 [workbench]
+  10. ACE Medical Hitzones Dev 1.5.44 [workbench]
+  11. ACE Medical Circulation Dev 1.5.44 [workbench]
+  12. ACE Trenches Dev 1.5.44 [workbench]
+  13. ACE Magazine Repack Dev 1.5.44 [workbench]
+  14. ACE Explosives Dev 1.5.44 [workbench]
+  15. ACE Captives Dev 1.5.44 [workbench]
+  16. ACE Tactical Ladder Dev 1.5.44 [workbench]
+  17. ACE Radio Dev 1.5.44 [workbench]
+  18. ACE Tactical Periscope Dev 1.5.44 [workbench]
+  19. ACE Overheating Dev 1.5.44 [workbench]
+  20. ACE Cook-Off Dev 1.5.44 [workbench]
+  21. ACE Weather Dev 1.5.44 [workbench]
+  22. ACE Facepaint Dev 1.5.44 [workbench]
+  23. ACE Ballistics Dev 1.5.44 [workbench]
+  24. ACE Medical Breathing Dev 1.5.44 [workbench]
+  25. ACE Scopes Dev 1.5.44 [workbench]
+  26. ACE All in One Dev 1.5.44 [workbench]
+  27. Coalition VON 3.2.8 [workbench]
+  28. COALITION Squad Interface 1.9.14 [workbench]
   29. Fixed Load Casualty Vehicles 1.0.0 [workbench]
   30. Grays Adjustable Doors 1.0.6 [workbench]
   31. Improved Blood Effect 1.5.9 [workbench]
@@ -35,17 +35,17 @@ Load order: 63 mods, from server config C:/Dev/Enfusion/GDC_AR_Mods/GDC_AR_Missi
   34. You can sit 1.0.8 [workbench]
   35. OpsTrack 0.14.1 [workbench]
   36. GDC Core [local project]
-  37. PSCore 1.6.13 [workbench]
-  38. Reforger Lobby 1.6.121 [workbench]
+  37. PSCore 1.6.14 [workbench]
+  38. Reforger Lobby 1.6.127 [workbench]
   39. GDC RL Fixes [local project]
   40. TilW Mission Framework 1.0.128 [workbench]
   41. GDC AR Lib [local project]
   42. Chungus Launchers 1.0.35 [workbench]
   43. E.o.W. Weapon Overhaul 1.0.7 [workbench]
   44. E89 Custom UGL Textures 1.0.1 [workbench]
-  45. RHS - Content Pack 01 0.17.5281 [workbench]
-  46. RHS - Content Pack 02 0.17.5281 [workbench]
-  47. RHS - Status Quo 0.17.5281 [workbench]
+  45. RHS - Content Pack 01 0.17.5320 [workbench]
+  46. RHS - Content Pack 02 0.17.5320 [workbench]
+  47. RHS - Status Quo 0.17.5335 [workbench]
   48. BRDM and BTR periscopes 1.0.3 [workbench]
   49. WCS_Armaments 9.1.2 [workbench]
   50. WCS_SpaceCore 9.1.0 [workbench]
@@ -77,7 +77,7 @@ Method conflicts (an override without super): 2
     Coalition VON: scripts/Game/Vanilla Overrides/CVON_SCR_VONController.c
     ACE Radio Dev: scripts/Game/ACE_Radio/UserActions/ACE_Radio_LoadKeysUserAction.c
 
-File conflicts: 30 (the last loaded mod wins)
+File conflicts: 28 (the last loaded mod wins)
   Anims/workspaces/player/player_main.agr — replaced whole: ACE Medical Breathing Dev < RHS - Status Quo
   Assets/Houses/City/Appartment_01/Data/Exterior.emat — replaced whole: Minus Building Pack < Zimnitrita
   Assets/Weapons/Ammo/Tracers/Data/Tracer_Green_emit.emat — replaced whole: E.o.W. Weapon Overhaul < TALOS
@@ -115,15 +115,6 @@ File conflicts: 30 (the last loaded mod wins)
     SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFAB}" / WeaponTemplate: RHS - Status Quo = "{8CC7277DECD8ACDB}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_VC18DSCO_LC.et"; GDC Missions = "{D190F29521A9E6E0}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_SU230.et"
   Prefabs/Characters/Factions/BLUFOR/RHS_USAF/RHS_USAF_USMC_MEF_D/Character_RHS_USAF_USMC_D_TL.et — same property set differently (1): RHS - Status Quo < GDC Missions
     SCR_ChimeraCharacter / components / CharacterWeaponSlotComponent "{520EA1D2F659CFAB}" / WeaponTemplate: RHS - Status Quo = "{8CC7277DECD8ACDB}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_VC18DSCO_LC.et"; GDC Missions = "{D190F29521A9E6E0}Prefabs/Weapons/Rifles/M27IAR/Rifle_M27IAR_SU230.et"
-  Prefabs/Structures/City/5 Floor Appartment Furniture.et — same property set differently (2): Minus Building Pack < Zimnitrita
-    GenericEntity / { / $grp GenericEntity / { / ID: Minus Building Pack = "626222E4A97DD5C0"; Zimnitrita = "627350276979D778"
-    GenericEntity / { / $grp GenericEntity / { / coords: Minus Building Pack = 5.953 -0.05 16.377; Zimnitrita = 5.953 6.918 16.377
-  Prefabs/Structures/City/5_Floor_Appartment.et — same property set differently (5): Minus Building Pack < Zimnitrita
-    SCR_DestructibleBuildingEntity / { / $grp Building / { / ID: Minus Building Pack = "626222E5550FFD3C"; Zimnitrita = "64F8D086140FD329"
-    SCR_DestructibleBuildingEntity / { / $grp Building / { / components / Hierarchy "{60B163FDFF570737}" / PivotID: Minus Building Pack = "socket_window.032"; Zimnitrita = "socket_window.001"
-    SCR_DestructibleBuildingEntity / { / $grp GenericEntity / { / ID: Minus Building Pack = "6489290B5AEF8B71"; Zimnitrita = "64F8D086140896B2"
-    SCR_DestructibleBuildingEntity / { / $grp GenericEntity / { / components / Hierarchy "{6262230CE3A6BBB3}" / PivotID: Minus Building Pack = "socketdoorint.053"; Zimnitrita = "socketdoorint.004"
-    SCR_DestructibleBuildingEntity / { / $grp GenericEntity / { / coords: Minus Building Pack = -5.991 17.565 3.515; Zimnitrita = -3.299 17.565 11.077
   Prefabs/Weapons/Ammo/Ammo_145x114_APIT_57BZT561S.et — same property set differently (1): E.o.W. Weapon Overhaul < TALOS
     TracerProjectile / ProjectileModel: E.o.W. Weapon Overhaul = "{141B6A1F89173504}Assets/Weapons/Ammo/Tracers/Tracer_green.xob"; TALOS = "{D807332FCA58B894}Assets/Weapons/Ammo/Tracers/Tracer_red.xob"
   Prefabs/Weapons/Ammo/BC_Ammo_Rocket_M37A1.et — same property set differently (1): Chungus Launchers < GDC Equipment

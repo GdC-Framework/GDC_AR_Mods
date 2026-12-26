@@ -29,6 +29,7 @@ $worlds = @{
     'Davay' = 'worlds/tanin69/_En cours/Davai_duy_na_Gruwice/Davay_duy_na_Gruwice.ent'
     'Uncon' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
     'Voice' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
+    'RLNew' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'
     'PDP' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
     'PDPFallback' = 'worlds/tanin69/_En cours/Puree de poix/Puree_de_poix.ent'
     'CSI' = 'worlds/tanin69/_Tests/GDC_Teleport_Arland.ent'

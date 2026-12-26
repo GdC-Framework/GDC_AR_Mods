@@ -62,6 +62,17 @@ Sur le monde Arland, avec l'un ou l'autre lobby (`-Lobby`). TeamSpeak n'est pas 
 
 Non couvert : le son réel, les radios, la voix du lobby et du briefing.
 
+## RLNew : nouveautés de Reforger Lobby 1.6.127 (~5 min)
+
+Sur le monde Arland, avec Reforger Lobby seulement. Couvre les fonctions ajoutées entre la 1.6.121 et la 1.6.127, toutes actives par défaut.
+
+- **Libération de slot :** le chef de groupe libère le slot d'un membre, au choix des slots et au briefing. Refusé à un simple membre, et refusé une fois en jeu.
+- **Page Uniformes :** présente au briefing sur les deux clients, avec du contenu ; le test l'ouvre.
+- **Gel strict :** le prefab du lobby met 10 s. Le test le ramène à 0, comme les missions GDC, et vérifie que les joueurs ne sont pas gelés.
+- **Première personne :** le joueur 2, mort, regarde le joueur 1 à 2,2 km de son corps : vue à hauteur de ses yeux, voix entendue (gains CVON), puis retour à la caméra libre.
+
+Non couvert : les clics dans les menus (le test appelle les mêmes fonctions), le son réel, le verrou de camp des spectateurs, la vue dans un véhicule ou dans une lunette.
+
 ## Support : module d'appui feu de GDC AR Lib (~5 min)
 
 Sur son monde de test (`_Tests/GDC_Support_AutoTest.ent`, Arland), avec l'un ou l'autre lobby (`-Lobby`). Le serveur donne les slots et lance la partie. Les vérifications sont celles de GDC AR Lib : son entité `GDC_SupportTestEntity` les fait sur le client du joueur 1, dès qu'il contrôle un soldat. Le bilan les affiche sous `support:`, dans les lignes du premier client.
