@@ -6,15 +6,13 @@ In their own repository: [GDC Core](https://github.com/GdC-Framework/GDC_Core/bl
 
 ## Repository split
 
-Finished on 2026-12-27. **Rule: one mod published on the Workshop = one repository**, with its own changelog and backlog.
+Finished on 2026-12-27. **Rule: one mod published on the Workshop = one repository**, with its own changelog and backlog; the list is in the [changelog](CHANGELOG.md). GDC Missions is in a private repository. This one keeps the shared tools, the general list of the server's mods and the unpublished addons (GDC Terrains, GDC Loadouts, GDC Compositions).
 
-- In GdC-Framework, review required on `main` (administrators can bypass it): [GDC_Core](https://github.com/GdC-Framework/GDC_Core), [GDC_Equipment](https://github.com/GdC-Framework/GDC_Equipment), [GDC_RL_Fixes](https://github.com/GdC-Framework/GDC_RL_Fixes), [GDC_RL_CVON](https://github.com/GdC-Framework/GDC_RL_CVON), [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib), [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools).
-- With tanin69, private: GDC Missions (renamed "GDC Missions tanin"), with the server configs of its missions and `MissionTests`, and the old mission addons.
-- Here: the shared tools, the general list of the server's mods and the unpublished addons (GDC Terrains, GDC Loadouts, GDC Compositions). An addon gets its own repository the day it is published.
+For a new repository: clone it in the same parent folder, and add it to `Workbench_GDC.bat`, `mod_supervision.py` and `publish_mod.py`.
 
-The tools here look for the other repositories **cloned in the same parent folder**. Add a new repository to `Workbench_GDC.bat`, `mod_supervision.py` and `publish_mod.py`. Last commits before each step: tags `avant-decoupage`, `avant-decoupage-2` and `avant-decoupage-3`. At the mods' old location, a redirect remains for each documentation page: the published version of MM Tools and the wiki point to them.
+Still to do:
 
-- Publish MM Tools with the new address of the help pages, then fix the links in the wiki.
+- Publish MM Tools with the new address of the help pages, then fix the links in the wiki. Until then, keep the redirect pages at the mods' old location: the published version and the wiki point to them.
 - `run_mission_test.ps1 -Compile`, which the supervision needs, is in the private missions repository: decide whether it must come back here so that other admins can run the supervision.
 
 ## Mod names without "AR"
@@ -44,7 +42,7 @@ Changing a mod's ID as well (for example "GDC AR Equipment" → "GDC Equipment")
 To be looked at as a whole (2026-12-11), together with the supervision below. Ideas noted along the way:
 
 - **Download or update mods from the Workbench**, for mission makers (a GDC Mission Maker Tools plugin that reads the mission's `addons.json`, adds the dependencies and downloads what is missing). The API exists (`WorkshopApi.FindItem`, `WorkshopItem.AskDetail` then `Download(callback, revision)`, in the current profile), but nothing proves that it works in the Workbench outside a game: probe that first. A downloaded mod is only usable after a restart. Fallback: the dedicated server can download into a chosen folder (`-addonDownloadDir`). Today: join the GDC server in the game, then `Tools/ModSync`.
-- **Dependency on Reforger Lobby**: RL is very active (10 versions between 2026-11-07 and 2026-12-09), but its changes sometimes break things for us (interface forced into Russian, fixed by GDC RL Fixes 1.0.2). Today: RL and PSCore versions pinned in the missions, fixes in GDC RL Fixes, reports on GitHub. A fork is not possible without the authors' agreement: RL is under APL-ND, PSCore under its own license, the repositories have no license (about 42,000 lines of scripts in total).
+- **Dependency on Reforger Lobby**: RL is very active (10 versions between 2026-11-07 and 2026-12-09), but its changes sometimes break things for us (interface forced into Russian, fixed by GDC RL Fixes 1.0.2). Today: no version pinned in the server lists (since 2026-12-26), each mission tested again before it is played, a version pinned only for as long as an update breaks a mission; fixes in GDC RL Fixes, reports on GitHub. A fork is not possible without the authors' agreement: RL is under APL-ND, PSCore under its own license, the repositories have no license (about 42,000 lines of scripts in total).
 
 ## Server configuration management
 
