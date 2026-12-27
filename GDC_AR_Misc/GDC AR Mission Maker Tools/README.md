@@ -1,3 +1,3 @@
 # Page moved
 
-This page is now in the GDC_MM_Tools repository: [README.md](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/GDC%20AR%20Mission%20Maker%20Tools/README.md)
+This page is now on the GDC wiki (in French): https://wiki.grecedecanards.fr/arma:createurs_de_missions:arma_reforger:gdc_mission_maker_tools

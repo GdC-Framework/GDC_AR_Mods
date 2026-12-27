@@ -11,6 +11,11 @@ Usage: python sync_workbench_mods.py [--dry-run] [--yes]
   --dry-run  shows the plan and stops
   --yes      applies without asking
 The game and the Workbench must be closed.
+
+Only reported, never changed: an addon newer on the Workbench side, an incomplete game copy (download in progress), a
+dependency missing on both sides, an obsolete .pak left in the Workbench. Addons are matched by Workshop GUID: one that
+changes its project ID stays in sync, but scripts and command lines that use the old ID must be fixed.
+Each copy goes through a temporary folder (.sync_new): a failure leaves the old version in place.
 """
 
 import json

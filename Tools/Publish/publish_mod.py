@@ -9,6 +9,23 @@ CHANGELOG.md of its repository, or the file given with --notes.
 
 What is packed is the last commit, never the working files. The Workbench must be closed: both steps use the default
 profile, which holds the Bohemia login. The Workbench exits with code 0 even when it fails: its log decides.
+
+Example, from the root of the repository:
+  set PY=C:\\Dev\\Enfusion\\gdc-enfusion-mcp\\.venv\\Scripts\\python.exe
+  %PY% Tools/Publish/publish_mod.py prepare "GDC Core" 2.10.0
+  %PY% Tools/Publish/publish_mod.py send "GDC Core" 2.10.0 --confirm "GDC Core 2.10.0"
+
+Good to know:
+  - The first publication of a mod, and any change of name, description, images or visibility, are done by hand in the
+    Workbench (Publish Project). An update keeps those of the previous publication.
+  - Write the change note first: '### 2.10.0 - not published' under the title of the mod, then the list. 'send' puts the
+    date; commit it afterwards. Only thumbnail.png is taken from the working files, when Git ignores it.
+  - 'send' refuses if the package changed, if the mod has new commits, or if the commit is not pushed.
+  - A published version cannot be replaced: publish a new one. After NOT CONFIRMED, look at the Workshop page first.
+  - Publish first the mods that the others depend on: GDC Core, GDC Equipment, then the missions.
+  - The Workbench packs the last addon loaded: the mods a project needs to compile, when its addon.gproj does not
+    declare them, are listed in publish.json. The repositories searched are in REPOS.
+  - Packages are in %LOCALAPPDATA%/GDC/publish, one folder per mod, replaced by each 'prepare'.
 """
 import argparse
 import datetime

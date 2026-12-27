@@ -1,3 +1,3 @@
 # Page déplacée
 
-Cette page est maintenant dans le dépôt GDC_MM_Tools : [README.fr.md](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/GDC%20AR%20Mission%20Maker%20Tools/README.fr.md)
+Cette page est maintenant sur le wiki de GDC : https://wiki.grecedecanards.fr/arma:createurs_de_missions:arma_reforger:gdc_mission_maker_tools

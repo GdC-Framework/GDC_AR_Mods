@@ -6,6 +6,15 @@ last damage) and the addons the server actually loaded.
 
 Usage:
     python server_log_report.py <console.log or logs folder> [--out report.html] [--open]
+Or drop the log on server_log_report.bat. Python 3.10 or later, no package needed.
+
+Limits:
+  - Without -logStats 5000 on the server command line, the log has no FPS line and the charts stay empty.
+  - The addons come from the last "Loaded addons" block: those really loaded. The log does not give their versions.
+  - The deaths come from the KILL lines of the base game: players only. An AI shooter is only known by its faction and
+    position, and the weapon is never given.
+  - "Last damage" can be a healing cause because of a base game bug (1.9); the shooter is still right. With ACE, death
+    by hypoxia is a delayed death: the shooter is the one who caused the wound. The report flags these cases.
 """
 
 from __future__ import annotations

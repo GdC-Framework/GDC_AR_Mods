@@ -1,3 +1,3 @@
-# Page déplacée
+# Page moved
 
-Cette page est maintenant dans le dépôt GDC_RL_Fixes : [README.md](https://github.com/GdC-Framework/GDC_RL_Fixes/blob/main/GDC_RL_Fixes/README.md)
+This page is now on the GDC wiki (in French): https://wiki.grecedecanards.fr/arma:createurs_de_missions:arma_reforger:gdc_core_et_rl_fixes

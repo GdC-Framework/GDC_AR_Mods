@@ -18,6 +18,15 @@ Commands:
           repo's _ServerConfigs lists by the rule first
   save    records the current versions as supervised (state.json), once the report is published
 
+Settings, in supervision/config.json: roots (GDC projects), extra (mods no GDC project requires but the missions load),
+families (mods that coordinate with each other: their internal conflicts are not reported), not_in_mission_tests and
+mission_tests_via_dependency (mods absent on purpose from the MissionTests list), order of GDC Core's dependencies.
+The load order rule itself is ServerMods.conf, in GDC_MM_Tools; a summary is in README.md. A 'version' added by hand to
+a list, to get around a broken update, is kept by order --apply.
+'before' matters: the sync replaces the whole folder of a mod, and without a snapshot nothing can be compared.
+supervision/conflicts.txt keeps the conflicts of the last supervision, to spot the new ones. A call to the previous
+version of a function is detected in the text: a conditional call counts as a call.
+
 Needs gdc-enfusion-mcp: run it with C:/Dev/Enfusion/gdc-enfusion-mcp/.venv/Scripts/python.exe.
 The game and the Workbench may stay open: the script only reads.
 """

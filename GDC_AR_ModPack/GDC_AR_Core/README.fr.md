@@ -1,3 +1,3 @@
 # Page déplacée
 
-Cette page est maintenant dans le dépôt GDC_Core : [README.fr.md](https://github.com/GdC-Framework/GDC_Core/blob/main/GDC_AR_Core/README.fr.md)
+Cette page est maintenant sur le wiki de GDC : https://wiki.grecedecanards.fr/arma:createurs_de_missions:arma_reforger:gdc_core_et_rl_fixes
