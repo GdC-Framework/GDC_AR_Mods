@@ -13,7 +13,6 @@ For a new repository: clone it in the same parent folder, and add it to `Workben
 Still to do:
 
 - Publish MM Tools with the new address of the knowledge base, then remove the redirect pages at the mods' old location: the published version 1.2.4 still opens the knowledge base through them.
-- MM Tools: ask Migoyan to agree to APL-SA for the three test scripts under GPL that include their work, then remove `LICENSE-GPL` there.
 - `run_mission_test.ps1 -Compile`, which the supervision needs, is in the private missions repository: decide whether it must come back here so that other admins can run the supervision.
 
 ## Mod names without "AR"
