@@ -1,7 +1,7 @@
 Arma Reforger stuff made by Grèce de canards community
 
-- [Changelog](CHANGELOG.md): versions published on the Workshop (French introduction)
-- [Backlog](BACKLOG.md): work to do on mods and missions (French)
+- [Changelog](CHANGELOG.md): versions published on the Workshop
+- [Backlog](BACKLOG.md): work to do on mods and missions
 - [Licensing](LICENSING.md): APL-SA for the addons and missions, GNU GPL v3 for the standalone scripts, and the exceptions
 
 ## _Media

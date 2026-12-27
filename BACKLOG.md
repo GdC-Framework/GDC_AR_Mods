@@ -1,85 +1,85 @@
 # Backlog
 
-Travaux à faire sur les mods et les outils communs, sans ordre de priorité imposé. Un point terminé est retiré d'ici ; s'il est publié, il passe dans le [changelog](CHANGELOG.md).
+Work to do on the mods and the shared tools, in no particular order. A finished item is removed from here; once published, it goes to the [changelog](CHANGELOG.md).
 
-Dans leur propre dépôt : [GDC Core](https://github.com/GdC-Framework/GDC_Core/blob/main/BACKLOG.md), [GDC AR Lib](https://github.com/GdC-Framework/GDC_AR_Lib/blob/main/BACKLOG.md) et [GDC Mission Maker Tools](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/BACKLOG.md).
+In their own repository: [GDC Core](https://github.com/GdC-Framework/GDC_Core/blob/main/BACKLOG.md), [GDC AR Lib](https://github.com/GdC-Framework/GDC_AR_Lib/blob/main/BACKLOG.md) and [GDC Mission Maker Tools](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/BACKLOG.md).
 
-## Découpage du dépôt
+## Repository split
 
-Terminé le 27/12/2026. **Règle : un mod publié sur le Workshop = un dépôt**, avec son changelog et son backlog.
+Finished on 2026-12-27. **Rule: one mod published on the Workshop = one repository**, with its own changelog and backlog.
 
-- Dans GdC-Framework, relecture demandée sur `main` (les administrateurs peuvent passer outre) : [GDC_Core](https://github.com/GdC-Framework/GDC_Core), [GDC_Equipment](https://github.com/GdC-Framework/GDC_Equipment), [GDC_RL_Fixes](https://github.com/GdC-Framework/GDC_RL_Fixes), [GDC_RL_CVON](https://github.com/GdC-Framework/GDC_RL_CVON), [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib), [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools).
-- Chez tanin69, en privé : GDC Missions (renommé « GDC Missions tanin »), avec les configs serveur de ses missions et `MissionTests`, et les anciens addons de missions.
-- Ici : les outils communs, la liste générale des mods du serveur et les addons non publiés (GDC Terrains, GDC Loadouts, GDC Compositions). Un addon prend son dépôt le jour où il est publié.
+- In GdC-Framework, review required on `main` (administrators can bypass it): [GDC_Core](https://github.com/GdC-Framework/GDC_Core), [GDC_Equipment](https://github.com/GdC-Framework/GDC_Equipment), [GDC_RL_Fixes](https://github.com/GdC-Framework/GDC_RL_Fixes), [GDC_RL_CVON](https://github.com/GdC-Framework/GDC_RL_CVON), [GDC_AR_Lib](https://github.com/GdC-Framework/GDC_AR_Lib), [GDC_MM_Tools](https://github.com/GdC-Framework/GDC_MM_Tools).
+- With tanin69, private: GDC Missions (renamed "GDC Missions tanin"), with the server configs of its missions and `MissionTests`, and the old mission addons.
+- Here: the shared tools, the general list of the server's mods and the unpublished addons (GDC Terrains, GDC Loadouts, GDC Compositions). An addon gets its own repository the day it is published.
 
-Les outils d'ici cherchent les autres dépôts **clonés dans le même dossier parent**. Pour un nouveau dépôt, l'ajouter à `Workbench_GDC.bat`, `mod_supervision.py` et `publish_mod.py`. Derniers commits avant chaque étape : tags `avant-decoupage`, `avant-decoupage-2` et `avant-decoupage-3`. À l'ancien emplacement des mods, il reste un renvoi par page de documentation : la version publiée de MM Tools et le wiki pointent dessus.
+The tools here look for the other repositories **cloned in the same parent folder**. Add a new repository to `Workbench_GDC.bat`, `mod_supervision.py` and `publish_mod.py`. Last commits before each step: tags `avant-decoupage`, `avant-decoupage-2` and `avant-decoupage-3`. At the mods' old location, a redirect remains for each documentation page: the published version of MM Tools and the wiki point to them.
 
-- Publier MM Tools avec la nouvelle adresse des fiches, puis corriger les liens du wiki.
-- `run_mission_test.ps1 -Compile`, que demande la supervision, est dans le dépôt privé des missions : décider s'il doit revenir ici pour que d'autres admins puissent superviser.
+- Publish MM Tools with the new address of the help pages, then fix the links in the wiki.
+- `run_mission_test.ps1 -Compile`, which the supervision needs, is in the private missions repository: decide whether it must come back here so that other admins can run the supervision.
 
-## Noms des mods sans « AR »
+## Mod names without "AR"
 
-Les TITLE des addons ont perdu « AR » (GDC Core, GDC Equipment, GDC Terrains, GDC Loadouts, GDC Mission Maker Tools) ; seul GDC AR Lib le garde, pour le distinguer de GDC_Lib d'Arma 3. Les ID et les dossiers restent inchangés. À la prochaine publication de chaque mod :
+The addons' TITLE no longer contains "AR" (GDC Core, GDC Equipment, GDC Terrains, GDC Loadouts, GDC Mission Maker Tools); only GDC AR Lib keeps it, to tell it apart from Arma 3's GDC_Lib. IDs and folders are unchanged. At each mod's next publication:
 
-- Vérifier le champ du nom dans le dialogue de publication du Workbench (*Publish Project*) et y saisir le nouveau nom s'il affiche encore l'ancien : Core 2.3.1 et Equipment 1.1.4 s'affichent toujours « GDC AR Core » et « GDC AR Equipment » sur le Workshop (le champ semble prérempli avec le nom déjà enregistré).
-- Prévenir les joueurs que l'ancien nom devient le nouveau, et mettre à jour le wiki.
+- Check the name field in the Workbench publication dialog (*Publish Project*) and type the new name if it still shows the old one: Core 2.3.1 and Equipment 1.1.4 are still shown as "GDC AR Core" and "GDC AR Equipment" on the Workshop (the field seems to be filled with the name already registered).
+- Tell the players that the old name becomes the new one, and update the wiki.
 
-Changer aussi l'ID d'un mod (par exemple « GDC AR Equipment » → « GDC Equipment ») est possible : le GUID, le Workshop, les dépendances, les listes de mods des serveurs et les références `{GUID}chemin` ne bougent pas. À faire au moment de la publication du mod, avec :
+Changing a mod's ID as well (for example "GDC AR Equipment" → "GDC Equipment") is possible: the GUID, the Workshop, the dependencies, the servers' mod lists and the `{GUID}path` references do not move. To be done when the mod is published, along with:
 
-- **Passer les lanceurs aux GUID** dans `-addons` : `run_mission_test.ps1` (dépôt des missions), `Tools/MMLibrariesTests/run_tests.py` (GDC_MM_Tools).
-- **Préfixe `$<ID>:`** : le plugin des écrans de chargement utilise `$GDC AR Core:`, à reprendre si l'ID de GDC Core change.
-- **Relancer *Update MM Libraries*** : l'index `Configs/MM Libraries/LibraryAddons.conf` enregistre l'ID de chaque mod.
-- **Resynchroniser le Workbench après publication** (`Tools/ModSync`) : jusque-là, la copie téléchargée garde l'ancien ID avec le même GUID que le projet local.
-- Désigner le projet par son nouvel ID dans gdc-enfusion-mcp (ou par le chemin du `.gproj`).
+- **Switch the launchers to GUIDs** in `-addons`: `run_mission_test.ps1` (missions repository), `Tools/MMLibrariesTests/run_tests.py` (GDC_MM_Tools).
+- **`$<ID>:` prefix**: the loading screens plugin uses `$GDC AR Core:`, to be updated if GDC Core's ID changes.
+- **Run *Update MM Libraries* again**: the index `Configs/MM Libraries/LibraryAddons.conf` stores each mod's ID.
+- **Sync the Workbench again after publication** (`Tools/ModSync`): until then, the downloaded copy keeps the old ID with the same GUID as the local project.
+- Refer to the project by its new ID in gdc-enfusion-mcp (or by the path of its `.gproj`).
 
 ## Coalition VON
 
-- **Haut-parleurs** (test du 22/11/2026 : le haut-parleur d'une radio posée au sol n'a pas semblé marcher). Cause probable : sans réglage CVON dans la config du serveur ni dans la mission, CVON crée ses réglages avec `new CVON_ServerSettings()`, sans les valeurs par défaut de ses `[Attribute]` : haut-parleurs, squelch, coupure en émission et relief désactivés. Le bloc `missionHeader.m_CVON_Settings` est maintenant dans le modèle de config serveur (`Configs/GDC MM/ServerTemplate.json` de MM Tools), donc dans toutes les configs des missions.
-  - Vérifier qu'au démarrage, le log du serveur affiche « [CVON] Server settings from the server config's missionHeader ».
-  - Vérifier en jeu : un joueur sans la fréquence, à moins de 8 m d'une radio posée allumée, entend l'appel par le haut-parleur.
-- **Murabat, fréquence de départ des radios de véhicules** (CVON 3.2.4, [issue #42](https://github.com/CoalitionArma/Coalition-VON/issues/42)) : dans `Configs/Murabat_Frequencies.conf`, régler `m_sVehicleFrequency` à 48000, retirer le contournement (48000 en tête de `m_aSRFrequencies`) et remettre 31000 en premier. Vérifier en jeu qu'après le key fill, la radio d'un véhicule est sur 48000.
+- **Loudspeakers** (test of 2026-11-22: the loudspeaker of a radio placed on the ground did not seem to work). Likely cause: with no CVON settings in the server config or in the mission, CVON creates its settings with `new CVON_ServerSettings()`, without the default values of its `[Attribute]`s: loudspeakers, squelch, mute while transmitting and terrain effects are off. The `missionHeader.m_CVON_Settings` block is now in the server config template (`Configs/GDC MM/ServerTemplate.json` in MM Tools), so in every mission config.
+  - Check that the server log shows "[CVON] Server settings from the server config's missionHeader" at startup.
+  - Check in game: a player who does not have the frequency, less than 8 m from a radio placed on the ground and switched on, hears the call through the loudspeaker.
+- **Murabat, starting frequency of vehicle radios** (CVON 3.2.4, [issue #42](https://github.com/CoalitionArma/Coalition-VON/issues/42)): in `Configs/Murabat_Frequencies.conf`, set `m_sVehicleFrequency` to 48000, remove the workaround (48000 at the head of `m_aSRFrequencies`) and put 31000 first again. Check in game that after the key fill, a vehicle's radio is on 48000.
 
-## Maintenance du modset
+## Modset maintenance
 
-Sujet à reprendre dans son ensemble (11/12/2026), avec la supervision ci-dessous. Idées notées en chemin :
+To be looked at as a whole (2026-12-11), together with the supervision below. Ideas noted along the way:
 
-- **Télécharger ou mettre à jour les mods depuis le Workbench**, pour les mission makers (un plugin de GDC Mission Maker Tools qui lit l'`addons.json` de la mission, ajoute les dépendances et télécharge ce qui manque). L'API existe (`WorkshopApi.FindItem`, `WorkshopItem.AskDetail` puis `Download(callback, revision)`, dans le profil en cours), mais rien ne prouve qu'elle marche dans le Workbench hors partie : à sonder d'abord. Un mod téléchargé ne sert qu'après redémarrage. Repli : le serveur dédié sait télécharger dans un dossier choisi (`-addonDownloadDir`). Aujourd'hui : rejoindre le serveur GDC dans le jeu, puis `Tools/ModSync`.
-- **Dépendance au Reforger Lobby** : RL est très actif (10 versions entre le 07/11 et le 09/12), mais ses changements nous cassent parfois des choses (interface forcée en russe, corrigée par GDC RL Fixes 1.0.2). Aujourd'hui : versions de RL et PSCore fixées dans les missions, correctifs dans GDC RL Fixes, signalements sur GitHub. Un fork n'est pas possible sans accord des auteurs : RL est en APL-ND, PSCore en licence propre, les dépôts n'ont pas de licence (environ 42 000 lignes de scripts au total).
+- **Download or update mods from the Workbench**, for mission makers (a GDC Mission Maker Tools plugin that reads the mission's `addons.json`, adds the dependencies and downloads what is missing). The API exists (`WorkshopApi.FindItem`, `WorkshopItem.AskDetail` then `Download(callback, revision)`, in the current profile), but nothing proves that it works in the Workbench outside a game: probe that first. A downloaded mod is only usable after a restart. Fallback: the dedicated server can download into a chosen folder (`-addonDownloadDir`). Today: join the GDC server in the game, then `Tools/ModSync`.
+- **Dependency on Reforger Lobby**: RL is very active (10 versions between 2026-11-07 and 2026-12-09), but its changes sometimes break things for us (interface forced into Russian, fixed by GDC RL Fixes 1.0.2). Today: RL and PSCore versions pinned in the missions, fixes in GDC RL Fixes, reports on GitHub. A fork is not possible without the authors' agreement: RL is under APL-ND, PSCore under its own license, the repositories have no license (about 42,000 lines of scripts in total).
 
-## Gestion des configurations du serveur
+## Server configuration management
 
-Idée discutée le 26/12/2026, rien de commencé. But : rendre sûr et fluide le passage d'une mission du MM aux admins (5 admins, dont 3 ou 4 actifs sur Arma Reforger), sur un serveur géré par Pterodactyl.
+Idea discussed on 2026-12-26, nothing started. Goal: make handing a mission over from the mission maker (MM) to the admins safe and smooth (5 admins, 3 or 4 of them active on Arma Reforger), on a server managed with Pterodactyl.
 
-**Principe : le MM ne fournit que ce qui est propre à sa mission**, c'est-à-dire le `scenarioId` et la liste de ses mods. Le reste vient d'un seul fichier commun tenu par les admins : mods communs, réglages du serveur, ACE et CVON. Vérifié sur les 23 configs de `_ServerConfigs/tanin69` : tous les réglages sont identiques ; seuls changent le scénario et 0 à 4 mods, placés avant les 7 mods communs, toujours dans le même ordre.
+**Principle: the MM only provides what is specific to the mission**, that is the `scenarioId` and the list of its mods. The rest comes from a single common file kept by the admins: common mods, server settings, ACE and CVON. Checked on the 23 configs of `_ServerConfigs/tanin69`: all the settings are identical; only the scenario and 0 to 4 mods change, placed before the 7 common mods, always in the same order.
 
-- **Assemblage** : fichier commun + fichier de la mission + mots de passe, de préférence au démarrage du serveur, sinon dans le script d'envoi. Prévoir des exceptions facultatives par mission (nombre de joueurs, par exemple), signalées à l'admin. Premier essai : redonner exactement les configs actuelles.
-- **Contrôle automatique** : scénario présent dans un des mods de la liste, mods publics sur le Workshop, ni doublon ni `version`, aucun mot de passe, aucun `<…>` restant dans la config assemblée. Il ne remplace pas le test en jeu.
-- **Dépôt par le MM** : formulaire GitHub (*issue form*) dans un dépôt privé de GdC-Framework, distinct de celui-ci. MM en lecture, admins en écriture ; un admin valide par une étiquette, puis le fichier de la mission est enregistré et envoyé au serveur. Il faut un compte GitHub par MM ; sinon un admin remplit le formulaire, ou un bot Discord utilise le même contrôle.
-- **Choix de la mission dans Pterodactyl** : variable `MISSION` en liste déroulante, par une règle `required|in:A,B,C` (vu dans le code du panel 1.11.11 ; absent en 1.4.0). N'y mettre que les missions jouables du moment. L'API ne permet pas de modifier l'egg : la ligne se colle à la main dans le panel. Si le fichier de la mission manque, refuser de démarrer.
-- **Mots de passe** : dans les variables du panel, masquées aux comptes limités, jamais dans un dépôt ni dans la console.
-- **Changer de mission par un redémarrage**, pas en jeu : ACE et CVON ne lisent leurs réglages qu'au premier chargement, et chaque mission a ses mods. Server Admin Tools 1.7.1 ne gère pas les missions ; Scenario Reload Menu ajoute cette fonction, mais sa fiche l'annonce en panne en multijoueur depuis la 1.6.
-- **À réunir avant de commencer** : export de l'egg actuel (sans mot de passe), version du panel, place pour un serveur d'essai, nombre de MM et comptes GitHub.
-- **Ordre proposé** : fichier commun, assemblage et contrôle (`Tools/ServerConfig`) ; puis dépôt et formulaire ; puis egg et envoi au serveur.
+- **Assembly**: common file + mission file + passwords, preferably when the server starts, otherwise in the upload script. Allow optional exceptions per mission (number of players, for example), pointed out to the admin. First test: reproduce the current configs exactly.
+- **Automatic check**: scenario present in one of the listed mods, mods public on the Workshop, no duplicate and no `version`, no password, no `<…>` left in the assembled config. It does not replace the in-game test.
+- **Submission by the MM**: GitHub issue form in a private GdC-Framework repository, separate from this one. MMs can read, admins can write; an admin approves with a label, then the mission file is saved and sent to the server. Each MM needs a GitHub account; otherwise an admin fills in the form, or a Discord bot uses the same check.
+- **Choosing the mission in Pterodactyl**: `MISSION` variable as a drop-down list, through a `required|in:A,B,C` rule (seen in the code of panel 1.11.11; absent in 1.4.0). Only list the missions playable at the moment. The API cannot edit the egg: the line is pasted by hand in the panel. If the mission file is missing, refuse to start.
+- **Passwords**: in the panel's variables, hidden from limited accounts, never in a repository or in the console.
+- **Change mission with a restart**, not in game: ACE and CVON only read their settings at the first load, and each mission has its own mods. Server Admin Tools 1.7.1 does not manage missions; Scenario Reload Menu adds this feature, but its page says it has been broken in multiplayer since 1.6.
+- **To gather before starting**: export of the current egg (without passwords), panel version, room for a test server, number of MMs and their GitHub accounts.
+- **Proposed order**: common file, assembly and check (`Tools/ServerConfig`); then repository and form; then egg and upload to the server.
 
-## Supervision des mods sur le serveur GDC
+## Mod supervision on the GDC server
 
-Fait : la supervision tourne sur le PC, avec le skill `gdc-mod-supervision` de Claude Code et `Tools/ModSync` (anciennes versions gardées, comparaison, conflits, ordre des listes, test de compilation, page pour les admins). Elle sait déjà faire télécharger par le serveur dédié Windows une version précise d'un mod (champ `version` de la config, `-addonDownloadDir`).
+Done: the supervision runs on the PC, with Claude Code's `gdc-mod-supervision` skill and `Tools/ModSync` (old versions kept, comparison, conflicts, list order, compile test, page for the admins). It can already have the Windows dedicated server download a specific version of a mod (`version` field of the config, `-addonDownloadDir`).
 
-Reste le but de cette section : que la supervision ne dépende plus du PC de l'admin qui a Claude Code. Le serveur GDC (Linux, notre serveur de jeu) ferait le travail mécanique, et l'analyse finale se ferait avec Claude Code ou, sans abonnement, en déposant les résultats dans claude.ai.
+What remains is the goal of this section: the supervision must no longer depend on the PC of the admin who has Claude Code. The GDC server (Linux, our game server) would do the mechanical work, and the final analysis would be done with Claude Code or, without a subscription, by uploading the results to claude.ai.
 
-- Fait (06/12/2026) : le préalable, publier enfusion-mcp-py pour les autres admins GDC. Il est devenu gdc-enfusion-mcp, public sur GitHub (GdC-Framework/gdc-enfusion-mcp) ; la supervision s'en sert pour son lecteur de `.pak`.
-- Faire tourner la supervision avec une instance à part du serveur dédié (profil, port et dossier de mods distincts), sans toucher au serveur de jeu ni à ses mods.
-- Suivre les mises à jour des mods du modset et garder l'ancienne version avant chaque mise à jour, comme `before` le fait sur le PC.
-- Porter sous Linux ce qui en dépend : `mod_supervision.py` (chemins `My Games`) et les outils de gdc-enfusion-mcp qu'elle utilise (`addon_snapshot`, `addon_diff`, `addon_exposure`, `mod_conflicts` : chemins des profils Windows), et le test de compilation (`run_mission_test.ps1 -Compile`, aujourd'hui en PowerShell avec l'exécutable Windows).
-- Ne publier que des résultats compacts : `report.json`, `conflicts.json`, comparaisons des fichiers qui touchent GDC. Les mods eux-mêmes ne quittent pas le serveur.
-- Écrire un skill claude.ai « analyse de supervision » qui prend ces fichiers en entrée, pour un admin sans Claude Code.
-- À vérifier avant de copier des fichiers de mods ailleurs que sur le serveur : les conditions du Workshop et les licences des mods.
+- Done (2026-12-06): the prerequisite, publishing enfusion-mcp-py for the other GDC admins. It became gdc-enfusion-mcp, public on GitHub (GdC-Framework/gdc-enfusion-mcp); the supervision uses its `.pak` reader.
+- Run the supervision with a separate instance of the dedicated server (its own profile, port and mods folder), without touching the game server or its mods.
+- Follow the updates of the modset's mods and keep the old version before each update, as `before` does on the PC.
+- Port to Linux what needs it: `mod_supervision.py` (`My Games` paths), the gdc-enfusion-mcp tools it uses (`addon_snapshot`, `addon_diff`, `addon_exposure`, `mod_conflicts`: paths of the Windows profiles), and the compile test (`run_mission_test.ps1 -Compile`, today in PowerShell with the Windows executable).
+- Only publish compact results: `report.json`, `conflicts.json`, comparisons of the files that affect GDC. The mods themselves do not leave the server.
+- Write a claude.ai "supervision analysis" skill that takes these files as input, for an admin without Claude Code.
+- To check before copying mod files anywhere other than the server: the Workshop's terms and the mods' licenses.
 
-## Signalements aux auteurs de mods
+## Reports to mod authors
 
-- Signaler à Bacon que l'addon ZU-23 ne déclare `BaconZU23_Turret_Deployed` et `Ural4320_ZU23` dans aucun catalogue de faction, seulement dans un ancien registre Game Master.
-- Signaler à l'auteur de CVON que, sans réglages dans la config du serveur ni dans la mission, un serveur perd haut-parleurs, squelch, coupure en émission et relief (voir « Coalition VON »).
-- **Demandes de fonctionnalités à BI** (les deux premières viennent de *Purée de poix*, qui a dû écrire des scripts pour ce que le jeu devrait fournir) :
-  - **Détecter un tir d'IA sur le serveur** (l'équivalent de l'event handler « Fired » d'Arma 3). `OnProjectileShot` ne concerne que les joueurs ; `SCR_MuzzleEffectComponent.OnFired` ne part que sur les machines qui affichent le tir (pas sur dédié) ; OpsTrack fait relayer les tirs par les clients. Demander un événement serveur pour tout tir (joueur ou IA, à pied ou en tourelle). En attendant, `GDC_FirstShotFlagEntity` (GDC Missions) suit les munitions toutes les 0,5 s.
-  - **Compter les joueurs vivants d'une faction, sur un événement** (mort d'un joueur), pour des conditions du type « la moitié du groupe est tombée ». Ni le jeu, ni le Scenario Framework, ni TILW ne le proposent. En attendant, `GDC_PlayersLostFlagEntity` (GDC Missions) compte toutes les 5 s.
-  - **Ombrer le relief sur la carte 2D de tous les terrains** (l'équivalent de `drawShaded` dans `RscMapControl` d'Arma 3, que notre mod STDR_map_shadow réglait à 0,4). Dans Reforger, l'ombrage n'existe que s'il est dessiné dans l'image de fond du terrain (`Satellite background image` du `MapEntity`) : un mod doit donc remplacer l'image de chaque terrain, avec la question des licences pour les terrains moddés. Demander un ombrage calculé par le moteur à partir des altitudes, avec une intensité réglable dans la config de la carte (`MapPropsDefault.conf`).
+- Tell Bacon that the ZU-23 addon does not declare `BaconZU23_Turret_Deployed` and `Ural4320_ZU23` in any faction catalog, only in an old Game Master registry.
+- Tell CVON's author that, with no settings in the server config or in the mission, a server loses loudspeakers, squelch, mute while transmitting and terrain effects (see "Coalition VON").
+- **Feature requests to BI** (the first two come from *Purée de poix*, which needed scripts for what the game should provide):
+  - **Detect an AI shot on the server** (the equivalent of Arma 3's "Fired" event handler). `OnProjectileShot` only covers players; `SCR_MuzzleEffectComponent.OnFired` only fires on the machines that display the shot (not on a dedicated server); OpsTrack has the clients relay the shots. Ask for a server event for every shot (player or AI, on foot or in a turret). Meanwhile, `GDC_FirstShotFlagEntity` (GDC Missions) watches the ammunition every 0.5 s.
+  - **Count the living players of a faction, on an event** (death of a player), for conditions such as "half of the group is down". Neither the game, nor the Scenario Framework, nor TILW offers it. Meanwhile, `GDC_PlayersLostFlagEntity` (GDC Missions) counts every 5 s.
+  - **Shade the relief on the 2D map of every terrain** (the equivalent of `drawShaded` in Arma 3's `RscMapControl`, which our mod STDR_map_shadow set to 0.4). In Reforger, shading only exists if it is drawn in the terrain's background image (`Satellite background image` of the `MapEntity`): a mod therefore has to replace the image of each terrain, which raises the question of licenses for modded terrains. Ask for shading computed by the engine from the elevations, with an intensity set in the map config (`MapPropsDefault.conf`).

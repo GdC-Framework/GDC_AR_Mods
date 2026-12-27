@@ -1,6 +1,6 @@
 # Changelog
 
-Versions publiées sur le Workshop Bohemia. Chaque mod a son changelog dans son propre dépôt :
+Versions published on the Bohemia Workshop. Each mod has its changelog in its own repository:
 
 - [GDC Core](https://github.com/GdC-Framework/GDC_Core/blob/main/CHANGELOG.md)
 - [GDC Equipment](https://github.com/GdC-Framework/GDC_Equipment/blob/main/CHANGELOG.md)
@@ -9,4 +9,4 @@ Versions publiées sur le Workshop Bohemia. Chaque mod a son changelog dans son 
 - [GDC AR Lib](https://github.com/GdC-Framework/GDC_AR_Lib/blob/main/CHANGELOG.md)
 - [GDC Mission Maker Tools](https://github.com/GdC-Framework/GDC_MM_Tools/blob/main/CHANGELOG.md)
 
-Un mod de ce dépôt s'ajoute ici, sous son titre, à sa prochaine publication.
+A mod of this repository is added here, under its title, at its next publication.
